@@ -1,0 +1,32 @@
+KARTOPIA - VOS PACKS PERSONNELS
+================================
+
+1) Créez un dossier par pack ici, dans "boosters".
+   Le nom du dossier devient le nom du booster.
+   Exemple :  boosters\Mon premier pack\
+
+2) Mettez-y vos cartes (une image = une carte, déjà finie, avec cadre et nom).
+   Nommez chaque fichier comme ceci :
+
+       01 Nom de la carte [commune].png
+       02 Autre carte [peu commune].png
+       03 Encore une [rare].png
+       04 Une belle [épique].png
+       05 La reine [légendaire].png
+
+   - Le numéro au début identifie la carte. Gardez-le : si vous changez ensuite
+     le nom ou la rareté, la progression du jeu suit la carte.
+   - Raretés possibles : commune, peu commune, rare, épique, légendaire.
+   - Formats : png, jpg, webp, gif, avif.
+   - Format conseillé : 5:7 (par exemple 750 x 1050 pixels).
+
+3) Facultatif, dans le même dossier :
+   pochette.png   l'image du booster dans la boutique
+   dos.png        le dos des cartes (affiché avant de les retourner)
+
+4) Dites à Claude "mets à jour les packs"
+   (ou lancez à la main :  python outils\generer-packs.py ).
+   Puis rechargez le jeu avec F5.
+
+Les tirages d'un pack utilisent les mêmes pourcentages que le jeu, répartis sur
+les raretés présentes dans le pack. Compléter un pack rapporte 25 pièces par carte.
