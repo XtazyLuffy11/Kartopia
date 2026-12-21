@@ -730,14 +730,24 @@ const GTH_IDS=['navy','blocks','orb','link','mine','memo','snake','shoot','mole'
 const GTH_FX=['none','hue-rotate(-80deg) saturate(1.15)','sepia(.65) saturate(2.2) hue-rotate(-25deg) brightness(.95)','hue-rotate(60deg) saturate(.7) brightness(1.3)','hue-rotate(-35deg) saturate(1.25)','hue-rotate(45deg) saturate(1.3) brightness(.92)'];
 function gthIdx(id){const g=state.gth||{};return Math.min(SLOT_TH.length-1,g[id]||0)}
 function gthPick(id){if(!GTH_IDS.includes(id))return '';const cur=gthIdx(id);return '<span class="mut small">Choisis ton thème</span><div class="gskins gthp" role="group" aria-label="Thème" style="grid-template-columns:repeat(3,1fr);gap:5px;width:100%">'+SLOT_TH.map((t,i)=>`<button type="button" class="gskin" data-act="gth" data-s="${i}" aria-pressed="${i===cur}" style="padding:3px 2px;min-width:0"><span class="gsp" style="font-size:20px;line-height:1.1;height:auto">${t.ic}</span><small style="font-size:10px">${t.n}</small></button>`).join('')+'</div>'}
+const GTH_PV={stp:'stTh',seq:'sqTh',dom:'dmTh',riddle:'enTh',fact:'fcTh',farm:'fmTh',dig:'dgTh'};
+const GTH_PS={slots:'slotTh',roul:'rlTh',bj:'bjTh',hilo:'hlTh',vpok:'vpTh',keno:'knTh',grat:'grTh',dice:'dcTh',horse:'hrTh',coin:'cnTh',bingo:'bgTh',wheel:'whTh',pusher:'puTh',claw:'clTh'};
+/* infos d'aperçu : décor, cadre et fond du thème choisi (les jeux de GTH_IDS sont aussi recolorés) */
+function gthInfo(id){
+  if(GTH_IDS.includes(id)){const i=gthIdx(id),T=SLOT_TH[i];return{k:i,trim:T.trim,bg:T.bg,bg2:T.bg2,fx:GTH_FX[i],always:1}}
+  if(GTH_PV[id]){const T=STP_TH[Math.min(STP_TH.length-1,state[GTH_PV[id]]||0)];return{k:T.dk,trim:T.ac,bg:T.bg,bg2:T.pn}}
+  if(GTH_PS[id]){const i=Math.min(SLOT_TH.length-1,state[GTH_PS[id]]||0),T=SLOT_TH[i];return{k:i,trim:T.trim,bg:T.bg,bg2:T.bg2}}
+  return null}
 let gthRaf=0;
-function gthApply(){cancelAnimationFrame(gthRaf);const id=ui.game,cv=document.getElementById('arc'),wrap=cv&&cv.parentElement;
-  if(!wrap||!GTH_IDS.includes(id))return;
-  const i=gthIdx(id),T=SLOT_TH[i];cv.style.filter=GTH_FX[i]==='none'?'':GTH_FX[i];
-  wrap.dataset.gth=i;wrap.style.setProperty('--gth-trim',T.trim);wrap.style.setProperty('--gth-bg',T.bg);
-  const pl=document.getElementById('acplay');if(pl){pl.dataset.gth=i;pl.style.setProperty('--gth-bg',T.bg);pl.style.setProperty('--gth-bg2',T.bg2)}
-  let ov=document.getElementById('gthfx');if(!ov){ov=document.createElement('canvas');ov.id='gthfx';ov.width=cv.width;ov.height=cv.height;ov.setAttribute('aria-hidden','true');ov.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';cv.insertAdjacentElement('afterend',ov)}
-  const c=ov.getContext('2d'),loop=t=>{if(!document.body.contains(ov))return;c.clearRect(0,0,ov.width,ov.height);thDecor(c,i,t/1000,ov.width,ov.height);gthRaf=requestAnimationFrame(loop)};gthRaf=requestAnimationFrame(loop)}
+function gthApply(){cancelAnimationFrame(gthRaf);const id=ui.game,cv=document.getElementById('arc'),wrap=cv&&cv.parentElement,inf=gthInfo(id);
+  if(!wrap||!inf)return;
+  cv.style.filter=inf.fx&&inf.fx!=='none'?inf.fx:'';
+  wrap.style.setProperty('--gth-trim',inf.trim);wrap.style.setProperty('--gth-bg',inf.bg);
+  const pl=document.getElementById('acplay');if(pl){pl.style.setProperty('--gth-bg',inf.bg);pl.style.setProperty('--gth-bg2',inf.bg2)}
+  let ov=document.getElementById('gthfx');if(!ov){ov=document.createElement('canvas');ov.id='gthfx';ov.width=cv.width;ov.height=cv.height;ov.setAttribute('aria-hidden','true');ov.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4';cv.insertAdjacentElement('afterend',ov)}
+  const c=ov.getContext('2d'),loop=t=>{if(!document.body.contains(ov))return;const so=document.getElementById('acov'),show=inf.always||(so&&!so.hidden);
+    if(show){wrap.dataset.gth='1';if(pl)pl.dataset.gth='1'}else{delete wrap.dataset.gth;if(pl)delete pl.dataset.gth}
+    c.clearRect(0,0,ov.width,ov.height);if(show)thDecor(c,inf.k,t/1000,ov.width,ov.height);gthRaf=requestAnimationFrame(loop)};gthRaf=requestAnimationFrame(loop)}
 function slotSyms(c){
     const ci=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.283);c.fill()},el=(x,y,rx,ry,col,rot)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,rot||0,0,6.283);c.fill()},rc=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)},po=(col,...p)=>{c.fillStyle=col;c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fill()},ln=(col,w,...p)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.stroke();c.lineCap='butt'},sp=(x,y,col,r)=>po(col,x,y-r,x+r*.3,y-r*.3,x+r,y,x+r*.3,y+r*.3,x,y+r,x-r*.3,y+r*.3,x-r,y,x-r*.3,y-r*.3);
     const DR=[null,[
@@ -7064,6 +7074,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]');
   if(!t||t.disabled)return;
   const a=actions[t.dataset.act];if(a)a(t.dataset,t,e);
+  if(ui.game&&gthInfo(ui.game)&&t.closest('#acov'))gthApply();
 });
 document.addEventListener('keydown',e=>{
   if(e.key===' '&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!(e.target.matches&&e.target.matches('input,textarea,select'))){const ov=document.getElementById('acov'),bt=ov&&!ov.hidden&&ov.querySelector('[data-act="arcstart"]');if(bt&&/Rejouer|Continuer/.test(bt.textContent)&&performance.now()-arcEndAt>600){e.preventDefault();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();bt.click();return}}
