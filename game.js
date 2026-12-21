@@ -6141,8 +6141,22 @@ async function cloudPull(){
   if(error)return 'error';
   if(!data)return 'none';
   const r=data.data;
-  if(r&&r.v===1&&(+data.mt||0)>(state.mt||0)){applyRemote(r);return 'pulled'}
+  if(!(r&&r.v===1))return 'same';
+  let linked='';try{linked=localStorage.getItem(LINKK)||''}catch(e){}
+  if(linked!==cloudUser.id){
+    if((+data.mt||0)===(state.mt||0)){setLink();return 'same'}
+    cloudChoice=r;return 'choose';
+  }
+  if((+data.mt||0)>(state.mt||0)){applyRemote(r);return 'pulled'}
   return 'same';
+}
+const LINKK='kartopia.cloud.link';
+let cloudChoice=null;
+function setLink(){try{if(cloudUser)localStorage.setItem(LINKK,cloudUser.id)}catch(e){}}
+function choiceModal(){
+  const r=cloudChoice;if(!r)return;
+  const f=n=>(Math.round(+n||0)).toLocaleString('fr-FR');
+  showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:440px" role="dialog" aria-modal="true" aria-label="Choisir la sauvegarde"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">Quelle sauvegarde garder ?</h2><p class="mut small" style="margin-top:8px">Cet appareil et ton compte ont chacun une partie différente. Choisis celle que tu veux retrouver partout.</p><div class="btns" style="margin-top:16px;display:grid;gap:10px"><button class="btn pri" data-act="kpcloud">Celle du compte : ${f(r.coins)} pièces</button><button class="btn" data-act="kplocal">Celle de cet appareil : ${f(state.coins)} pièces</button></div><p class="mut small" style="margin-top:12px">L’autre est mise de côté sur cet appareil.</p></div></div>`);
 }
 function cloudAdapter(){return{set:async o=>{const{error}=await sb.from('saves').upsert({user_id:cloudUser.id,data:JSON.parse(o.json),mt:o.mt,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw{code:'net',message:error.message}}}}
 function acctBtn(){
@@ -6156,7 +6170,9 @@ async function cloudSession(session){
   cloudUser=u;
   if(!u){remoteRef=null;acctBtn();return}
   const r=await cloudPull();
+  if(r==='choose'){remoteRef=null;choiceModal();acctBtn();return}
   remoteRef=cloudAdapter();
+  if(r==='none'||r==='pulled'||r==='same')setLink();
   if(r==='pulled')toast('Sauvegarde du compte chargée','gold');
   else if(r==='error'){toast('Connexion au serveur impossible : sauvegarde en ligne en pause','')}
   else if(state.mt>0){remoteDirty=true;scheduleRemote()}
@@ -6190,10 +6206,12 @@ async function acCreds(){
 }
 Object.assign(actions,{
   acct(){if(cloudOn())acctModal()},
-  async acin(){if(cloudBusy)return;const c=await acCreds();if(!c)return;cloudBusy=true;try{const{data,error}=await sb.auth.signInWithPassword(c);if(error)throw error;await cloudSession(data.session);closeModal();toast('Connecté','gold')}catch(e){acctModal(acErr(e))}cloudBusy=false},
-  async acup(){if(cloudBusy)return;const c=await acCreds();if(!c)return;cloudBusy=true;try{const{data,error}=await sb.auth.signUp(c);if(error)throw error;if(data.session){await cloudSession(data.session);closeModal();toast('Compte créé','gold')}else acctModal('Compte créé : confirme ton e-mail (lien reçu), puis connecte-toi','ok')}catch(e){acctModal(acErr(e))}cloudBusy=false},
-  async acout(){try{await sb.auth.signOut()}catch(e){}cloudSession(null);closeModal();toast('Déconnecté','')},
-  async acsync(){if(cloudBusy)return;cloudBusy=true;try{const r=await cloudPull();if(r==='error')throw new Error('network');if(r!=='pulled'){remoteDirty=true;await pushRemote()}acctModal(r==='pulled'?'Sauvegarde du compte chargée':'Tout est synchronisé','ok')}catch(e){acctModal(acErr(e))}cloudBusy=false}
+  async acin(){if(cloudBusy)return;const c=await acCreds();if(!c)return;cloudBusy=true;try{const{data,error}=await sb.auth.signInWithPassword(c);if(error)throw error;await cloudSession(data.session);if(!cloudChoice){closeModal();toast('Connecté','gold')}}catch(e){acctModal(acErr(e))}cloudBusy=false},
+  async acup(){if(cloudBusy)return;const c=await acCreds();if(!c)return;cloudBusy=true;try{const{data,error}=await sb.auth.signUp(c);if(error)throw error;if(data.session){await cloudSession(data.session);if(!cloudChoice){closeModal();toast('Compte créé','gold')}}else acctModal('Compte créé : confirme ton e-mail (lien reçu), puis connecte-toi','ok')}catch(e){acctModal(acErr(e))}cloudBusy=false},
+  kpcloud(){const r=cloudChoice;if(!r)return;cloudChoice=null;applyRemote(r);setLink();remoteRef=cloudAdapter();closeModal();toast('Sauvegarde du compte chargée','gold')},
+  kplocal(){const r=cloudChoice;if(!r)return;cloudChoice=null;try{localStorage.setItem('kartopia.cloud.backup',JSON.stringify(r))}catch(e){}setLink();remoteRef=cloudAdapter();save(true);closeModal();toast('Sauvegarde de cet appareil envoyée au compte','gold')},
+  async acout(){cloudChoice=null;try{await sb.auth.signOut()}catch(e){}cloudSession(null);closeModal();toast('Déconnecté','')},
+  async acsync(){if(cloudBusy)return;cloudBusy=true;try{const r=await cloudPull();if(r==='error')throw new Error('network');if(r==='choose'){choiceModal();cloudBusy=false;return}if(r!=='pulled'){remoteDirty=true;await pushRemote()}acctModal(r==='pulled'?'Sauvegarde du compte chargée':'Tout est synchronisé','ok')}catch(e){acctModal(acErr(e))}cloudBusy=false}
 });
 modal.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='acpass'){e.preventDefault();actions.acin()}});
 if(cloudOn()){
@@ -6201,7 +6219,7 @@ if(cloudOn()){
     sb=window.supabase.createClient(CL.url,CL.key,{auth:{persistSession:true,autoRefreshToken:true}});
     sb.auth.getSession().then(({data})=>cloudSession(data&&data.session)).catch(()=>{});
     sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_OUT')setTimeout(()=>cloudSession(null),0);else if(ev==='SIGNED_IN')setTimeout(()=>cloudSession(session),0)});
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cloudUser&&!remoteDirty&&stage.hidden&&!cloudBusy)cloudPull().catch(()=>{})});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cloudUser&&remoteRef&&!remoteDirty&&stage.hidden&&!cloudBusy)cloudPull().catch(()=>{})});
   }catch(e){sb=null}
 }
 acctBtn();
