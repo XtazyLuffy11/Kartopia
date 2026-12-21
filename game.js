@@ -909,16 +909,21 @@ function drawShipPreviews(){document.querySelectorAll('canvas.shp').forEach(cv=>
 function addScore(id,sc){sc=Math.floor(sc);if(!(sc>0))return -1;state.scores=state.scores||{};const a=state.scores[id]=state.scores[id]||[],e={s:sc,d:Date.now()};a.push(e);a.sort((x,y)=>y.s-x.s||x.d-y.d);const r=a.indexOf(e);if(a.length>5)a.length=5;save(true);pushScore(id,sc);return r>=5?-1:r}
 const bdLocalRows=id=>{const a=(state.scores&&state.scores[id])||[];
   return Array.from({length:5},(_,i)=>{const e=a[i];if(!e)return `<tr><td>${i+1}</td><td class="mut">—</td><td></td></tr>`;const d=new Date(e.d);return `<tr><td>${i+1}</td><td><b>${e.s}</b></td><td class="mut">${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}</td></tr>`}).join('')};
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},lsSet=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const cachedPseudo=()=>{const v=lsGet('kartopia.pseudo');return typeof v==='string'?v:''};
+const pseudoNow=()=>cloudProfile?cloudProfile.pseudo:(cloudProfile===undefined?cachedPseudo():'');
+let gbc=lsGet('kartopia.gb')||{};
+const gbSave=()=>{const o={};Object.keys(GB).forEach(k=>{if(GB[k]&&GB[k].rows)o[k]={rows:GB[k].rows,me:GB[k].me||null}});gbc=Object.assign(gbc,o);lsSet('kartopia.gb',gbc)};
 function boardInner(id,cls,cap){
-  const g=GB[id],me=cloudProfile&&cloudProfile.pseudo;
+  const g=GB[id]||(window.KARTOPIA_CLOUD&&window.KARTOPIA_CLOUD.url&&cachedPseudo()?gbc[id]:null),me=pseudoNow();
   let rows,c=cap;
-  if(cloudOn()&&g&&g.rows){
+  if((cloudOn()||g===gbc[id])&&g&&g.rows){
     rows=Array.from({length:5},(_,i)=>{const e=g.rows[i];if(!e)return `<tr><td>${i+1}</td><td class="mut pn">—</td><td></td></tr>`;return `<tr${me&&e.pseudo===me?' class="me"':''}><td>${i+1}</td><td class="pn">${esc2(e.pseudo)}</td><td><b>${e.score}</b></td></tr>`}).join('');
     c=cap.replace('Top 5','Top 5 mondial');
   }else rows=bdLocalRows(id);
   {const loc=((state.scores&&state.scores[id])||[])[0],m=g&&g.me;
    const sc=m?m.score:(loc?loc.s:null);
-   rows+=`<tr class="myrow"><td>${m?'#'+m.rank:'—'}</td><td class="pn">${esc2((cloudProfile&&cloudProfile.pseudo)||'Toi')}</td><td>${sc!=null?`<b>${sc}</b>`:'<span class="mut">—</span>'}</td></tr>`}
+   rows+=`<tr class="myrow"><td>${m?'#'+m.rank:'—'}</td><td class="pn">${esc2(pseudoNow()||'Toi')}</td><td>${sc!=null?`<b>${sc}</b>`:'<span class="mut">—</span>'}</td></tr>`}
   let note='';
   if(cls.trim()&&cloudOn()){note=!cloudUser?'Connecte-toi (☁) pour entrer dans le classement mondial.':cloudProfile===null?'Choisis un pseudo dans ton compte (☁) pour apparaître.':''}
   return `<table class="dbd${cls}"><caption>${c}</caption>${cls.trim()?'<colgroup><col style="width:46px"><col><col style="width:72px"></colgroup>':''}<tbody>${rows}</tbody></table>${note?`<p class="mut small bdn">${note}</p>`:''}`}
@@ -6414,7 +6419,7 @@ function dailyLogin(){
 
 /* ---------- Compte en ligne (Supabase) : même sauvegarde sur tous les appareils ---------- */
 const CL=window.KARTOPIA_CLOUD||{};
-let sb=null,cloudUser=null,cloudBusy=false,lastMail='';
+let sb=null,cloudUser=null,cloudBusy=false,lastMail='',cloudReady=false;
 let recovering=/(^|[#&?])type=recovery/.test(location.hash+location.search);
 const cloudOn=()=>!!(CL.url&&CL.key&&window.supabase&&window.supabase.createClient);
 const esc2=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -6449,13 +6454,14 @@ function cloudAdapter(){return{set:async o=>{const d=JSON.parse(o.json);const{er
 function acctBtn(){
   const b=document.getElementById('acct');if(!b)return;
   b.hidden=!cloudOn();
-  b.textContent=cloudUser?'☁ '+((cloudProfile&&cloudProfile.pseudo)||(cloudUser.email||'Compte').split('@')[0]):'☁ Se connecter';
+  const ps=pseudoNow();
+  b.textContent=cloudUser?'☁ '+(ps||(cloudProfile===undefined?'…':(cloudUser.email||'Compte').split('@')[0])):(!cloudReady&&ps?'☁ '+ps:'☁ Se connecter');
 }
 async function cloudSession(session){
-  const u=session&&session.user||null;
+  const u=session&&session.user||null;cloudReady=true;
   if(u&&cloudUser&&u.id===cloudUser.id){cloudUser=u;acctBtn();return}
   cloudUser=u;
-  if(!u){remoteRef=null;cloudProfile=undefined;acctBtn();return}
+  if(!u){remoteRef=null;cloudProfile=undefined;lsSet('kartopia.pseudo',null);lsSet('kartopia.gb',null);lsSet('kartopia.rich',null);gbc={};RICH.rows=null;RICH.me=null;acctBtn();return}
   if(recovering){remoteRef=null;acctBtn();return}
   await loadProfile();
   const r=await cloudPull();
@@ -6472,10 +6478,10 @@ async function cloudSession(session){
 /* ---------- Classements mondiaux (pseudo, Top 5 par jeu, plus riches) ---------- */
 const PSEUDO_RE=/^[A-Za-z0-9À-ÿ _-]{3,16}$/,GB_TTL=20000;
 let cloudProfile,cloudChoice=null;
-const GB={},RICH={rows:null,t:0,busy:false,err:false};
+const GB={},RICH=Object.assign({rows:null,t:0,busy:false,err:false},(()=>{const c=lsGet('kartopia.rich');return c&&window.KARTOPIA_CLOUD&&window.KARTOPIA_CLOUD.url&&cachedPseudo()&&Array.isArray(c.rows)?{rows:c.rows,me:c.me||null}:{}})());
 const modalBusy=()=>!!cloudChoice||!!document.getElementById('acpseudo');
 async function loadProfile(){
-  try{const{data,error}=await sb.rpc('my_pseudo');if(error){cloudProfile=undefined;return}cloudProfile=data?{pseudo:String(data)}:null}catch(e){cloudProfile=undefined}
+  try{const{data,error}=await sb.rpc('my_pseudo');if(error){cloudProfile=undefined;return}cloudProfile=data?{pseudo:String(data)}:null;lsSet('kartopia.pseudo',data?String(data):null)}catch(e){cloudProfile=undefined}
 }
 const hasPseudo=()=>!!(sb&&cloudUser&&cloudProfile&&cloudProfile.pseudo);
 function pushWealth(c){if(!hasPseudo())return;try{sb.rpc('set_wealth',{p_coins:Math.floor(+c||0)}).then(()=>{},()=>{})}catch(e){}}
@@ -6496,7 +6502,7 @@ async function loadBoard(id){
   try{const{data,error}=await sb.rpc('top_scores',{p_game:id,p_n:5});if(error||!Array.isArray(data))throw error||0;g.rows=data.map(r=>({pseudo:String(r.pseudo),score:+r.score}));g.t=Date.now();
     g.me=null;
     if(hasPseudo()){try{const r2=await sb.rpc('my_rank',{p_game:id});const row=!r2.error&&Array.isArray(r2.data)&&r2.data[0];if(row)g.me={rank:+row.rank,score:+row.score}}catch(e2){}}
-    paintBoards(id)}
+    gbSave();paintBoards(id)}
   catch(e){g.t=Date.now()-GB_TTL+5000}
   g.busy=false;
 }
@@ -6507,15 +6513,15 @@ function refreshAll(){
   RICH.t=0;if(ui.tab==='rank'){loadRich();const el=document.querySelector('[data-rich]');if(el)el.innerHTML=richInner()}
 }
 function richInner(){
-  const R=RICH.rows,me=cloudProfile&&cloudProfile.pseudo;
+  const R=RICH.rows,me=pseudoNow();
   if(!R)return `<p class="mut" style="margin-top:14px">${RICH.err?'Classement indisponible pour l’instant.':'Chargement…'}</p>`;
   const rows=Array.from({length:10},(_,i)=>{const e=R[i];if(!e)return `<tr><td>${i+1}</td><td class="mut pn">—</td><td></td></tr>`;return `<tr${me&&e.pseudo===me?' class="me"':''}><td>${i+1}</td><td class="pn">${esc2(e.pseudo)}</td><td><b>${Math.round(e.coins).toLocaleString('fr-FR')}</b> <span class="mut">pièces</span></td></tr>`}).join('');
-  const m=RICH.me,mc=m?m.coins:Math.floor(+state.coins||0),myr=`<tr class="myrow"><td>${m?'#'+m.rank:'—'}</td><td class="pn">${esc2((cloudProfile&&cloudProfile.pseudo)||'Toi')}</td><td><b>${mc.toLocaleString('fr-FR')}</b> <span class="mut">pièces</span></td></tr>`;
+  const m=RICH.me,mc=m?m.coins:Math.floor(+state.coins||0),myr=`<tr class="myrow"><td>${m?'#'+m.rank:'—'}</td><td class="pn">${esc2(pseudoNow()||'Toi')}</td><td><b>${mc.toLocaleString('fr-FR')}</b> <span class="mut">pièces</span></td></tr>`;
   return `<table class="dbd st rich"><caption>Top 10 · les plus riches</caption><colgroup><col style="width:46px"><col><col style="width:140px"></colgroup><tbody>${rows}${myr}</tbody></table>`;
 }
 async function loadRich(){
   if(!sb||RICH.busy||Date.now()-RICH.t<GB_TTL)return;RICH.busy=true;
-  try{const{data,error}=await sb.rpc('top_rich',{p_n:10});if(error||!Array.isArray(data))throw error||0;RICH.rows=data.map(r=>({pseudo:String(r.pseudo),coins:+r.coins}));RICH.err=false;RICH.t=Date.now();RICH.me=null;if(hasPseudo()){try{const r2=await sb.rpc('my_rich_rank');const row=!r2.error&&Array.isArray(r2.data)&&r2.data[0];if(row)RICH.me={rank:+row.rank,coins:+row.coins}}catch(e2){}}}
+  try{const{data,error}=await sb.rpc('top_rich',{p_n:10});if(error||!Array.isArray(data))throw error||0;RICH.rows=data.map(r=>({pseudo:String(r.pseudo),coins:+r.coins}));RICH.err=false;RICH.t=Date.now();RICH.me=null;if(hasPseudo()){try{const r2=await sb.rpc('my_rich_rank');const row=!r2.error&&Array.isArray(r2.data)&&r2.data[0];if(row)RICH.me={rank:+row.rank,coins:+row.coins}}catch(e2){}}lsSet('kartopia.rich',{rows:RICH.rows,me:RICH.me})}
   catch(e){RICH.err=!RICH.rows;RICH.t=Date.now()-GB_TTL+5000}
   RICH.busy=false;const el=document.querySelector('[data-rich]');if(el)el.innerHTML=richInner();
 }
@@ -6576,7 +6582,7 @@ Object.assign(actions,{
     cloudBusy=true;
     try{
       const{error}=await sb.rpc('set_pseudo',{p:v});if(error)throw error;
-      cloudProfile={pseudo:v};closeModal();toast('Pseudo enregistré : '+v,'gold');acctBtn();syncBests();
+      cloudProfile={pseudo:v};lsSet('kartopia.pseudo',v);closeModal();toast('Pseudo enregistré : '+v,'gold');acctBtn();syncBests();
       if(ui.tab==='rank')render();
     }catch(e){
       const m=String(e&&e.message||'');
