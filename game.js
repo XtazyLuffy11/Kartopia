@@ -903,10 +903,10 @@ function boardInner(id,cls,cap){
   }else rows=bdLocalRows(id);
   {const loc=((state.scores&&state.scores[id])||[])[0],m=g&&g.me;
    const sc=m?m.score:(loc?loc.s:null);
-   rows+=`<tr class="myrow"><td>${m?'#'+m.rank:'—'}</td><td class="pn">Toi</td><td>${sc!=null?`<b>${sc}</b>`:'<span class="mut">—</span>'}</td></tr>`}
+   rows+=`<tr class="myrow"><td>${m?'#'+m.rank:'—'}</td><td class="pn">${esc2((cloudProfile&&cloudProfile.pseudo)||'Toi')}</td><td>${sc!=null?`<b>${sc}</b>`:'<span class="mut">—</span>'}</td></tr>`}
   let note='';
   if(cls.trim()&&cloudOn()){note=!cloudUser?'Connecte-toi (☁) pour entrer dans le classement mondial.':cloudProfile===null?'Choisis un pseudo dans ton compte (☁) pour apparaître.':''}
-  return `<table class="dbd${cls}"><caption>${c}</caption><tbody>${rows}</tbody></table>${note?`<p class="mut small bdn">${note}</p>`:''}`}
+  return `<table class="dbd${cls}"><caption>${c}</caption>${cls.trim()?'<colgroup><col style="width:46px"><col><col style="width:72px"></colgroup>':''}<tbody>${rows}</tbody></table>${note?`<p class="mut small bdn">${note}</p>`:''}`}
 function boardTable(id,cls,cap){
   if(cloudOn())loadBoard(id);
   return `<div data-bd="${id}" data-cls="${cls}" data-cap="${cap}">${boardInner(id,cls,cap)}</div>`}
@@ -6238,7 +6238,7 @@ function richInner(){
   const R=RICH.rows,me=cloudProfile&&cloudProfile.pseudo;
   if(!R)return `<p class="mut" style="margin-top:14px">${RICH.err?'Classement indisponible pour l’instant.':'Chargement…'}</p>`;
   const rows=Array.from({length:10},(_,i)=>{const e=R[i];if(!e)return `<tr><td>${i+1}</td><td class="mut pn">—</td><td></td></tr>`;return `<tr${me&&e.pseudo===me?' class="me"':''}><td>${i+1}</td><td class="pn">${esc2(e.pseudo)}</td><td><b>${Math.round(e.coins).toLocaleString('fr-FR')}</b> <span class="mut">pièces</span></td></tr>`}).join('');
-  return `<table class="dbd st"><caption>Top 10 · les plus riches</caption><tbody>${rows}</tbody></table>`;
+  return `<table class="dbd st rich"><caption>Top 10 · les plus riches</caption><colgroup><col style="width:46px"><col><col style="width:140px"></colgroup><tbody>${rows}</tbody></table>`;
 }
 async function loadRich(){
   if(!sb||RICH.busy||Date.now()-RICH.t<GB_TTL)return;RICH.busy=true;

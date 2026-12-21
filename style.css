@@ -426,3 +426,14 @@ h2,h3{margin:0}
 .bdn{margin:8px 2px 0}
 .dbd tr.myrow td{border-top:1px dashed var(--line);color:#4be07a}
 .dbd tr.myrow td b{color:#4be07a}
+
+/* Top 5 : même largeur et même marge partout (sauf Dés maudits), pseudos coupés sans « … » */
+.dbd.st{table-layout:fixed;width:100%!important;max-width:100%}
+.dbd.st td:first-child{width:50px;padding-left:10px;padding-right:4px}
+.dbd.st td:last-child{width:72px}
+.dbd.st.rich td:last-child{width:138px}
+.dbd.st td.pn{max-width:none;overflow:hidden;text-overflow:clip;white-space:nowrap}
+.sbw{width:100%;min-width:0}
+@media(max-width:700px){
+  .acinfo{flex:1 1 100%;width:100%;max-width:320px;min-width:0}
+}
