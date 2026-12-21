@@ -442,3 +442,7 @@ h2,h3{margin:0}
 .dbd:not(.st) td{padding:2px 10px}
 .dbd:not(.st) td.pn{text-overflow:clip}
 @media(max-width:700px){.dbd:not(.st) td{padding:5px 10px}}
+
+.gsearch{margin-left:auto;align-self:center;flex:0 0 auto;width:200px;background:#10143a;border:1px solid var(--line);border-radius:999px;color:var(--tx);padding:7px 14px;font:500 13px var(--fb);outline:none}.gsearch::placeholder{color:var(--mut)}.gsearch:focus{border-color:var(--gold)}
+@media(max-width:700px){.gsearch{width:150px}}
+.gsearch{position:sticky;right:0;z-index:2;box-shadow:-10px 0 10px 2px var(--ink)}
