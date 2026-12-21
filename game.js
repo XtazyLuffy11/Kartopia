@@ -6249,7 +6249,7 @@ document.addEventListener('click',e=>{
   const a=actions[t.dataset.act];if(a)a(t.dataset,t,e);
 });
 document.addEventListener('keydown',e=>{
-  if(e.key===' '&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!(e.target.matches&&e.target.matches('input,textarea,select'))){const ov=document.getElementById('acov'),bt=ov&&!ov.hidden&&ov.querySelector('[data-act="arcstart"]');if(bt&&/Rejouer/.test(bt.textContent)&&performance.now()-arcEndAt>600){e.preventDefault();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();bt.click();return}}
+  if(e.key===' '&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!(e.target.matches&&e.target.matches('input,textarea,select'))){const ov=document.getElementById('acov'),bt=ov&&!ov.hidden&&ov.querySelector('[data-act="arcstart"]');if(bt&&/Rejouer|Continuer/.test(bt.textContent)&&performance.now()-arcEndAt>600){e.preventDefault();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();bt.click();return}}
   if(e.key==='Escape'){if(!modal.hidden)closeModal();else if(SG)closeStage();return}
   if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[role="button"][data-act]')){e.preventDefault();e.target.click()}
 });
