@@ -972,14 +972,14 @@ function uiRR(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r
 function uiBtns(c){const L=[];return{clear(){L.length=0},add(x,y,w,h,label,o,fn){o=o||{};uiRR(c,x,y,w,h,o.r==null?6:o.r);c.fillStyle=o.bg||'#1a1f55';c.fill();c.lineWidth=o.bw||1.5;c.strokeStyle=o.bd||'#4a54b0';c.stroke();c.fillStyle=o.fg||'#e8ecff';const f=o.f||12;c.font=(o.nb?'':'bold ')+f+'px monospace';c.textAlign=o.al||'center';c.fillText(label,o.al==='left'?x+7:x+w/2,y+h/2+f*.36);c.textAlign='left';if(fn)L.push({x,y,w,h,fn})},hit(px,py){for(let i=L.length-1;i>=0;i--){const b=L[i];if(px>=b.x&&px<=b.x+b.w&&py>=b.y&&py<=b.y+b.h){b.fn();return true}}return false}}}
 function uiWrap(c,t,x,y,mw,lh){const w=t.split(' ');let l='';const out=[];w.forEach(wd=>{const t2=l?l+' '+wd:wd;if(c.measureText(t2).width>mw&&l){out.push(l);l=wd}else l=t2});if(l)out.push(l);out.forEach((s,i)=>c.fillText(s,x,y+i*lh));return out.length}
 const STP_L=['Facile','Difficile'];
-const STP_TH=[{n:'Nuit',ic:'🌙',bg:'#0b0d22',pn:'#161a44',bd:'#4a54b0',tx:'#e8ecff',mu:'#8f96c8',ac:'#9ad4ff',gd:'#ffe066',ok:'#4be07a',wr:'#ffd24a',bad:'#ff8a9a',dg:'#e8ecff',f:'monospace'},
- {n:'Néon',ic:'⚡',bg:'#07020f',pn:'#1a0630',bd:'#ff2bd6',tx:'#f4e6ff',mu:'#b07acc',ac:'#2bf3ff',gd:'#ffee33',ok:'#2bffa0',wr:'#ffee33',bad:'#ff4d6d',dg:'#2bf3ff',f:'monospace'},
- {n:'Écran vert',ic:'🟩',bg:'#06140a',pn:'#0c2412',bd:'#2f9e4f',tx:'#b8ffc8',mu:'#4f9a62',ac:'#7dff9a',gd:'#d8ff5a',ok:'#7dff9a',wr:'#d8ff5a',bad:'#ff8a6a',dg:'#7dff9a',f:'monospace'},
- {n:'Noël',ic:'🎄',bg:'#0a1f14',pn:'#12301f',bd:'#d42b3a',tx:'#fff4f0',mu:'#8fc4a0',ac:'#ffd86b',gd:'#ffe27a',ok:'#5fe08a',wr:'#ffd86b',bad:'#ff6b78',dg:'#fff4f0',f:'monospace'},
- {n:'Halloween',ic:'🎃',bg:'#120a05',pn:'#26130a',bd:'#ff7a1a',tx:'#ffe9d2',mu:'#b78a62',ac:'#ff9a3c',gd:'#ffb84a',ok:'#9be04b',wr:'#ffb84a',bad:'#ff5a4a',dg:'#ff9a3c',f:'monospace'},
- {n:'Pâques',ic:'🐣',bg:'#1a1830',pn:'#2a2750',bd:'#ffb3e6',tx:'#fff8e0',mu:'#b4a8e0',ac:'#a8f0c8',gd:'#fff08a',ok:'#8af0b4',wr:'#fff08a',bad:'#ff9ac0',dg:'#fff8e0',f:'monospace'},
- {n:'Océan',ic:'🌊',bg:'#04161f',pn:'#08303f',bd:'#1fb5c9',tx:'#e2fbff',mu:'#6aa8b8',ac:'#6ff0ff',gd:'#ffe58a',ok:'#5ff0c0',wr:'#ffe58a',bad:'#ff8a8a',dg:'#6ff0ff',f:'monospace'},
- {n:'Bonbon',ic:'🍭',bg:'#240c1e',pn:'#3c1634',bd:'#ff7ac8',tx:'#fff0fa',mu:'#d08ab8',ac:'#8af0ff',gd:'#ffe66b',ok:'#7affb0',wr:'#ffe66b',bad:'#ff5a8a',dg:'#fff0fa',f:'monospace'}];
+const STP_TH=[{n:'Nuit',dk:5,ic:'🌙',bg:'#0b0d22',pn:'#161a44',bd:'#4a54b0',tx:'#e8ecff',mu:'#8f96c8',ac:'#9ad4ff',gd:'#ffe066',ok:'#4be07a',wr:'#ffd24a',bad:'#ff8a9a',dg:'#e8ecff',f:'monospace'},
+ {n:'Néon',dk:0,ic:'⚡',bg:'#07020f',pn:'#1a0630',bd:'#ff2bd6',tx:'#f4e6ff',mu:'#b07acc',ac:'#2bf3ff',gd:'#ffee33',ok:'#2bffa0',wr:'#ffee33',bad:'#ff4d6d',dg:'#2bf3ff',f:'monospace'},
+ {n:'Écran vert',dk:4,ic:'🟩',bg:'#06140a',pn:'#0c2412',bd:'#2f9e4f',tx:'#b8ffc8',mu:'#4f9a62',ac:'#7dff9a',gd:'#d8ff5a',ok:'#7dff9a',wr:'#d8ff5a',bad:'#ff8a6a',dg:'#7dff9a',f:'monospace'},
+ {n:'Noël',dk:1,ic:'🎄',bg:'#0a1f14',pn:'#12301f',bd:'#d42b3a',tx:'#fff4f0',mu:'#8fc4a0',ac:'#ffd86b',gd:'#ffe27a',ok:'#5fe08a',wr:'#ffd86b',bad:'#ff6b78',dg:'#fff4f0',f:'monospace'},
+ {n:'Halloween',dk:2,ic:'🎃',bg:'#120a05',pn:'#26130a',bd:'#ff7a1a',tx:'#ffe9d2',mu:'#b78a62',ac:'#ff9a3c',gd:'#ffb84a',ok:'#9be04b',wr:'#ffb84a',bad:'#ff5a4a',dg:'#ff9a3c',f:'monospace'},
+ {n:'Pâques',dk:3,ic:'🐣',bg:'#1a1830',pn:'#2a2750',bd:'#ffb3e6',tx:'#fff8e0',mu:'#b4a8e0',ac:'#a8f0c8',gd:'#fff08a',ok:'#8af0b4',wr:'#fff08a',bad:'#ff9ac0',dg:'#fff8e0',f:'monospace'},
+ {n:'Océan',dk:4,ic:'🌊',bg:'#04161f',pn:'#08303f',bd:'#1fb5c9',tx:'#e2fbff',mu:'#6aa8b8',ac:'#6ff0ff',gd:'#ffe58a',ok:'#5ff0c0',wr:'#ffe58a',bad:'#ff8a8a',dg:'#6ff0ff',f:'monospace'},
+ {n:'Bonbon',dk:0,ic:'🍭',bg:'#240c1e',pn:'#3c1634',bd:'#ff7ac8',tx:'#fff0fa',mu:'#d08ab8',ac:'#8af0ff',gd:'#ffe66b',ok:'#7affb0',wr:'#ffe66b',bad:'#ff5a8a',dg:'#fff0fa',f:'monospace'}];
 function stpTh(){return STP_TH[Math.min(STP_TH.length-1,state.stTh||0)]}
 function stpThPicker(){const cur=Math.min(STP_TH.length-1,state.stTh||0);return `<div class="gskins" role="group" aria-label="Thème" style="gap:4px;grid-template-columns:repeat(4,1fr);width:100%">${STP_TH.map((t,i)=>`<button type="button" class="gskin" data-act="stth" data-s="${i}" aria-pressed="${i===cur}" style="padding:2px 2px;min-width:0"><span class="gsp" style="font-size:17px;line-height:1.2">${t.ic}</span><small style="font-size:9px">${t.n}</small></button>`).join('')}</div>`}
 function stpPicker(){const cur=state.stpLvl||0;return `<div class="gskins" role="group" aria-label="Difficulté" style="gap:6px">${STP_L.map((t,i)=>`<button type="button" class="gskin" data-act="stplv" data-s="${i}" aria-pressed="${i===cur}" style="padding:3px 14px"><span class="gsp" style="font-size:17px;line-height:1.2">${i?'👁‍🗨':'👁'}</span><small>${t}</small></button>`).join('')}</div><span class="mut small stpd">${(state.stpLvl||0)?'Le compteur disparaît petit à petit, avant le temps demandé':'Tu vois le compteur tourner'}</span>${stpThPicker()}`}
@@ -3513,7 +3513,7 @@ if(id==='war'){const kk=e.key.toLowerCase();if(kk===' '||kk==='enter'){e.prevent
     ptrAct=()=>{press()};
     step=dt=>{t+=dt;
       if(ph==='run')el=(performance.now()-t0)/1000;
-      c.fillStyle=TH.bg;c.fillRect(0,0,W,H);c.textAlign='left';
+      c.fillStyle=TH.bg;c.fillRect(0,0,W,H);thDecor(c,TH.dk,t,W,H);c.textAlign='left';
       c.font='bold 13px '+TH.f;c.fillStyle=TH.tx;c.fillText('PILE À L’HEURE · Manche '+r+' / 5',10,18);
       c.textAlign='right';c.fillStyle=HARD?TH.wr:TH.ok;c.fillText(HARD?'DIFFICILE':'FACILE',W-10,18);c.textAlign='left';
       c.font='11px '+TH.f;c.fillStyle=TH.gd;c.fillText('Total : '+total+' pts',10,36);
