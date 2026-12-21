@@ -469,7 +469,7 @@ function searchView(q){const tk=gnorm(q).split(/\s+/).filter(Boolean);
 function render(){
   if(ui._g){const g=ui._g;ui._g=null;if(ARCADE[g]&&!ui.game){ui.game=g;if(ARCADE[g].cat==='farming')ui.tab='farming'}}
   if(SFX.isDice&&!(ui.tab==='games'&&ui.game==='dice'))SFX.stop();
-  try{localStorage.setItem('kartopia.ui',JSON.stringify({tab:ui.tab,game:ui.game||null}))}catch(e){}
+  try{localStorage.setItem('kartopia.ui',JSON.stringify({tab:ui._keep||ui.tab,game:ui.game||null}))}catch(e){}
   stopArcade();
   const v=$('#view');
   const gq=((document.getElementById('gsearch')||{}).value||'').trim();
@@ -6956,7 +6956,7 @@ function armed(el,label,fn){
   setTimeout(()=>{if(el.isConnected&&el.dataset.armed){delete el.dataset.armed;el.innerHTML=el.dataset.old}},3000);
 }
 const actions={
-  tab(d){gsClear();ui.tab=d.t;if(d.t==='games'||d.t==='words'||d.t==='board'||d.t==='cards'||d.t==='casino'||d.t==='farming')ui.game=null;if(d.t==='bonus'){ui.wheelRot=0;ui.wheelWin=0}render()},
+  tab(d){gsClear();ui._keep=null;ui.tab=d.t;if(d.t==='games'||d.t==='words'||d.t==='board'||d.t==='cards'||d.t==='casino'||d.t==='farming')ui.game=null;if(d.t==='bonus'){ui.wheelRot=0;ui.wheelWin=0}render()},
   open(d){openPack(d.set,d.free==='1')},
   tear(){
     const sg=SG;if(!sg||sg.torn)return;sg.torn=true;
@@ -7280,7 +7280,7 @@ if(cloudOn()){
   }catch(e){sb=null}
 }
 acctBtn();
-{const rt=document.getElementById('tab-rank');if(rt)rt.hidden=!cloudOn();if(!cloudOn()&&ui.tab==='rank')ui.tab=CARDS_ON?'shop':'games'}
+{const rt=document.getElementById('tab-rank');if(rt)rt.hidden=!cloudOn();if(!cloudOn()&&ui.tab==='rank'){ui._keep='rank';ui.tab=CARDS_ON?'shop':'games'}}
 
 /* ---------- Démarrage ---------- */
 const coinsBefore=state.coins;
