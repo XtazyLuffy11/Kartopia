@@ -6174,7 +6174,7 @@ function cloudAdapter(){return{set:async o=>{const d=JSON.parse(o.json);const{er
 function acctBtn(){
   const b=document.getElementById('acct');if(!b)return;
   b.hidden=!cloudOn();
-  b.textContent=cloudUser?'☁ '+(cloudUser.email||'Compte').split('@')[0]:'☁ Se connecter';
+  b.textContent=cloudUser?'☁ '+((cloudProfile&&cloudProfile.pseudo)||(cloudUser.email||'Compte').split('@')[0]):'☁ Se connecter';
 }
 async function cloudSession(session){
   const u=session&&session.user||null;
