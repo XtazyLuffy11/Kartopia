@@ -6128,6 +6128,7 @@ function dailyLogin(){
 /* ---------- Compte en ligne (Supabase) : même sauvegarde sur tous les appareils ---------- */
 const CL=window.KARTOPIA_CLOUD||{};
 let sb=null,cloudUser=null,cloudBusy=false,lastMail='';
+let recovering=/(^|[#&?])type=recovery/.test(location.hash+location.search);
 const cloudOn=()=>!!(CL.url&&CL.key&&window.supabase&&window.supabase.createClient);
 const esc2=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function applyRemote(r){
@@ -6169,6 +6170,7 @@ async function cloudSession(session){
   if(u&&cloudUser&&u.id===cloudUser.id){cloudUser=u;acctBtn();return}
   cloudUser=u;
   if(!u){remoteRef=null;acctBtn();return}
+  if(recovering){remoteRef=null;acctBtn();return}
   const r=await cloudPull();
   if(r==='choose'){remoteRef=null;choiceModal();acctBtn();return}
   remoteRef=cloudAdapter();
@@ -6184,9 +6186,15 @@ function acctModal(msg,kind){
   if(cloudUser){
     showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:440px" role="dialog" aria-modal="true" aria-label="Compte"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">Ton compte</h2><p class="mut" style="margin-top:8px">Connecté : <b>${esc2(cloudUser.email||'')}</b></p><p class="mut small" style="margin-top:8px">Tes pièces, ta collection et tes scores sont sauvegardés en ligne et retrouvés sur tous tes appareils.</p>${m}<div class="btns row" style="margin-top:16px"><button class="btn pri" data-act="acsync">Synchroniser maintenant</button><button class="btn" data-act="acout">Se déconnecter</button></div></div></div>`);
   }else{
-    showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:440px" role="dialog" aria-modal="true" aria-label="Compte"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">Ton compte</h2><p class="mut small" style="margin-top:8px">Connecte-toi pour retrouver les mêmes pièces sur ton PC et ton téléphone. Si tu as déjà une partie sur cet appareil, la plus récente est gardée.</p><label style="display:block;margin-top:14px">E-mail<input id="acmail" type="email" autocomplete="email" value="${esc2(lastMail)}" style="${inp}"></label><label style="display:block;margin-top:12px">Mot de passe<input id="acpass" type="password" autocomplete="current-password" style="${inp}"></label>${m}<div class="btns row" style="margin-top:16px"><button class="btn pri" data-act="acin">Se connecter</button><button class="btn" data-act="acup">Créer le compte</button></div></div></div>`);
+    showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:440px" role="dialog" aria-modal="true" aria-label="Compte"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">Ton compte</h2><p class="mut small" style="margin-top:8px">Connecte-toi pour retrouver les mêmes pièces sur ton PC et ton téléphone. Si tu as déjà une partie sur cet appareil, la plus récente est gardée.</p><label style="display:block;margin-top:14px">E-mail<input id="acmail" type="email" autocomplete="email" value="${esc2(lastMail)}" style="${inp}"></label><label style="display:block;margin-top:12px">Mot de passe<input id="acpass" type="password" autocomplete="current-password" style="${inp}"></label>${m}<div class="btns row" style="margin-top:16px"><button class="btn pri" data-act="acin">Se connecter</button><button class="btn" data-act="acup">Créer le compte</button></div><p style="margin-top:14px;text-align:center"><button class="btn" data-act="acforgot" style="background:none;border:0;text-decoration:underline;font-weight:600;padding:4px 8px">Mot de passe oublié ?</button></p></div></div>`);
     const e=document.getElementById(lastMail?'acpass':'acmail');if(e)e.focus();
   }
+}
+function resetModal(msg,kind){
+  const inp='width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--ink);color:inherit;font:500 15px var(--fm);margin-top:6px';
+  const m=msg?`<p id="acmsg" style="margin:12px 0 0;font-weight:700;color:${kind==='ok'?'#4be07a':'#ff7a8a'}">${esc2(msg)}</p>`:'<p id="acmsg"></p>';
+  showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:440px" role="dialog" aria-modal="true" aria-label="Nouveau mot de passe"><div><h2 style="font:800 24px var(--fd)">Nouveau mot de passe</h2><p class="mut small" style="margin-top:8px">Choisis un nouveau mot de passe (6 caractères minimum). Tu seras ensuite connecté.</p><label style="display:block;margin-top:14px">Nouveau mot de passe<input id="acnew1" type="password" autocomplete="new-password" style="${inp}"></label><label style="display:block;margin-top:12px">Confirme-le<input id="acnew2" type="password" autocomplete="new-password" style="${inp}"></label>${m}<div class="btns row" style="margin-top:16px"><button class="btn pri" data-act="acnew">Enregistrer</button></div></div></div>`);
+  const e=document.getElementById('acnew1');if(e)e.focus();
 }
 function acErr(e){
   const m=String(e&&e.message||e||'');
@@ -6195,6 +6203,7 @@ function acErr(e){
   if(/at least 6|too short|weak/i.test(m))return 'Mot de passe : 6 caractères minimum';
   if(/valid email|invalid email/i.test(m))return 'Adresse e-mail non valide';
   if(/not confirmed/i.test(m))return 'Confirme d’abord ton e-mail (lien reçu par mail)';
+  if(/only request this after|after \d+ seconds/i.test(m))return 'Patiente une minute avant de redemander un e-mail';
   if(/rate limit/i.test(m))return 'Trop d’essais, réessaie dans quelques minutes';
   if(/fetch|network/i.test(m))return 'Pas de connexion au serveur';
   return m||'Erreur';
@@ -6205,7 +6214,37 @@ async function acCreds(){
   return{email:em.trim(),password:pw};
 }
 Object.assign(actions,{
-  acct(){if(cloudOn())acctModal()},
+  acct(){if(cloudOn()){if(recovering&&cloudUser)resetModal();else acctModal()}},
+  async acforgot(){
+    if(cloudBusy)return;
+    const em=((document.getElementById('acmail')||{}).value||'').trim();lastMail=em;
+    if(!em){acctModal('Écris d’abord ton e-mail, puis clique sur « Mot de passe oublié ? »');return}
+    cloudBusy=true;
+    try{
+      const back=/^https?:$/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname)?location.origin+location.pathname:undefined;
+      const{error}=await sb.auth.resetPasswordForEmail(em,back?{redirectTo:back}:{});
+      if(error)throw error;
+      acctModal('Si un compte existe avec cet e-mail, un message vient d’être envoyé. Regarde aussi dans les spams.','ok');
+    }catch(e){acctModal(acErr(e))}
+    cloudBusy=false;
+  },
+  async acnew(){
+    if(cloudBusy)return;
+    const a=(document.getElementById('acnew1')||{}).value||'',b=(document.getElementById('acnew2')||{}).value||'';
+    if(a.length<6){resetModal('Mot de passe : 6 caractères minimum');return}
+    if(a!==b){resetModal('Les deux mots de passe sont différents');return}
+    cloudBusy=true;
+    try{
+      const{error}=await sb.auth.updateUser({password:a});
+      if(error)throw error;
+      recovering=false;
+      try{history.replaceState(null,'',location.pathname+location.search.replace(/[?&]type=recovery/,''))}catch(e){}
+      const{data}=await sb.auth.getSession();
+      cloudUser=null;await cloudSession(data&&data.session);
+      if(!cloudChoice){closeModal();toast('Mot de passe changé, te voilà connecté','gold')}
+    }catch(e){resetModal(acErr(e))}
+    cloudBusy=false;
+  },
   async acin(){if(cloudBusy)return;const c=await acCreds();if(!c)return;cloudBusy=true;try{const{data,error}=await sb.auth.signInWithPassword(c);if(error)throw error;await cloudSession(data.session);if(!cloudChoice){closeModal();toast('Connecté','gold')}}catch(e){acctModal(acErr(e))}cloudBusy=false},
   async acup(){if(cloudBusy)return;const c=await acCreds();if(!c)return;cloudBusy=true;try{const{data,error}=await sb.auth.signUp(c);if(error)throw error;if(data.session){await cloudSession(data.session);if(!cloudChoice){closeModal();toast('Compte créé','gold')}}else acctModal('Compte créé : confirme ton e-mail (lien reçu), puis connecte-toi','ok')}catch(e){acctModal(acErr(e))}cloudBusy=false},
   kpcloud(){const r=cloudChoice;if(!r)return;cloudChoice=null;applyRemote(r);setLink();remoteRef=cloudAdapter();closeModal();toast('Sauvegarde du compte chargée','gold')},
@@ -6213,12 +6252,12 @@ Object.assign(actions,{
   async acout(){cloudChoice=null;try{await sb.auth.signOut()}catch(e){}cloudSession(null);closeModal();toast('Déconnecté','')},
   async acsync(){if(cloudBusy)return;cloudBusy=true;try{const r=await cloudPull();if(r==='error')throw new Error('network');if(r==='choose'){choiceModal();cloudBusy=false;return}if(r!=='pulled'){remoteDirty=true;await pushRemote()}acctModal(r==='pulled'?'Sauvegarde du compte chargée':'Tout est synchronisé','ok')}catch(e){acctModal(acErr(e))}cloudBusy=false}
 });
-modal.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='acpass'){e.preventDefault();actions.acin()}});
+modal.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target){if(e.target.id==='acpass'){e.preventDefault();actions.acin()}else if(e.target.id==='acnew1'||e.target.id==='acnew2'){e.preventDefault();actions.acnew()}}});
 if(cloudOn()){
   try{
     sb=window.supabase.createClient(CL.url,CL.key,{auth:{persistSession:true,autoRefreshToken:true}});
-    sb.auth.getSession().then(({data})=>cloudSession(data&&data.session)).catch(()=>{});
-    sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_OUT')setTimeout(()=>cloudSession(null),0);else if(ev==='SIGNED_IN')setTimeout(()=>cloudSession(session),0)});
+    sb.auth.getSession().then(({data})=>{const ss=data&&data.session;cloudSession(ss);if(recovering&&ss)resetModal()}).catch(()=>{});
+    sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'){recovering=true;setTimeout(()=>{cloudSession(session);resetModal()},0)}else if(ev==='SIGNED_OUT')setTimeout(()=>cloudSession(null),0);else if(ev==='SIGNED_IN')setTimeout(()=>cloudSession(session),0)});
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cloudUser&&remoteRef&&!remoteDirty&&stage.hidden&&!cloudBusy)cloudPull().catch(()=>{})});
   }catch(e){sb=null}
 }
