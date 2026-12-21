@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=34">
+<link rel="stylesheet" href="style.css?v=35">
 </head>
 <body>
 <div class="wrap">
@@ -27,6 +27,7 @@
     <button class="tab" role="tab" data-act="tab" data-t="cards">Cartes</button>
     <button class="tab" role="tab" data-act="tab" data-t="casino">Casino</button>
     <button class="tab" role="tab" data-act="tab" data-t="words">Mots</button>
+    <button class="tab" role="tab" data-act="tab" data-t="farming">Farming</button>
     <button class="tab" role="tab" data-act="tab" data-t="bonus">Roue du jour<span class="n" id="n-bonus"></span></button>
     <button class="tab" role="tab" data-act="tab" data-t="market">Marché<span class="n" id="n-mkt"></span></button>
     <button class="tab" role="tab" data-act="tab" data-t="rank" id="tab-rank" hidden>Classement</button>
@@ -40,12 +41,12 @@
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=34"></script>
-<script src="boosters/packs.js?v=34"></script>
-<script src="game.js?v=34"></script>
+<script src="config.js?v=35"></script>
+<script src="boosters/packs.js?v=35"></script>
+<script src="game.js?v=35"></script>
 <script>
 /* Mise à jour automatique : si version.txt (sur le serveur) change, la page se recharge toute seule. */
-window.KV="34";
+window.KV="35";
 (function(){
   if(!/^https?:$/.test(location.protocol)||location.hash||/[?&](code|type)=/.test(location.search))return;
   fetch('version.txt',{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){
