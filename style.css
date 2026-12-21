@@ -437,3 +437,8 @@ h2,h3{margin:0}
 @media(max-width:700px){
   .acinfo{flex:1 1 100%;width:100%;max-width:320px;min-width:0}
 }
+
+/* Dés maudits : tableau compact pour que la ligne du joueur ne passe pas sur les objectifs */
+.dbd:not(.st) td{padding:2px 10px}
+.dbd:not(.st) td.pn{text-overflow:clip}
+@media(max-width:700px){.dbd:not(.st) td{padding:5px 10px}}

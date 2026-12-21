@@ -6248,8 +6248,8 @@ async function loadRich(){
 }
 function viewRank(){
   loadRich();
-  const note=!cloudUser?'Connecte-toi (☁ en haut à droite) puis choisis un pseudo pour apparaître dans le classement.':cloudProfile===null?'<button class="btn sm pri" data-act="acps">Choisir un pseudo</button> pour apparaître dans le classement.':'Ta fortune est mise à jour à chaque sauvegarde en ligne.';
-  return `<div class="stack"><section class="panel"><h2>Classement</h2><p class="mut small" style="margin:4px 0 0">Tous les joueurs du site, du plus riche au moins riche.</p><div data-rich>${richInner()}</div><p class="mut small" style="margin-top:12px">${note}</p></section></div>`;
+  const note=!cloudUser?'Connecte-toi (☁ en haut à droite) puis choisis un pseudo pour apparaître dans le classement.':cloudProfile===null?'<button class="btn sm pri" data-act="acps">Choisir un pseudo</button> pour apparaître dans le classement.':'';
+  return `<div class="stack"><section class="panel"><h2>Classement</h2><p class="mut small" style="margin:4px 0 0">Tous les joueurs du site, du plus riche au moins riche.</p><div data-rich>${richInner()}</div>${note?`<p class="mut small" style="margin-top:12px">${note}</p>`:''}</section></div>`;
 }
 function ensurePseudo(){if(cloudUser&&cloudProfile===null&&!modalBusy()&&!recovering)pseudoModal()}
 function pseudoModal(msg,kind){
