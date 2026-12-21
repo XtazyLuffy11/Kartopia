@@ -726,7 +726,7 @@ function thDecor(c,k,t,W,H){const y0=26,y1=H-6,sw=(y,sd)=>Math.sin(y/18+sd)*4;c.
       if(sd===0){const p=(t%7)/1.1;if(p<1){const sx=-10+p*70,sy=y0+20+p*40;c.strokeStyle='rgba(255,255,255,'+(1-p)+')';c.lineWidth=1.6;c.beginPath();c.moveTo(sx,sy);c.lineTo(sx-22,sy-14);c.stroke()}}}}
   c.restore()}
 /* ---------- Thèmes de la Machine à sous pour les jeux sans sélection (décors + couleurs) ---------- */
-const GTH_IDS=['navy','blocks','orb','link','mine','memo','snake','shoot','mole','pipe','anag','hang'];
+const GTH_IDS=['sudoku','slide','navy','blocks','orb','link','mine','memo','snake','shoot','mole','pipe','anag','hang'];
 const GTH_FX=['none','hue-rotate(-80deg) saturate(1.15)','sepia(.65) saturate(2.2) hue-rotate(-25deg) brightness(.95)','hue-rotate(60deg) saturate(.7) brightness(1.3)','hue-rotate(-35deg) saturate(1.25)','hue-rotate(45deg) saturate(1.3) brightness(.92)'];
 function gthIdx(id){const g=state.gth||{};return Math.min(SLOT_TH.length-1,g[id]||0)}
 function gthPick(id){if(!GTH_IDS.includes(id))return '';const cur=gthIdx(id);return '<span class="mut small">Choisis ton thème</span><div class="gskins gthp" role="group" aria-label="Thème" style="grid-template-columns:repeat(3,1fr);gap:5px;width:100%">'+SLOT_TH.map((t,i)=>`<button type="button" class="gskin" data-act="gth" data-s="${i}" aria-pressed="${i===cur}" style="padding:3px 2px;min-width:0"><span class="gsp" style="font-size:20px;line-height:1.1;height:auto">${t.ic}</span><small style="font-size:10px">${t.n}</small></button>`).join('')+'</div>'}
