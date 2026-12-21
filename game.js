@@ -915,7 +915,7 @@ const pseudoNow=()=>cloudProfile?cloudProfile.pseudo:(cloudProfile===undefined?c
 let gbc=lsGet('kartopia.gb')||{};
 const gbSave=()=>{const o={};Object.keys(GB).forEach(k=>{if(GB[k]&&GB[k].rows)o[k]={rows:GB[k].rows,me:GB[k].me||null}});gbc=Object.assign(gbc,o);lsSet('kartopia.gb',gbc)};
 function boardInner(id,cls,cap){
-  const g=GB[id]||(window.KARTOPIA_CLOUD&&window.KARTOPIA_CLOUD.url&&cachedPseudo()?gbc[id]:null),me=pseudoNow();
+  const g=(GB[id]&&GB[id].rows)?GB[id]:(window.KARTOPIA_CLOUD&&window.KARTOPIA_CLOUD.url&&cachedPseudo()&&gbc[id]?gbc[id]:GB[id]),me=pseudoNow();
   let rows,c=cap;
   if((cloudOn()||g===gbc[id])&&g&&g.rows){
     rows=Array.from({length:5},(_,i)=>{const e=g.rows[i];if(!e)return `<tr><td>${i+1}</td><td class="mut pn">—</td><td></td></tr>`;return `<tr${me&&e.pseudo===me?' class="me"':''}><td>${i+1}</td><td class="pn">${esc2(e.pseudo)}</td><td><b>${e.score}</b></td></tr>`}).join('');
@@ -925,7 +925,7 @@ function boardInner(id,cls,cap){
    const sc=m?m.score:(loc?loc.s:null);
    rows+=`<tr class="myrow"><td>${m?'#'+m.rank:'—'}</td><td class="pn">${esc2(pseudoNow()||'Toi')}</td><td>${sc!=null?`<b>${sc}</b>`:'<span class="mut">—</span>'}</td></tr>`}
   let note='';
-  if(cls.trim()&&cloudOn()){note=!cloudUser?'Connecte-toi (☁) pour entrer dans le classement mondial.':cloudProfile===null?'Choisis un pseudo dans ton compte (☁) pour apparaître.':''}
+  if(cls.trim()&&cloudOn()&&cloudReady){note=!cloudUser?'Connecte-toi (☁) pour entrer dans le classement mondial.':cloudProfile===null?'Choisis un pseudo dans ton compte (☁) pour apparaître.':''}
   return `<table class="dbd${cls}"><caption>${c}</caption>${cls.trim()?'<colgroup><col style="width:46px"><col><col style="width:72px"></colgroup>':''}<tbody>${rows}</tbody></table>${note?`<p class="mut small bdn">${note}</p>`:''}`}
 function boardTable(id,cls,cap){
   if(cloudOn())loadBoard(id);
