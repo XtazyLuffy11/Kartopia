@@ -424,3 +424,5 @@ h2,h3{margin:0}
 .dbd td.pn{max-width:9.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
 .dbd tr.me td,.dbd tr.me td b{color:#4be07a}
 .bdn{margin:8px 2px 0}
+.dbd tr.myrow td{border-top:1px dashed var(--line);color:#4be07a}
+.dbd tr.myrow td b{color:#4be07a}

@@ -901,6 +901,9 @@ function boardInner(id,cls,cap){
     rows=Array.from({length:5},(_,i)=>{const e=g.rows[i];if(!e)return `<tr><td>${i+1}</td><td class="mut pn">—</td><td></td></tr>`;return `<tr${me&&e.pseudo===me?' class="me"':''}><td>${i+1}</td><td class="pn">${esc2(e.pseudo)}</td><td><b>${e.score}</b></td></tr>`}).join('');
     c=cap.replace('Top 5','Top 5 mondial');
   }else rows=bdLocalRows(id);
+  {const loc=((state.scores&&state.scores[id])||[])[0],m=g&&g.me;
+   const sc=m?m.score:(loc?loc.s:null);
+   rows+=`<tr class="myrow"><td>${m?'#'+m.rank:'—'}</td><td class="pn">Toi</td><td>${sc!=null?`<b>${sc}</b>`:'<span class="mut">—</span>'}</td></tr>`}
   let note='';
   if(cls.trim()&&cloudOn()){note=!cloudUser?'Connecte-toi (☁) pour entrer dans le classement mondial.':cloudProfile===null?'Choisis un pseudo dans ton compte (☁) pour apparaître.':''}
   return `<table class="dbd${cls}"><caption>${c}</caption><tbody>${rows}</tbody></table>${note?`<p class="mut small bdn">${note}</p>`:''}`}
@@ -6218,7 +6221,10 @@ async function pushScore(id,sc){
 async function loadBoard(id){
   if(!sb)return;const g=GB[id]=GB[id]||{rows:null,t:0,busy:false};
   if(g.busy||Date.now()-g.t<GB_TTL)return;g.busy=true;
-  try{const{data,error}=await sb.rpc('top_scores',{p_game:id,p_n:5});if(error||!Array.isArray(data))throw error||0;g.rows=data.map(r=>({pseudo:String(r.pseudo),score:+r.score}));g.t=Date.now();paintBoards(id)}
+  try{const{data,error}=await sb.rpc('top_scores',{p_game:id,p_n:5});if(error||!Array.isArray(data))throw error||0;g.rows=data.map(r=>({pseudo:String(r.pseudo),score:+r.score}));g.t=Date.now();
+    g.me=null;
+    if(hasPseudo()){try{const r2=await sb.rpc('my_rank',{p_game:id});const row=!r2.error&&Array.isArray(r2.data)&&r2.data[0];if(row)g.me={rank:+row.rank,score:+row.score}}catch(e2){}}
+    paintBoards(id)}
   catch(e){g.t=Date.now()-GB_TTL+5000}
   g.busy=false;
 }
