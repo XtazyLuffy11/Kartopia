@@ -457,3 +457,9 @@ h2,h3{margin:0}
 .acplay:fullscreen .acov .gskin{width:13vh!important;min-width:13vh!important;height:12.5vh!important;box-sizing:border-box;justify-self:center;align-content:center;justify-content:center}
 .acplay:fullscreen .acov .gskin svg{width:5.6vh!important;height:5.6vh!important}
 .acplay:fullscreen .acov .gskin .gsp{height:auto!important;min-height:0!important}
+
+/* Thèmes génériques (jeux sans sélection) */
+.acwrap[data-gth]{border-color:var(--gth-trim,var(--line));box-shadow:0 0 22px -6px var(--gth-trim,transparent)}
+.acplay[data-gth]{background:linear-gradient(var(--gth-bg),var(--gth-bg2));border-radius:16px}
+.acplay:fullscreen[data-gth]{background:linear-gradient(var(--gth-bg),var(--gth-bg2))}
+.acwrap #acov,.acwrap #acpause{z-index:3}
