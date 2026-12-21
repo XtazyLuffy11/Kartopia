@@ -4407,6 +4407,8 @@ function randGoals(){
   return goals.sort((x,y)=>x.need.reduce((a,b)=>a+b)-y.need.reduce((a,b)=>a+b));
 }
 const newDice=()=>({dice:[0,1,2,3,4].map(()=>({v:null,keep:false,x:0,y:0})),rolls:0,goals:randGoals(),danger:0,state:'play',msg:'',paid:0,roll:0});
+function diceStore(g){state.diceSave=g&&g.state==='play'?JSON.parse(JSON.stringify(g)):null;save(true)}
+function diceLoad(){const s=state.diceSave;if(s&&s.state==='play'&&Array.isArray(s.dice)&&s.dice.length===5&&Array.isArray(s.goals)&&s.goals.length)return JSON.parse(JSON.stringify(s));const g=newDice();diceStore(g);return g}
 function diceCounts(g){const c=[0,0,0,0,0];g.dice.forEach(d=>{if(d.v>=1)c[d.v-1]++});return c}
 function diceOptions(g){if(!g.rolls)return[];const c=diceCounts(g);return g.goals.map((x,i)=>({x,i})).filter(o=>!o.x.done&&o.x.need.every((n,k)=>c[k]>=n))}
 const SYM=[
@@ -4438,7 +4440,7 @@ function diceAnimate(){
   g.dice.forEach(d=>{delete d.from});
 }
 function diceView(){
-  const g=ui.dice||(ui.dice=newDice()),opts=diceOptions(g);
+  const g=ui.dice||(ui.dice=diceLoad()),opts=diceOptions(g);
   let h=`<div class="stack"><div><button class="btn sm" data-act="gback">← Jeux</button></div><section class="panel dg"><div class="dcol"><div class="dpts"><small>Points</small><b>${(ui.dice&&ui.dice.pts)||0}</b></div><div class="dpts dpc"><span class="dco">+${(ui.dice&&ui.dice.earned)||0} pièces</span></div></div>${diceBoard()}<h2>Dés maudits</h2><p class="mut small" style="margin:0 0 14px">1. Fais apparaître les symboles d’un objectif.<br>2. Touche un dé pour le garder, relance les autres.<br>3. Chaque ☠ = 1 danger. À ${DICE_MAXDANGER} dangers, c’est perdu !</p><div class="acbtns" style="justify-content:flex-start;margin:-6px 0 12px"><label class="vol" title="Musique"><button type="button" class="vsp msp" data-act="mmute" aria-label="Couper ou remettre la musique" title="Musique" style="opacity:${SFX.mmuted||SFX.mlevel<=0?.4:1}">🎵</button><input type="range" id="mvol" min="0" max="100" step="5" value="${Math.round(SFX.mlevel*100)}" aria-label="Volume de la musique"></label><label class="vol" title="Bruitages"><button type="button" class="vsp" data-act="mute" aria-label="Couper ou remettre les bruitages" title="Bruitages">${SFX.muted||SFX.level<=0?'🔇':'🔊'}</button><input type="range" id="vol" min="0" max="100" step="5" value="${Math.round(SFX.level*100)}" aria-label="Volume des bruitages"></label></div>`;
   h+=`<div class="lives" aria-label="Dangers ${Math.min(g.danger,DICE_MAXDANGER)} sur ${DICE_MAXDANGER}">${Array.from({length:DICE_MAXDANGER},(_,i)=>`<i class="${i<g.danger?'hit':''}">☠</i>`).join('')}<span class="mut small">${Math.min(g.danger,DICE_MAXDANGER)}/${DICE_MAXDANGER} dangers</span></div>`;
   h+=`<ul class="combos">${g.goals.map((x,i)=>`<li class="${x.done?'ok':''}" aria-label="${x.done?'Réussi : ':''}${esc(goalLabel(x))}"><div class="gl">${goalHTML(x)}</div>${x.done?'<em>✓ réussi</em>':''}</li>`).join('')}</ul>`;
@@ -6123,7 +6125,7 @@ function diceWin(g){g.goals=randGoals();g.dice=newDice().dice;g.rolls=0;g.danger
 const gameActions={
   gohome(){stopArcade();ui.game=null;ui.tab='games';gsClear();render()},
   sgame(d){const c=(ARCADE[d.g]||{}).cat;ui.tab=c==='mots'?'words':(c==='board'||c==='cards'||c==='casino')?c:'games';gsClear();gameActions.game(d)},
-  game(d){ui.game=d.g;ui.wheelRot=0;ui.wheelWin=0;if(d.g==='dice'){ui.dice=newDice();SFX.ensureDice()}render()},
+  game(d){ui.game=d.g;ui.wheelRot=0;ui.wheelWin=0;if(d.g==='dice'){ui.dice=diceLoad();SFX.ensureDice()}render()},
   wspin(){
     const free=wheelReady();
     if(!free&&state.coins<WHEEL_PRICE){toast('Pas assez de pièces pour retenter la roue.');return}
@@ -6197,12 +6199,12 @@ const gameActions={
       d.x=nx+(Math.random()<.5?0:360);d.y=ny+(Math.random()<.5?0:360)}});
     g.rolls++;g.msg='';
     if(sk){setTimeout(()=>SFX.danger(),520);g.danger+=sk;if(g.danger>=DICE_MAXDANGER){g.state='lost';addScore('dice',g.pts||0);setTimeout(()=>SFX.death(),700);g.lostN=Math.min(g.goals.filter(x=>!x.done).reduce((a,x)=>a+x.need.reduce((p,q)=>p+q,0),0)*DICE_PER,state.coins);state.coins-=g.lostN;save(true);updateHud()}}
-    render()},
-  dkeep(d){const g=ui.dice;if(!g||g.state!=='play'||g.rolls<1)return;const x=g.dice[+d.i];if(x.v===0)return;x.keep=!x.keep;SFX.tick();render()},
+    diceStore(g);render()},
+  dkeep(d){const g=ui.dice;if(!g||g.state!=='play'||g.rolls<1)return;const x=g.dice[+d.i];if(x.v===0)return;x.keep=!x.keep;SFX.tick();diceStore(g);render()},
   dpick(d){const g=ui.dice;if(!g||g.state!=='play')return;const o=diceOptions(g).find(o=>o.i===+d.c);if(!o)return;const gain=o.x.need.reduce((a,b)=>a+b,0)*DICE_PER;o.x.done=true;SFX.coin();g.danger=0;g.earned=(g.earned||0)+gain;g.pts=(g.pts||0)+gain*10;state.coins+=gain;save(true);updateHud();
     if(g.goals.every(c=>c.done))diceWin(g);else{g.dice=newDice().dice;g.rolls=0;g.msg=''}
-    render()},
-  drestart(){ui.dice=newDice();render()}
+    diceStore(g);render()},
+  drestart(){ui.dice=newDice();diceStore(ui.dice);render()}
 };
 
 /* ---------- Ouverture de booster ---------- */
