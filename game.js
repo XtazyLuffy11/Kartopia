@@ -147,7 +147,7 @@ ensureCote();
 const CARDS_ON=false;
 const ui={tab:CARDS_ON?'shop':'games',setF:'all',stF:'all',rarF:'all'};
 try{const u=JSON.parse(localStorage.getItem('kartopia.ui')||'null');
-  if(u&&(CARDS_ON?['shop','col','games','board','cards','casino','words','bonus','market']:['games','board','cards','casino','words','bonus']).includes(u.tab)){ui.tab=u.tab;if((u.tab==='games'||u.tab==='words'||u.tab==='board'||u.tab==='cards'||u.tab==='casino')&&['dice','inv','snake','brick','pong','glide','rocks','blocks','cross','maze','memo','mine','c4','ttt','hang','mole','run','shoot','sok','bomb','def','pin','orb','pipe','chef','navy','cword','arrow','wsearch','garden','sudoku','lock','checkers','chess','wordle','anag','cryp','slide','lights','mahj','soli','war','slots','roul','bj','hilo','vpok','keno','grat','dice','riff','plko','horse','coin','crash','bingo','wheel','pusher','claw'].includes(u.game))ui.game=u.game}}catch(e){}
+  if(u&&(CARDS_ON?['shop','col','games','board','cards','casino','words','bonus','market','rank']:['games','board','cards','casino','words','bonus','rank']).includes(u.tab)){ui.tab=u.tab;if((u.tab==='games'||u.tab==='words'||u.tab==='board'||u.tab==='cards'||u.tab==='casino')&&['dice','inv','snake','brick','pong','glide','rocks','blocks','cross','maze','memo','mine','c4','ttt','hang','mole','run','shoot','sok','bomb','def','pin','orb','pipe','chef','navy','cword','arrow','wsearch','garden','sudoku','lock','checkers','chess','wordle','anag','cryp','slide','lights','mahj','soli','war','slots','roul','bj','hilo','vpok','keno','grat','dice','riff','plko','horse','coin','crash','bingo','wheel','pusher','claw'].includes(u.game))ui.game=u.game}}catch(e){}
 const qty=id=>state.cards[id]||0;
 const listedOf=id=>state.listings.reduce((a,l)=>a+(l.cardId===id?1:0),0);
 const have=id=>qty(id)>0||listedOf(id)>0;
@@ -463,7 +463,7 @@ function render(){
   try{localStorage.setItem('kartopia.ui',JSON.stringify({tab:ui.tab,game:ui.game||null}))}catch(e){}
   stopArcade();
   const v=$('#view');
-  v.innerHTML=ui.tab==='shop'?viewShop():ui.tab==='col'?viewCol():ui.tab==='games'?viewGames():ui.tab==='words'?viewWords():ui.tab==='board'?viewBoard():ui.tab==='cards'?viewCards():ui.tab==='casino'?viewCasino():ui.tab==='bonus'?wheelView():viewMarket();
+  v.innerHTML=ui.tab==='shop'?viewShop():ui.tab==='col'?viewCol():ui.tab==='games'?viewGames():ui.tab==='words'?viewWords():ui.tab==='board'?viewBoard():ui.tab==='cards'?viewCards():ui.tab==='casino'?viewCasino():ui.tab==='bonus'?wheelView():ui.tab==='rank'?viewRank():viewMarket();
   if(ui.tab==='games'&&ui.game==='dice')diceAnimate();
   if((ui.tab==='games'||ui.tab==='words'||ui.tab==='board'||ui.tab==='cards'||ui.tab==='casino')&&ARCADE[ui.game])drawShipPreviews();
   updateTabs();updateHud();
@@ -891,10 +891,22 @@ function shipPicker(){
   return `<div class="ships" role="group" aria-label="Choix du vaisseau">${SHIPS.map((x,i)=>`<button class="shipbtn" data-act="ship" data-s="${i}" aria-pressed="${i===cur}"><canvas class="shp" width="36" height="24" data-i="${i}"></canvas><span>${x.n}</span></button>`).join('')}</div>`;
 }
 function drawShipPreviews(){document.querySelectorAll('canvas.shp').forEach(cv=>{const x=SHIPS[+cv.dataset.i],c=cv.getContext('2d');c.clearRect(0,0,36,24);drawSpr(c,x.rows,1.5,1.5,3,x.col)})}
-function addScore(id,sc){sc=Math.floor(sc);if(!(sc>0))return -1;state.scores=state.scores||{};const a=state.scores[id]=state.scores[id]||[],e={s:sc,d:Date.now()};a.push(e);a.sort((x,y)=>y.s-x.s||x.d-y.d);const r=a.indexOf(e);if(a.length>5)a.length=5;save(true);return r>=5?-1:r}
-function boardTable(id,cls,cap){const a=(state.scores&&state.scores[id])||[];
-  const rows=Array.from({length:5},(_,i)=>{const e=a[i];if(!e)return `<tr><td>${i+1}</td><td class="mut">—</td><td></td></tr>`;const d=new Date(e.d);return `<tr><td>${i+1}</td><td><b>${e.s}</b></td><td class="mut">${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}</td></tr>`}).join('');
-  return `<table class="dbd${cls}"><caption>${cap}</caption><tbody>${rows}</tbody></table>`}
+function addScore(id,sc){sc=Math.floor(sc);if(!(sc>0))return -1;state.scores=state.scores||{};const a=state.scores[id]=state.scores[id]||[],e={s:sc,d:Date.now()};a.push(e);a.sort((x,y)=>y.s-x.s||x.d-y.d);const r=a.indexOf(e);if(a.length>5)a.length=5;save(true);pushScore(id,sc);return r>=5?-1:r}
+const bdLocalRows=id=>{const a=(state.scores&&state.scores[id])||[];
+  return Array.from({length:5},(_,i)=>{const e=a[i];if(!e)return `<tr><td>${i+1}</td><td class="mut">—</td><td></td></tr>`;const d=new Date(e.d);return `<tr><td>${i+1}</td><td><b>${e.s}</b></td><td class="mut">${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}</td></tr>`}).join('')};
+function boardInner(id,cls,cap){
+  const g=GB[id],me=cloudProfile&&cloudProfile.pseudo;
+  let rows,c=cap;
+  if(cloudOn()&&g&&g.rows){
+    rows=Array.from({length:5},(_,i)=>{const e=g.rows[i];if(!e)return `<tr><td>${i+1}</td><td class="mut pn">—</td><td></td></tr>`;return `<tr${me&&e.pseudo===me?' class="me"':''}><td>${i+1}</td><td class="pn">${esc2(e.pseudo)}</td><td><b>${e.score}</b></td></tr>`}).join('');
+    c=cap.replace('Top 5','Top 5 mondial');
+  }else rows=bdLocalRows(id);
+  let note='';
+  if(cls.trim()&&cloudOn()){note=!cloudUser?'Connecte-toi (☁) pour entrer dans le classement mondial.':cloudProfile===null?'Choisis un pseudo dans ton compte (☁) pour apparaître.':''}
+  return `<table class="dbd${cls}"><caption>${c}</caption><tbody>${rows}</tbody></table>${note?`<p class="mut small bdn">${note}</p>`:''}`}
+function boardTable(id,cls,cap){
+  if(cloudOn())loadBoard(id);
+  return `<div data-bd="${id}" data-cls="${cls}" data-cap="${cap}">${boardInner(id,cls,cap)}</div>`}
 function scoreBoard(id){return boardTable(id,' st','Top 5 · score')}
 function diceBoard(){return boardTable('dice','','Top 5 · points')}
 function arcadeView(id){
@@ -6152,14 +6164,13 @@ async function cloudPull(){
   return 'same';
 }
 const LINKK='kartopia.cloud.link';
-let cloudChoice=null;
 function setLink(){try{if(cloudUser)localStorage.setItem(LINKK,cloudUser.id)}catch(e){}}
 function choiceModal(){
   const r=cloudChoice;if(!r)return;
   const f=n=>(Math.round(+n||0)).toLocaleString('fr-FR');
   showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:440px" role="dialog" aria-modal="true" aria-label="Choisir la sauvegarde"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">Quelle sauvegarde garder ?</h2><p class="mut small" style="margin-top:8px">Cet appareil et ton compte ont chacun une partie différente. Choisis celle que tu veux retrouver partout.</p><div class="btns" style="margin-top:16px;display:grid;gap:10px"><button class="btn pri" data-act="kpcloud">Celle du compte : ${f(r.coins)} pièces</button><button class="btn" data-act="kplocal">Celle de cet appareil : ${f(state.coins)} pièces</button></div><p class="mut small" style="margin-top:12px">L’autre est mise de côté sur cet appareil.</p></div></div>`);
 }
-function cloudAdapter(){return{set:async o=>{const{error}=await sb.from('saves').upsert({user_id:cloudUser.id,data:JSON.parse(o.json),mt:o.mt,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw{code:'net',message:error.message}}}}
+function cloudAdapter(){return{set:async o=>{const d=JSON.parse(o.json);const{error}=await sb.from('saves').upsert({user_id:cloudUser.id,data:d,mt:o.mt,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw{code:'net',message:error.message};pushWealth(d.coins)}}}
 function acctBtn(){
   const b=document.getElementById('acct');if(!b)return;
   b.hidden=!cloudOn();
@@ -6169,8 +6180,9 @@ async function cloudSession(session){
   const u=session&&session.user||null;
   if(u&&cloudUser&&u.id===cloudUser.id){cloudUser=u;acctBtn();return}
   cloudUser=u;
-  if(!u){remoteRef=null;acctBtn();return}
+  if(!u){remoteRef=null;cloudProfile=undefined;acctBtn();return}
   if(recovering){remoteRef=null;acctBtn();return}
+  await loadProfile();
   const r=await cloudPull();
   if(r==='choose'){remoteRef=null;choiceModal();acctBtn();return}
   remoteRef=cloudAdapter();
@@ -6179,12 +6191,73 @@ async function cloudSession(session){
   else if(r==='error'){toast('Connexion au serveur impossible : sauvegarde en ligne en pause','')}
   else if(state.mt>0){remoteDirty=true;scheduleRemote()}
   acctBtn();
+  syncBests();ensurePseudo();
+}
+
+/* ---------- Classements mondiaux (pseudo, Top 5 par jeu, plus riches) ---------- */
+const PSEUDO_RE=/^[A-Za-z0-9À-ÿ _-]{3,16}$/,GB_TTL=20000;
+let cloudProfile,cloudChoice=null;
+const GB={},RICH={rows:null,t:0,busy:false,err:false};
+const modalBusy=()=>!!cloudChoice||!!document.getElementById('acpseudo');
+async function loadProfile(){
+  try{const{data,error}=await sb.rpc('my_pseudo');if(error){cloudProfile=undefined;return}cloudProfile=data?{pseudo:String(data)}:null}catch(e){cloudProfile=undefined}
+}
+const hasPseudo=()=>!!(sb&&cloudUser&&cloudProfile&&cloudProfile.pseudo);
+function pushWealth(c){if(!hasPseudo())return;try{sb.rpc('set_wealth',{p_coins:Math.floor(+c||0)}).then(()=>{},()=>{})}catch(e){}}
+async function syncBests(){
+  if(!hasPseudo())return;
+  const o={},S=state.scores||{};for(const k in S){const a=S[k];if(a&&a[0]&&a[0].s>0)o[k]=a[0].s}
+  try{if(Object.keys(o).length)await sb.rpc('submit_scores',{p:o})}catch(e){}
+  pushWealth(state.coins);refreshAll();
+}
+async function pushScore(id,sc){
+  if(!hasPseudo())return;
+  try{await sb.rpc('submit_scores',{p:{[id]:sc}})}catch(e){}
+  refreshBoard(id);
+}
+async function loadBoard(id){
+  if(!sb)return;const g=GB[id]=GB[id]||{rows:null,t:0,busy:false};
+  if(g.busy||Date.now()-g.t<GB_TTL)return;g.busy=true;
+  try{const{data,error}=await sb.rpc('top_scores',{p_game:id,p_n:5});if(error||!Array.isArray(data))throw error||0;g.rows=data.map(r=>({pseudo:String(r.pseudo),score:+r.score}));g.t=Date.now();paintBoards(id)}
+  catch(e){g.t=Date.now()-GB_TTL+5000}
+  g.busy=false;
+}
+function refreshBoard(id,n){const g=GB[id]=GB[id]||{rows:null,t:0,busy:false};g.t=0;if(g.busy&&(n||0)<6){setTimeout(()=>refreshBoard(id,(n||0)+1),600);return}loadBoard(id)}
+function paintBoards(id){document.querySelectorAll('[data-bd="'+id+'"]').forEach(el=>{el.innerHTML=boardInner(id,el.dataset.cls||'',el.dataset.cap||'')})}
+function refreshAll(){
+  document.querySelectorAll('[data-bd]').forEach(el=>{const id=el.dataset.bd;paintBoards(id);refreshBoard(id)});
+  RICH.t=0;if(ui.tab==='rank'){loadRich();const el=document.querySelector('[data-rich]');if(el)el.innerHTML=richInner()}
+}
+function richInner(){
+  const R=RICH.rows,me=cloudProfile&&cloudProfile.pseudo;
+  if(!R)return `<p class="mut" style="margin-top:14px">${RICH.err?'Classement indisponible pour l’instant.':'Chargement…'}</p>`;
+  const rows=Array.from({length:10},(_,i)=>{const e=R[i];if(!e)return `<tr><td>${i+1}</td><td class="mut pn">—</td><td></td></tr>`;return `<tr${me&&e.pseudo===me?' class="me"':''}><td>${i+1}</td><td class="pn">${esc2(e.pseudo)}</td><td><b>${Math.round(e.coins).toLocaleString('fr-FR')}</b> <span class="mut">pièces</span></td></tr>`}).join('');
+  return `<table class="dbd st"><caption>Top 10 · les plus riches</caption><tbody>${rows}</tbody></table>`;
+}
+async function loadRich(){
+  if(!sb||RICH.busy||Date.now()-RICH.t<GB_TTL)return;RICH.busy=true;
+  try{const{data,error}=await sb.rpc('top_rich',{p_n:10});if(error||!Array.isArray(data))throw error||0;RICH.rows=data.map(r=>({pseudo:String(r.pseudo),coins:+r.coins}));RICH.err=false;RICH.t=Date.now()}
+  catch(e){RICH.err=!RICH.rows;RICH.t=Date.now()-GB_TTL+5000}
+  RICH.busy=false;const el=document.querySelector('[data-rich]');if(el)el.innerHTML=richInner();
+}
+function viewRank(){
+  loadRich();
+  const note=!cloudUser?'Connecte-toi (☁ en haut à droite) puis choisis un pseudo pour apparaître dans le classement.':cloudProfile===null?'<button class="btn sm pri" data-act="acps">Choisir un pseudo</button> pour apparaître dans le classement.':'Ta fortune est mise à jour à chaque sauvegarde en ligne.';
+  return `<div class="stack"><section class="panel"><h2>Classement</h2><p class="mut small" style="margin:4px 0 0">Tous les joueurs du site, du plus riche au moins riche.</p><div data-rich>${richInner()}</div><p class="mut small" style="margin-top:12px">${note}</p></section></div>`;
+}
+function ensurePseudo(){if(cloudUser&&cloudProfile===null&&!modalBusy()&&!recovering)pseudoModal()}
+function pseudoModal(msg,kind){
+  const inp='width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--ink);color:inherit;font:500 15px var(--fm);margin-top:6px';
+  const m=msg?`<p id="acmsg" style="margin:12px 0 0;font-weight:700;color:${kind==='ok'?'#4be07a':'#ff7a8a'}">${esc2(msg)}</p>`:'<p id="acmsg"></p>';
+  const cur=cloudProfile&&cloudProfile.pseudo||'';
+  showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:440px" role="dialog" aria-modal="true" aria-label="Pseudo"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">${cur?'Changer de pseudo':'Choisis ton pseudo'}</h2><p class="mut small" style="margin-top:8px">C’est le nom que les autres joueurs voient dans les classements. 3 à 16 caractères : lettres, chiffres, espace, _ ou -.</p><label style="display:block;margin-top:14px">Pseudo<input id="acpseudo" type="text" maxlength="16" autocomplete="nickname" value="${esc2(cur)}" style="${inp}"></label>${m}<div class="btns row" style="margin-top:16px"><button class="btn pri" data-act="acpseudo">Enregistrer</button></div></div></div>`);
+  const e=document.getElementById('acpseudo');if(e){e.focus();e.select()}
 }
 function acctModal(msg,kind){
   const inp='width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--ink);color:inherit;font:500 15px var(--fm);margin-top:6px';
   const m=msg?`<p id="acmsg" style="margin:12px 0 0;font-weight:700;color:${kind==='ok'?'#4be07a':'#ff7a8a'}">${esc2(msg)}</p>`:'<p id="acmsg"></p>';
   if(cloudUser){
-    showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:440px" role="dialog" aria-modal="true" aria-label="Compte"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">Ton compte</h2><p class="mut" style="margin-top:8px">Connecté : <b>${esc2(cloudUser.email||'')}</b></p><p class="mut small" style="margin-top:8px">Tes pièces, ta collection et tes scores sont sauvegardés en ligne et retrouvés sur tous tes appareils.</p>${m}<div class="btns row" style="margin-top:16px"><button class="btn pri" data-act="acsync">Synchroniser maintenant</button><button class="btn" data-act="acchg">Changer le mot de passe</button><button class="btn" data-act="acout">Se déconnecter</button></div></div></div>`);
+    showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:440px" role="dialog" aria-modal="true" aria-label="Compte"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">Ton compte</h2><p class="mut" style="margin-top:8px">Connecté : <b>${esc2(cloudUser.email||'')}</b></p>${cloudProfile?`<p class="mut" style="margin-top:4px">Pseudo : <b>${esc2(cloudProfile.pseudo)}</b></p>`:''}<p class="mut small" style="margin-top:8px">Tes pièces, ta collection et tes scores sont sauvegardés en ligne et retrouvés sur tous tes appareils.</p>${m}<div class="btns row" style="margin-top:16px"><button class="btn pri" data-act="acsync">Synchroniser maintenant</button>${cloudProfile!==undefined?`<button class="btn" data-act="acps">${cloudProfile?'Changer le pseudo':'Choisir un pseudo'}</button>`:''}<button class="btn" data-act="acchg">Changer le mot de passe</button><button class="btn" data-act="acout">Se déconnecter</button></div></div></div>`);
   }else{
     showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:440px" role="dialog" aria-modal="true" aria-label="Compte"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">Ton compte</h2><p class="mut small" style="margin-top:8px">Connecte-toi pour retrouver les mêmes pièces sur ton PC et ton téléphone. Si tu as déjà une partie sur cet appareil, la plus récente est gardée.</p><label style="display:block;margin-top:14px">E-mail<input id="acmail" type="email" autocomplete="email" value="${esc2(lastMail)}" style="${inp}"></label><label style="display:block;margin-top:12px">Mot de passe<input id="acpass" type="password" autocomplete="current-password" style="${inp}"></label>${m}<div class="btns row" style="margin-top:16px"><button class="btn pri" data-act="acin">Se connecter</button><button class="btn" data-act="acup">Créer le compte</button></div><p style="margin-top:14px;text-align:center"><button class="btn" data-act="acforgot" style="background:none;border:0;text-decoration:underline;font-weight:600;padding:4px 8px">Mot de passe oublié ?</button></p></div></div>`);
     const e=document.getElementById(lastMail?'acpass':'acmail');if(e)e.focus();
@@ -6216,6 +6289,22 @@ async function acCreds(){
 Object.assign(actions,{
   acct(){if(cloudOn()){if(recovering&&cloudUser)resetModal();else acctModal()}},
   acchg(){if(cloudUser)resetModal()},
+  acps(){if(cloudUser&&cloudProfile!==undefined)pseudoModal()},
+  async acpseudo(){
+    if(cloudBusy)return;
+    const v=((document.getElementById('acpseudo')||{}).value||'').trim().replace(/\s+/g,' ');
+    if(!PSEUDO_RE.test(v)){pseudoModal('Pseudo : 3 à 16 caractères (lettres, chiffres, espace, _ ou -)');return}
+    cloudBusy=true;
+    try{
+      const{error}=await sb.rpc('set_pseudo',{p:v});if(error)throw error;
+      cloudProfile={pseudo:v};closeModal();toast('Pseudo enregistré : '+v,'gold');acctBtn();syncBests();
+      if(ui.tab==='rank')render();
+    }catch(e){
+      const m=String(e&&e.message||'');
+      pseudoModal(e&&e.code==='23505'||/duplicate|unique/i.test(m)?'Ce pseudo est déjà pris':/invalid_pseudo/.test(m)?'Pseudo : 3 à 16 caractères (lettres, chiffres, espace, _ ou -)':/schema cache|find the function/i.test(m)?'Le classement n’est pas encore installé sur le serveur':acErr(e));
+    }
+    cloudBusy=false;
+  },
   async acforgot(){
     if(cloudBusy)return;
     const em=((document.getElementById('acmail')||{}).value||'').trim();lastMail=em;
@@ -6242,18 +6331,18 @@ Object.assign(actions,{
       try{history.replaceState(null,'',location.pathname+location.search.replace(/[?&]type=recovery/,''))}catch(e){}
       const{data}=await sb.auth.getSession();
       cloudUser=null;await cloudSession(data&&data.session);
-      if(!cloudChoice){closeModal();toast('Mot de passe changé, te voilà connecté','gold')}
+      if(!modalBusy()){closeModal();toast('Mot de passe changé, te voilà connecté','gold')}
     }catch(e){resetModal(acErr(e))}
     cloudBusy=false;
   },
-  async acin(){if(cloudBusy)return;const c=await acCreds();if(!c)return;cloudBusy=true;try{const{data,error}=await sb.auth.signInWithPassword(c);if(error)throw error;await cloudSession(data.session);if(!cloudChoice){closeModal();toast('Connecté','gold')}}catch(e){acctModal(acErr(e))}cloudBusy=false},
-  async acup(){if(cloudBusy)return;const c=await acCreds();if(!c)return;cloudBusy=true;try{const{data,error}=await sb.auth.signUp(c);if(error)throw error;if(data.session){await cloudSession(data.session);if(!cloudChoice){closeModal();toast('Compte créé','gold')}}else acctModal('Compte créé : confirme ton e-mail (lien reçu), puis connecte-toi','ok')}catch(e){acctModal(acErr(e))}cloudBusy=false},
-  kpcloud(){const r=cloudChoice;if(!r)return;cloudChoice=null;applyRemote(r);setLink();remoteRef=cloudAdapter();closeModal();toast('Sauvegarde du compte chargée','gold')},
-  kplocal(){const r=cloudChoice;if(!r)return;cloudChoice=null;try{localStorage.setItem('kartopia.cloud.backup',JSON.stringify(r))}catch(e){}setLink();remoteRef=cloudAdapter();save(true);closeModal();toast('Sauvegarde de cet appareil envoyée au compte','gold')},
+  async acin(){if(cloudBusy)return;const c=await acCreds();if(!c)return;cloudBusy=true;try{const{data,error}=await sb.auth.signInWithPassword(c);if(error)throw error;await cloudSession(data.session);if(!modalBusy()){closeModal();toast('Connecté','gold')}}catch(e){acctModal(acErr(e))}cloudBusy=false},
+  async acup(){if(cloudBusy)return;const c=await acCreds();if(!c)return;cloudBusy=true;try{const{data,error}=await sb.auth.signUp(c);if(error)throw error;if(data.session){await cloudSession(data.session);if(!modalBusy()){closeModal();toast('Compte créé','gold')}}else acctModal('Compte créé : confirme ton e-mail (lien reçu), puis connecte-toi','ok')}catch(e){acctModal(acErr(e))}cloudBusy=false},
+  kpcloud(){const r=cloudChoice;if(!r)return;cloudChoice=null;applyRemote(r);setLink();remoteRef=cloudAdapter();closeModal();toast('Sauvegarde du compte chargée','gold');syncBests();ensurePseudo()},
+  kplocal(){const r=cloudChoice;if(!r)return;cloudChoice=null;try{localStorage.setItem('kartopia.cloud.backup',JSON.stringify(r))}catch(e){}setLink();remoteRef=cloudAdapter();save(true);closeModal();toast('Sauvegarde de cet appareil envoyée au compte','gold');syncBests();ensurePseudo()},
   async acout(){cloudChoice=null;try{await sb.auth.signOut()}catch(e){}cloudSession(null);closeModal();toast('Déconnecté','')},
   async acsync(){if(cloudBusy)return;cloudBusy=true;try{const r=await cloudPull();if(r==='error')throw new Error('network');if(r==='choose'){choiceModal();cloudBusy=false;return}if(r!=='pulled'){remoteDirty=true;await pushRemote()}acctModal(r==='pulled'?'Sauvegarde du compte chargée':'Tout est synchronisé','ok')}catch(e){acctModal(acErr(e))}cloudBusy=false}
 });
-modal.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target){if(e.target.id==='acpass'){e.preventDefault();actions.acin()}else if(e.target.id==='acnew1'||e.target.id==='acnew2'){e.preventDefault();actions.acnew()}}});
+modal.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target){if(e.target.id==='acpass'){e.preventDefault();actions.acin()}else if(e.target.id==='acnew1'||e.target.id==='acnew2'){e.preventDefault();actions.acnew()}else if(e.target.id==='acpseudo'){e.preventDefault();actions.acpseudo()}}});
 if(cloudOn()){
   try{
     sb=window.supabase.createClient(CL.url,CL.key,{auth:{persistSession:true,autoRefreshToken:true}});
@@ -6263,6 +6352,7 @@ if(cloudOn()){
   }catch(e){sb=null}
 }
 acctBtn();
+{const rt=document.getElementById('tab-rank');if(rt)rt.hidden=!cloudOn();if(!cloudOn()&&ui.tab==='rank')ui.tab=CARDS_ON?'shop':'games'}
 
 /* ---------- Démarrage ---------- */
 const coinsBefore=state.coins;

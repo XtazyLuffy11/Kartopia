@@ -419,3 +419,8 @@ h2,h3{margin:0}
 
 .tuto .tcard svg.pk{border:0;border-radius:0;width:96px;max-width:100%;height:auto;background:none}
 .acplay:fullscreen .tuto .tcard svg.pk{width:100%;height:auto}
+
+/* classements mondiaux */
+.dbd td.pn{max-width:9.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.dbd tr.me td,.dbd tr.me td b{color:#4be07a}
+.bdn{margin:8px 2px 0}
