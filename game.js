@@ -8445,27 +8445,42 @@ function trSection(){
 }
 /* composeur */
 function tdRows(){
-  const d=TRD.draft,give=d.tab==='give',tk=gnorm(d.q).split(/\s+/).filter(Boolean),box=give?d.give:d.want;
-  let ids=ALLIDS.filter(id=>give?qty(id)>0||box[id]:true);
+  const d=TRD.draft,give=d.tab==='give',match=d.tab==='match',tk=gnorm(d.q).split(/\s+/).filter(Boolean),box=give?d.give:d.want;
+  const fo=match?(TRD.fc&&TRD.fc[d.to]):null;
+  if(match){
+    if(fo===undefined)return '<div class="empty-note" style="padding:20px">Chargement…</div>';
+    if(fo===false)return `<div class="empty-note" style="padding:20px">La collection de ${esc2(d.to)} n’est pas encore visible (elle apparaît dès qu’il ouvre le jeu avec la dernière version).</div>`;
+    if(!Object.keys(state.wish||{}).some(k=>CARDS[k]))return '<div class="empty-note" style="padding:20px">Tu ne recherches aucune carte pour l’instant. Ouvre une carte et touche « Je recherche cette carte ».</div>';
+  }
+  let ids=ALLIDS.filter(id=>match?(state.wish&&state.wish[id]&&fo&&fo[id]>0):give?qty(id)>0||box[id]:true);
   if(d.r!=='all')ids=ids.filter(id=>CARDS[id].r===d.r);
   if(tk.length)ids=ids.filter(id=>{const n=gnorm(CARDS[id].name);return tk.every(t=>n.includes(t))});
   const tot=ids.length;ids=ids.slice(0,60);
-  if(!ids.length)return '<div class="empty-note" style="padding:20px">Aucune carte.</div>';
-  return ids.map(id=>{const c=CARDS[id],n=box[id]||0;return `<div class="tdr"><span class="rg" style="background:var(--r${c.r})"></span><span class="tdn">${esc(c.name)}<small class="mut"> ${esc(SET[c.set].name)} · ${RAR[c.r].name}${give?' · tu en as '+qty(id):(have(id)?' · tu en as '+qty(id):' · <b class="up">te manque</b>')}</small></span><span class="tdq"><button type="button" class="btn sm" data-act="tdm" data-id="${id}" data-d="-1"${n?'':' disabled'}>−</button><b class="mono">${n}</b><button type="button" class="btn sm" data-act="tdm" data-id="${id}" data-d="1"${give&&n>=qty(id)?' disabled':''}>+</button></span></div>`}).join('')+(tot>60?`<div class="mut small" style="padding:8px">${tot-60} autres : affine avec la recherche.</div>`:'');
+  if(!ids.length)return `<div class="empty-note" style="padding:20px">${match?esc2(d.to)+' n’a aucune des cartes que tu recherches.':'Aucune carte.'}</div>`;
+  return ids.map(id=>{const c=CARDS[id],n=box[id]||0;return `<div class="tdr"><span class="rg" style="background:var(--r${c.r})"></span><span class="tdn">${esc(c.name)}<small class="mut"> ${esc(SET[c.set].name)} · ${RAR[c.r].name}${give?' · tu en as '+qty(id):(have(id)?' · tu en as '+qty(id):' · <b class="up">te manque</b>')+(match?' · il en a '+fo[id]:'')}</small></span><span class="tdq"><button type="button" class="btn sm" data-act="tdm" data-id="${id}" data-d="-1"${n?'':' disabled'}>−</button><b class="mono">${n}</b><button type="button" class="btn sm" data-act="tdm" data-id="${id}" data-d="1"${give&&n>=qty(id)||match&&n>=fo[id]?' disabled':''}>+</button></span></div>`}).join('')+(tot>60?`<div class="mut small" style="padding:8px">${tot-60} autres : affine avec la recherche.</div>`:'');
 }
 function tdSum(){const d=TRD.draft,n=o=>Object.values(o).reduce((a,b)=>a+b,0);return `<div class="trs"><span class="mut small">Tu donnes (${n(d.give)} carte${n(d.give)>1?'s':''})</span><div class="tcs">${sideHTML(d.give,0)}</div></div><div class="trs"><span class="mut small">Tu demandes (${n(d.want)} carte${n(d.want)>1?'s':''})</span><div class="tcs">${sideHTML(d.want,0)}</div></div>`}
 function tdSave(){const d=TRD.draft;if(!d)return;const g=$('#tdgc'),w=$('#tdwc'),f=$('#tdf');if(g)d.gc=Math.max(0,Math.floor(+g.value||0));if(w)d.wc=Math.max(0,Math.floor(+w.value||0));if(f)d.to=f.value}
 function tdModal(){
   const d=TRD.draft,fr=(FR.rows||[]).filter(r=>r.kind==='friend');
-  showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:560px" role="dialog" aria-modal="true" aria-label="Nouvel échange"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">Nouvel échange</h2><label class="mut small" for="tdf">Avec quel ami ?</label><select id="tdf" class="tdsel">${fr.map(r=>`<option value="${esc2(r.pseudo)}"${r.pseudo===d.to?' selected':''}>${esc2(r.pseudo)}</option>`).join('')}</select><div class="tdcoins"><label>Pièces que tu donnes<input id="tdgc" type="number" min="0" step="1" inputmode="numeric" value="${d.gc||0}"></label><label>Pièces que tu demandes<input id="tdwc" type="number" min="0" step="1" inputmode="numeric" value="${d.wc||0}"></label></div><div class="chips" style="margin:10px 0 6px"><button type="button" class="chip" data-act="tdtab" data-v="give" aria-pressed="${d.tab==='give'}">Mes cartes à donner</button><button type="button" class="chip" data-act="tdtab" data-v="want" aria-pressed="${d.tab==='want'}">Cartes que je demande</button></div><input id="tdq" class="tdsel" type="search" placeholder="Rechercher une carte…" value="${esc(d.q)}" autocomplete="off"><div class="chips" style="margin:8px 0">${['all',...ORDER].map(k=>`<button type="button" class="chip" data-act="tdr" data-v="${k}" aria-pressed="${d.r===k}">${k==='all'?'Toutes':RAR[k].name}</button>`).join('')}</div><div id="tdlist" class="tdlist">${tdRows()}</div><div id="tdsum" class="tdsum">${tdSum()}</div><div class="mut small" id="tdmsg" style="min-height:18px"></div><div class="acts"><button class="btn pri" data-act="tdsend">Envoyer la proposition</button><button class="btn" data-act="closemodal">Annuler</button></div></div></div>`);
+  showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:560px" role="dialog" aria-modal="true" aria-label="Nouvel échange"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">Nouvel échange</h2><label class="mut small" for="tdf">Avec quel ami ?</label><select id="tdf" class="tdsel">${fr.map(r=>`<option value="${esc2(r.pseudo)}"${r.pseudo===d.to?' selected':''}>${esc2(r.pseudo)}</option>`).join('')}</select><div class="tdcoins"><label>Pièces que tu donnes<input id="tdgc" type="number" min="0" step="1" inputmode="numeric" value="${d.gc||0}"></label><label>Pièces que tu demandes<input id="tdwc" type="number" min="0" step="1" inputmode="numeric" value="${d.wc||0}"></label></div><div class="chips" style="margin:10px 0 6px"><button type="button" class="chip" data-act="tdtab" data-v="give" aria-pressed="${d.tab==='give'}">Mes cartes à donner</button><button type="button" class="chip" data-act="tdtab" data-v="want" aria-pressed="${d.tab==='want'}">Cartes que je demande</button><button type="button" class="chip" data-act="tdtab" data-v="match" aria-pressed="${d.tab==='match'}">Ce qu’il a et que je recherche</button></div><input id="tdq" class="tdsel" type="search" placeholder="Rechercher une carte…" value="${esc(d.q)}" autocomplete="off"><div class="chips" style="margin:8px 0">${['all',...ORDER].map(k=>`<button type="button" class="chip" data-act="tdr" data-v="${k}" aria-pressed="${d.r===k}">${k==='all'?'Toutes':RAR[k].name}</button>`).join('')}</div><div id="tdlist" class="tdlist">${tdRows()}</div><div id="tdsum" class="tdsum">${tdSum()}</div><div class="mut small" id="tdmsg" style="min-height:18px"></div><div class="acts"><button class="btn pri" data-act="tdsend">Envoyer la proposition</button><button class="btn" data-act="closemodal">Annuler</button></div></div></div>`);
 }
 const tdPaint=()=>{const l=$('#tdlist'),s=$('#tdsum');if(l)l.innerHTML=tdRows();if(s)s.innerHTML=tdSum()};
+async function tdFc(){
+  const d=TRD.draft;if(!d||!d.to||!frOk())return;TRD.fc=TRD.fc||{};TRD.fcT=TRD.fcT||{};const to=d.to;
+  if(TRD.fc[to]!==undefined&&Date.now()-(TRD.fcT[to]||0)<60000){tdPaint();return}
+  TRD.fc[to]=undefined;tdPaint();
+  try{const{data,error}=await sb.rpc('col_get',{p_pseudo:to});if(error)throw error;
+    TRD.fc[to]=data&&typeof data==='object'?data:false;TRD.fcT[to]=Date.now();
+  }catch(e){TRD.fc[to]=false}
+  tdPaint();
+}
 const trActions={
   ts(d){ui.ts=d.k;render()},
   trnew(d){const fr=(FR.rows||[]).filter(r=>r.kind==='friend');if(!fr.length)return;TRD.draft={to:(d&&d.p)||fr[0].pseudo,give:{},want:{},gc:0,wc:0,tab:'give',q:'',r:'all'};tdModal()},
-  tdtab(d){tdSave();TRD.draft.tab=d.v;tdModal()},
+  tdtab(d){tdSave();TRD.draft.tab=d.v;tdModal();if(d.v==='match')tdFc()},
   tdr(d){tdSave();TRD.draft.r=d.v;tdModal()},
-  tdm(d){const o=TRD.draft;if(!o)return;const box=o.tab==='give'?o.give:o.want,id=d.id,tot=Object.values(box).reduce((a,b)=>a+b,0);let n=(box[id]||0)+(+d.d);if(+d.d>0&&tot>=50){const m=$('#tdmsg');if(m)m.textContent='50 cartes maximum par côté.';return}if(o.tab==='give')n=Math.min(n,qty(id));if(n<=0)delete box[id];else box[id]=n;tdPaint()},
+  tdm(d){const o=TRD.draft;if(!o)return;const box=o.tab==='give'?o.give:o.want,id=d.id,tot=Object.values(box).reduce((a,b)=>a+b,0);let n=(box[id]||0)+(+d.d);if(+d.d>0&&tot>=50){const m=$('#tdmsg');if(m)m.textContent='50 cartes maximum par côté.';return}if(o.tab==='give')n=Math.min(n,qty(id));if(o.tab==='match'&&TRD.fc&&TRD.fc[o.to])n=Math.min(n,TRD.fc[o.to][id]||0);if(n<=0)delete box[id];else box[id]=n;tdPaint()},
   async tdsend(){
     tdSave();const d=TRD.draft,m=$('#tdmsg');if(!d||TRD.bz)return;
     const nG=Object.keys(d.give).length,nW=Object.keys(d.want).length;
@@ -8493,6 +8508,7 @@ const trActions={
   nottrade(){closeModal();const t=document.getElementById('tab-friends');if(t)t.click()}
 };
 Object.assign(actions,mkActions,trActions);
+document.addEventListener('change',e=>{if(e.target.id==='tdf'&&TRD.draft){TRD.draft.to=e.target.value;if(TRD.draft.tab==='match')tdFc()}});
 document.addEventListener('input',e=>{
   if(e.target.id==='tdq'&&TRD.draft){TRD.draft.q=e.target.value;tdPaint()}
 });
