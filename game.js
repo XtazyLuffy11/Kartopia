@@ -1088,7 +1088,7 @@ const avTag=(i,cls)=>avOk(i)?`<span class="av${cls?' '+cls:''}" title="${AVS[i][
 const myAv=()=>avOk(state.av)?state.av:null;
 let avMode='acct',pendPs='';
 function avGrid(sel,cls){return '<div class="avg'+(cls?' '+cls:'')+'" role="group" aria-label="Avatar">'+AVS.map((a,i)=>`<button type="button" class="avb" data-act="avpick" data-i="${i}" aria-label="${a[0]}" aria-pressed="${i===sel}">${avTag(i)}</button>`).join('')+'</div>'}
-const avRow=()=>{const a=pendAv!=null?pendAv:myAv();return `<div class="avrow">${a!=null?avTag(a,'big'):'<span class="av big empty">?</span>'}<div><b>${a!=null?AVS[a][0]:'Aucun avatar'}</b><br><button type="button" class="btn" data-act="avopen" style="margin-top:6px">${a!=null?'Changer d’avatar':'Choisir mon avatar'}</button></div></div>`};
+const avRow=()=>{const a=pendAv!=null?pendAv:myAv();return `<div class="avrow">${a!=null?avTag(a,'big'):'<span class="av big empty">?</span>'}<div><b>${a!=null?AVS[a][0]:'Aucun avatar'}</b><br><button type="button" class="btn" data-act="avopen" style="margin-top:6px">${a!=null?'Changer d’avatar':'Choisir mon avatar'}</button></div></div>${cloudUser&&avMode!=='pseudo'?`<p id="avst" class="small" style="margin:8px 0 0;font-weight:600;color:${avStat.startsWith('✓')?'#4be07a':'#ff9a8a'}">${esc2(avStat)}</p>`:''}`};
 const AVCAT=[
 ['Animaux',['Loutre','Chat','Chien','Ours','Renard','Lapin','Hibou','Grenouille','Panda','Singe','Poussin','Poisson','Souris','Tigre','Cochon','Vache','Koala','Lion','Pingouin','Panthère des neiges','Loup','Zèbre','Girafe','Éléphant','Hippopotame','Rhinocéros','Crocodile','Tortue','Serpent','Escargot','Abeille','Coccinelle','Papillon','Pieuvre','Méduse','Crabe','Baleine','Dauphin','Requin','Flamant','Perroquet','Toucan','Canard','Cygne','Aigle','Paresseux','Raton laveur','Chauve-souris','Hérisson','Écureuil','Castor','Chèvre','Mouton','Lama','Kangourou']],
 ['Fantastique',['Licorne','Dragon','Phénix','Dinosaure','Fée','Elfe','Sirène','Sorcier','Sorcière','Génie','Ogre','Cyclope','Yéti','Vampire','Momie','Zombie','Squelette','Fantôme','Alien','Citrouille']],
@@ -7347,8 +7347,17 @@ async function loadProfile(){
   try{const{data,error}=await sb.rpc('my_pseudo');if(error){cloudProfile=undefined;return}cloudProfile=data?{pseudo:String(data)}:null;lsSet('kartopia.pseudo',data?String(data):null);if(data&&myAv()==null){try{const r=await sb.rpc('my_avatar');if(!r.error&&avOk(+r.data)&&r.data!==null){state.av=+r.data;save(false)}}catch(e2){}}}catch(e){cloudProfile=undefined}
 }
 const hasPseudo=()=>!!(sb&&cloudUser&&cloudProfile&&cloudProfile.pseudo);
-let avDirty=false;
-async function pushAvatar(){if(!hasPseudo()||myAv()==null)return;const was=avDirty;avDirty=true;try{const r=await sb.rpc('set_avatar',{p:myAv()});if(!r.error){avDirty=false;if(was)refreshAll()}}catch(e){}}
+let avDirty=false,avStat='';
+function avStatSet(t){avStat=t;const e=document.getElementById('avst');if(e){e.textContent=t;e.style.color=t.startsWith('✓')?'#4be07a':'#ff9a8a'}}
+async function pushAvatar(){
+  if(!hasPseudo()||myAv()==null)return;
+  const was=avDirty;avDirty=true;
+  try{
+    const r=await sb.rpc('set_avatar',{p:myAv()});
+    if(!r.error){avDirty=false;avStatSet('✓ Avatar enregistré en ligne, visible par tous les joueurs');if(was)refreshAll()}
+    else{const m=String(r.error.message||r.error.code||'erreur');avStatSet(/function|schema cache|find/i.test(m)?'✗ Le serveur n’a pas encore avatar.sql (à lancer dans Supabase)':'✗ Serveur : '+m)}
+  }catch(e){avStatSet('✗ Connexion au serveur impossible')}
+}
 function pushWealth(c){if(!hasPseudo())return;try{sb.rpc('set_wealth',{p_coins:Math.floor(+c||0)}).then(()=>{},()=>{})}catch(e){}}
 async function syncBests(){
   if(!hasPseudo())return;
@@ -7407,6 +7416,7 @@ function acctModal(msg,kind){
   const inp='width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--ink);color:inherit;font:500 15px var(--fm);margin-top:6px';
   const m=msg?`<p id="acmsg" style="margin:12px 0 0;font-weight:700;color:${kind==='ok'?'#4be07a':'#ff7a8a'}">${esc2(msg)}</p>`:'<p id="acmsg"></p>';
   if(cloudUser){
+    setTimeout(()=>{if(myAv()!=null)pushAvatar()},60);
     showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:440px" role="dialog" aria-modal="true" aria-label="Compte"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">Ton compte</h2>${avRow()}<p class="mut" style="margin-top:12px">Connecté : <b>${esc2(cloudUser.email||'')}</b></p>${cloudProfile?`<p class="mut" style="margin-top:4px">Pseudo : <b>${esc2(cloudProfile.pseudo)}</b></p>`:''}<p class="mut small" style="margin-top:8px">Tes pièces, ta collection et tes scores sont synchronisés automatiquement entre tous tes appareils.</p>${m}<div class="btns row" style="margin-top:16px">${cloudProfile!==undefined?`<button class="btn" data-act="acps">${cloudProfile?'Changer le pseudo':'Choisir un pseudo'}</button>`:''}<button class="btn" data-act="acchg">Changer le mot de passe</button><button class="btn" data-act="acout">Se déconnecter</button></div></div></div>`);
   }else{
     showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:440px" role="dialog" aria-modal="true" aria-label="Compte"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">Ton compte</h2><p class="mut small" style="margin-top:8px">Connecte-toi pour retrouver les mêmes pièces sur ton PC et ton téléphone. Si tu as déjà une partie sur cet appareil, la plus récente est gardée.</p><label style="display:block;margin-top:14px">E-mail<input id="acmail" type="email" autocomplete="email" value="${esc2(lastMail)}" style="${inp}"></label><label style="display:block;margin-top:12px">Mot de passe<input id="acpass" type="password" autocomplete="current-password" style="${inp}"></label>${m}<div class="btns row" style="margin-top:16px"><button class="btn pri" data-act="acin">Se connecter</button><button class="btn" data-act="acup">Créer le compte</button></div><p style="margin-top:14px;text-align:center"><button class="btn" data-act="acforgot" style="background:none;border:0;text-decoration:underline;font-weight:600;padding:4px 8px">Mot de passe oublié ?</button></p></div></div>`);
