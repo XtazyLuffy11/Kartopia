@@ -290,10 +290,11 @@ end $$;
 
 create or replace function public.col_get(p_pseudo text)
 returns jsonb language sql stable security definer set search_path = public as $$
-  select c.cards from public.col_pub c
-   where c.uid = public._pid(p_pseudo)
+  -- dernière sauvegarde en ligne de l'ami : pas besoin qu'il soit connecté maintenant
+  select coalesce(s.data->'cards', '{}'::jsonb) from public.saves s
+   where s.user_id = public._pid(p_pseudo)
      and exists (select 1 from public.friend_links l where l.status = 'accepted'
-                 and ((l.a = auth.uid() and l.b = c.uid) or (l.b = auth.uid() and l.a = c.uid)))
+                 and ((l.a = auth.uid() and l.b = s.user_id) or (l.b = auth.uid() and l.a = s.user_id)))
 $$;
 
 revoke execute on function public.col_set(jsonb) from public, anon;
