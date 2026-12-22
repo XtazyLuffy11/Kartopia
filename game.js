@@ -960,6 +960,19 @@ function brevetScore(id,bt){bt=Math.floor(bt);if(!(bt>0))return;state.scores=sta
 const bdLocalRows=id=>{const a=(state.scores&&state.scores[id])||[];
   return Array.from({length:5},(_,i)=>{const e=a[i];if(!e)return `<tr><td>${i+1}</td><td class="mut">—</td><td></td></tr>`;const d=new Date(e.d);return `<tr><td>${i+1}</td><td><b>${e.s}</b></td><td class="mut">${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}</td></tr>`}).join('')};
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},lsSet=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const AVS=[["Chat",{"a":"#f2a24b","b":"#7a3f10","c":"#fff0d2","d":"#ff7f98"},["............","..b......b..",".bab....bab.",".baabbbbaab.","baaaaaaaaaab","baakaaaakaab","baaaaaaaaaab","baacccccccab","baacccddcaab",".baaaccccab.","..bbbbbbbb..","............"]],["Chien",{"a":"#c98f55","b":"#4e2c12","c":"#f6dfc0","d":"#2a1a12"},["............","............","bbb......bbb","babbbbbbbbab","baaaaaaaaaab","baakaaaakaab","baaaaaaaaaab","baacccccccab","baacccddcaab",".baaaccccab.","..bbbbbbbb..","............"]],["Ours",{"a":"#8a5a36","b":"#3b2412","c":"#d8b48a","d":"#22150c"},["............","............",".bb......bb.","babbbbbbbbab","baaaaaaaaaab","baakaaaakaab","baaaaaaaaaab","baacccccccab","baacccddcaab",".baaaccccab.","..bbbbbbbb..","............"]],["Renard",{"a":"#ee7a2a","b":"#6b2a08","c":"#fff4e6","d":"#2b1a12"},["............","b..........b","bb........bb","babbbbbbbbab","baaaaaaaaaab","baakaaaakaab","baaaaaaaaaab","baaccaaccaab","baaacddcaaab",".bbaccccabb.","..bbbbbbbb..","............"]],["Lapin",{"a":"#e8e4f0","b":"#5b5870","c":"#ffd0dc","d":"#ff7f98"},["..bb....bb..",".bab....bab.",".bab....bab.",".babbbbbbab.","baaaaaaaaaab","baakaaaakaab","baaaaaaaaaab","baacccccccab","baacccddcaab",".baaaccccab.","..bbbbbbbb..","............"]],["Hibou",{"a":"#9b7653","b":"#3b2a18","c":"#f1e0b8","d":"#ffb400"},["............","............","bb........bb","babbbbbbbbab","baaaaaaaaaab","bacckaackcab","baaaaddaaaab","baaccaaccaab","baccccccccab",".baaaccccab.","..bbbbbbbb..","............"]],["Grenouille",{"a":"#5fc24a","b":"#1d5a14","c":"#c9f2b0","d":"#ff6f7a"},["............","............",".bbb....bbb.","bwkbbbbbbkwb","baaaaaaaaaab","baaaaaaaaaab","baaaaaaaaaab","baddddddddab","baaaaaaaaaab",".baaaccccab.","..bbbbbbbb..","............"]],["Panda",{"a":"#f4f4f4","b":"#1c1c24","c":"#2a2a34","d":"#ffb0c0"},["............","............","bb........bb","bbb.bbbb.bbb","baaaaaaaaaab","bacckaakccab","baccaaaaccab","baaaaaaaaaab","baaaaddaaaab",".baaaccccab.","..bbbbbbbb..","............"]],["Robot",{"a":"#9db4c8","b":"#2c3a4a","c":"#e8f6ff","d":"#ff5b5b"},["............","......b.....",".....bdb....",".bbbbbbbbbb.","baaaaaaaaaab","bacckaackcab","baaaaaaaaaab","baaaaaaaaaab","bbddbddbddab",".baaaaaaaab.","..bbbbbbbb..","............"]],["Alien",{"a":"#8ee06a","b":"#235a18","c":"#d6ffc0","d":"#1a1a2e"},["............","............",".b........b.","b.bbbbbbbb.b","baaaaaaaaaab","bkkkaaaakkkb","baaaaaaaaaab","baaaaaaaaaab","baaaaaaaaaab","..baaaaaab..","..bbbbbbbb..","............"]],["Fantôme",{"a":"#f1f4ff","b":"#6a74a8","c":"#cfd6f5","d":"#ff8fb4"},["............","............","............",".bbbbbbbbbb.","baaaaaaaaaab","baakaaaakaab","baaaaaaaaaab","baaaaaaaaaab","baaaaddddaab","baaaaaaaaaab","bab.bab.bab.","b...b...b..."]],["Dragon",{"a":"#4ac27a","b":"#12502f","c":"#ffe08a","d":"#ff7a2a"},["............","d..........d","bd........db","babbbbbbbbab","baaaaaaaaaab","baakaaaakaab","baaaaaaaaaab","baaaccccaaab","baaadccdaaab",".baaaccccab.","..bbbbbbbb..","............"]],["Pingouin",{"a":"#2a3350","b":"#0e1226","c":"#f4f6ff","d":"#ff9a1f"},["............","............","............",".bbbbbbbbbb.","baaaaaaaaaab","bacckaackcab","baccccccccab","baccccccccab","baaccddccaab",".bacccccccb.","..bbbbbbbb..","............"]],["Singe",{"a":"#a8693a","b":"#4a2810","c":"#f4d2a8","d":"#3a1c0c"},["............","bcb......bcb","bbb......bbb","bbbbbbbbbbbb","bcccaaaacccb","bcckaaaakccb","bcccccccccab","baccccccccab","baaccddccaab",".baaaccccab.","..bbbbbbbb..","............"]],["Sorcier",{"a":"#f2c9a0","b":"#3b2a5e","c":"#7b52d6","d":"#ffd94a"},["......b.....",".....bcb....","....bcdcb...","...bcccccb..","..bbbbbbbbb.","baaaaaaaaaab","baakaaaakaab","baaaaaaaaaab","baaaaaaaaaab","baacccccaaab","..bcccccab..","...bbbbbb..."]],["Citrouille",{"a":"#ff8a1f","b":"#7a3a05","c":"#ffe14a","d":"#2a6a14"},["............","............","......dd....",".bbbbddbbbb.","baaaaaaaaaab","bakcaaaackab","baaaaaaaaaab","baaaaaaaaaab","bacacaacacab",".baccccccab.","..bbbbbbbb..","............"]],["Poussin",{"a":"#ffe14a","b":"#9a6c05","c":"#fff6b0","d":"#ff8a1f"},["............","............",".....bb.....","..bbbbbbbb..",".baaaaaaaab.","baakaaaakaab","baaaaaaaaaab","baaaaddaaaab","baaaaddaaaab",".baaaaaaaab.","..bbbbbbbb..","............"]],["Poisson",{"a":"#4aa8ff","b":"#124a8a","c":"#bfe6ff","d":"#ff7a8a"},["............","............","............","..bbbbbbbb..",".baaaaaaaab.","baakaaaaaaab","baaaaaaaaaab","baaacccaaaab","bd.aaaaaaadb","bbaaaaaaabbb","..bbbbbbbb..","............"]],["Licorne",{"a":"#f6f0ff","b":"#7a5aa8","c":"#ffb0e0","d":"#ffd94a"},[".....d......",".....d......","..bb.dd.bb..","bab.dbbbbab.","baaaaaaaaaab","baakaaaakaab","baaaaaaaaaab","baacccccccab","baacccddcaab",".baaaccccab.","..bbbbbbbb..","............"]],["Souris",{"a":"#b8b8c8","b":"#4a4a5e","c":"#ffc0d0","d":"#ff7a98"},["............","............","bbbb....bbbb","bccbbbbbbccb","baccaaaaccab","baakaaaakaab","baaaaaaaaaab","baaaaaaaaaab","baaaaddaaaab",".baaaccccab.","..bbbbbbbb..","............"]],["Tigre",{"a":"#f59a2a","b":"#3a1a08","c":"#fff0d0","d":"#2a1a12"},["............","............",".bb......bb.","babbbbbbbbab","bbabaaaababb","baakaaaakaab","bbaaaaaaaabb","baccccccccab","baacccddcaab",".baaaccccab.","..bbbbbbbb..","............"]],["Cochon",{"a":"#ffb0c4","b":"#8a3a54","c":"#ff8aa8","d":"#8a3a54"},["............","............","bb........bb","babbbbbbbbab","baaaaaaaaaab","baakaaaakaab","baaaaaaaaaab","baaccccccaab","baacdccdcaab",".baccccccab.","..bbbbbbbb..","............"]],["Vache",{"a":"#f6f6f6","b":"#2a2a34","c":"#ffb0c0","d":"#2a2a34"},["............","............","bb........bb","babbbbbbbbab","bdddaaaaaaab","bddkaaaakaab","baaaaaaaaaab","baccccccccab","baccdccdccab",".bccccccccb.","..bbbbbbbb..","............"]],["Koala",{"a":"#9aa4b8","b":"#3a4258","c":"#e0e6f2","d":"#1a1a2e"},["............","............","bbb......bbb","bcbbbbbbbcbb","bccaaaaaaccb","baakaaaakaab","baaaaaaaaaab","baaadddddaab","baaaddddaaab",".baaaccccab.","..bbbbbbbb..","............"]],["Lion",{"a":"#f5c04a","b":"#7a3a0a","c":"#fff0c8","d":"#2a1a12"},["..bbbbbbbb..","bbbbbbbbbbbb","bbbaaaaaabbb","bbaaaaaaaabb","bbakaaaakabb","bbaaaaaaaabb","bbaaccccaabb","bbaccddccabb","bbbaccccabbb","bbbbaaaabbbb",".bbbbbbbbbb.","............"]],["Pirate",{"a":"#f2c9a0","b":"#2a2a34","c":"#d42a2a","d":"#ffd94a"},["............","..bbbbbbbb..",".bbbdbbdbbb.","bccccccccccb","baaaaaaaaaab","bbbaaaaakaab","bbbaaaaaaaab","baaaaaaaaaab","baaabbbbaaab","baaaaaaaaaab",".baaaaaaaab.","..bbbbbbbb.."]],["Ninja",{"a":"#2a2f4a","b":"#0a0c1a","c":"#f2c9a0","d":"#d42a2a"},["............","............","............",".bbbbbbbbbb.","baaaaaaaaaab","baccccccccab","bacckaackcab","baaaaaaaaaab","baaaaaaaaaab",".baaaccccab.","..bbbbbbbb..","............"]],["Astronaute",{"a":"#f4f6ff","b":"#2a3350","c":"#6ac8ff","d":"#ff7a2a"},["..bbbbbbbb..",".baaaaaaaab.","baaaaaaaaaab","bacccccccabb","bckccccckcab","bcccccccccab","bacccccccabb","baaaaaaaaaab",".badaaaadab.","..bbbbbbbb..","............","............"]],["Champignon",{"a":"#e8384a","b":"#6a0a1a","c":"#fff4e0","d":"#ffffff"},["...bbbbbb...","..baddaadab.",".baaaddaaab.","badddaaaddda","bbbbbbbbbbbb",".bccccccccb.",".bckcccckcb.",".bccccccccb.",".bcdccccdcb.","..bccccccb..","...bbbbbb...","............"]],["Cristal",{"a":"#6ad8ff","b":"#124a8a","c":"#e0f8ff","d":"#ffffff"},["......bb....",".....bcab...","....bcaaab..","...bcaaaaab.","..bcaadaaaab","..baaaaaaaab","..baaaaaaaab","...baaaaaab.","....baaaab..",".....baab...","......bb....","............"]]];
+const AVC={};let pendAv=null;
+const AVK={k:'#111122',w:'#ffffff'};
+function avSvg(i){
+  if(AVC[i])return AVC[i];
+  const a=AVS[i],pal=Object.assign({},a[1],AVK),by={};
+  a[2].forEach((row,y)=>{let x=0;while(x<row.length){const ch=row[x];if(ch==='.'){x++;continue}let w=1;while(row[x+w]===ch)w++;(by[ch]=by[ch]||[]).push('M'+x+' '+y+'h'+w+'v1h-'+w+'z');x+=w}});
+  return AVC[i]='<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">'+Object.keys(by).map(k=>'<path fill="'+pal[k]+'" d="'+by[k].join('')+'"/>').join('')+'</svg>';
+}
+const avOk=i=>Number.isInteger(i)&&i>=0&&i<AVS.length;
+const avTag=(i,cls)=>avOk(i)?`<span class="av${cls?' '+cls:''}" title="${AVS[i][0]}">${avSvg(i)}</span>`:'';
+const myAv=()=>avOk(state.av)?state.av:null;
+function avGrid(sel){return '<div class="avg" role="group" aria-label="Avatar">'+AVS.map((a,i)=>`<button type="button" class="avb" data-act="avpick" data-i="${i}" aria-label="${a[0]}" aria-pressed="${i===sel}">${avTag(i)}</button>`).join('')+'</div>'}
 const cachedPseudo=()=>{const v=lsGet('kartopia.pseudo');return typeof v==='string'?v:''};
 const pseudoNow=()=>cloudProfile?cloudProfile.pseudo:(cloudProfile===undefined?cachedPseudo():'');
 let gbc=lsGet('kartopia.gb')||{};
@@ -968,12 +981,12 @@ function boardInner(id,cls,cap){
   const g=(GB[id]&&GB[id].rows)?GB[id]:(window.KARTOPIA_CLOUD&&window.KARTOPIA_CLOUD.url&&cachedPseudo()&&gbc[id]?gbc[id]:GB[id]),me=pseudoNow();
   let rows,c=cap;
   if((cloudOn()||g===gbc[id])&&g&&g.rows){
-    rows=Array.from({length:5},(_,i)=>{const e=g.rows[i];if(!e)return `<tr><td>${i+1}</td><td class="mut pn">—</td><td></td></tr>`;return `<tr${me&&e.pseudo===me?' class="me"':''}><td>${i+1}</td><td class="pn">${esc2(e.pseudo)}</td><td><b>${e.score}</b></td></tr>`}).join('');
+    rows=Array.from({length:5},(_,i)=>{const e=g.rows[i];if(!e)return `<tr><td>${i+1}</td><td class="mut pn">—</td><td></td></tr>`;return `<tr${me&&e.pseudo===me?' class="me"':''}><td>${i+1}</td><td class="pn">${avTag(me&&e.pseudo===me&&myAv()!=null?myAv():e.avatar)}${esc2(e.pseudo)}</td><td><b>${e.score}</b></td></tr>`}).join('');
     c=cap.replace('Top 5','Top 5 mondial');
   }else rows=bdLocalRows(id);
   {const loc=((state.scores&&state.scores[id])||[])[0],m=g&&g.me;
    const sc=m?m.score:(loc?loc.s:null);
-   rows+=`<tr class="myrow"><td>${m?'#'+m.rank:'—'}</td><td class="pn">${esc2(pseudoNow()||'Toi')}</td><td>${sc!=null?`<b>${sc}</b>`:'<span class="mut">—</span>'}</td></tr>`}
+   rows+=`<tr class="myrow"><td>${m?'#'+m.rank:'—'}</td><td class="pn">${avTag(myAv())}${esc2(pseudoNow()||'Toi')}</td><td>${sc!=null?`<b>${sc}</b>`:'<span class="mut">—</span>'}</td></tr>`}
   let note='';
   if(cls.trim()&&cloudOn()&&cloudReady){note=!cloudUser?'Connecte-toi (☁) pour entrer dans le classement mondial.':cloudProfile===null?'Choisis un pseudo dans ton compte (☁) pour apparaître.':''}
   return `<table class="dbd${cls}"><caption>${c}</caption>${cls.trim()?'<colgroup><col style="width:46px"><col><col style="width:72px"></colgroup>':''}<tbody>${rows}</tbody></table>${note?`<p class="mut small bdn">${note}</p>`:''}`}
@@ -7172,7 +7185,8 @@ function acctBtn(){
   const b=document.getElementById('acct');if(!b)return;
   b.hidden=!cloudOn();
   const ps=pseudoNow();
-  b.textContent=cloudUser?'☁ '+(ps||(cloudProfile===undefined?'…':(cloudUser.email||'Compte').split('@')[0])):(!cloudReady&&ps?'☁ '+ps:'☁ Se connecter');
+  const ic=myAv()!=null?avTag(myAv(),'hd'):'☁ ',nm=cloudUser?(ps||(cloudProfile===undefined?'…':(cloudUser.email||'Compte').split('@')[0])):(!cloudReady&&ps?ps:'');
+  b.innerHTML=nm?ic+esc2(nm):'☁ Se connecter';
 }
 async function cloudSession(session){
   const u=session&&session.user||null;cloudReady=true;
@@ -7190,6 +7204,7 @@ async function cloudSession(session){
   else if(state.mt>0){remoteDirty=true;scheduleRemote()}
   acctBtn();
   syncBests();ensurePseudo();
+  if(hasPseudo()&&myAv()==null)setTimeout(()=>{if(myAv()==null)toast('Choisis ton avatar : clique sur ton pseudo en haut à droite','gold')},2500);
 }
 
 /* ---------- Classements mondiaux (pseudo, Top 5 par jeu, plus riches) ---------- */
@@ -7198,15 +7213,16 @@ let cloudProfile,cloudChoice=null;
 const GB={},RICH=Object.assign({rows:null,t:0,busy:false,err:false},(()=>{const c=lsGet('kartopia.rich');return c&&window.KARTOPIA_CLOUD&&window.KARTOPIA_CLOUD.url&&cachedPseudo()&&Array.isArray(c.rows)?{rows:c.rows,me:c.me||null}:{}})());
 const modalBusy=()=>!!cloudChoice||!!document.getElementById('acpseudo');
 async function loadProfile(){
-  try{const{data,error}=await sb.rpc('my_pseudo');if(error){cloudProfile=undefined;return}cloudProfile=data?{pseudo:String(data)}:null;lsSet('kartopia.pseudo',data?String(data):null)}catch(e){cloudProfile=undefined}
+  try{const{data,error}=await sb.rpc('my_pseudo');if(error){cloudProfile=undefined;return}cloudProfile=data?{pseudo:String(data)}:null;lsSet('kartopia.pseudo',data?String(data):null);if(data&&myAv()==null){try{const r=await sb.rpc('my_avatar');if(!r.error&&avOk(+r.data)&&r.data!==null){state.av=+r.data;save(false)}}catch(e2){}}}catch(e){cloudProfile=undefined}
 }
 const hasPseudo=()=>!!(sb&&cloudUser&&cloudProfile&&cloudProfile.pseudo);
+function pushAvatar(){if(!hasPseudo()||myAv()==null)return;try{sb.rpc('set_avatar',{p:myAv()}).then(()=>{},()=>{})}catch(e){}}
 function pushWealth(c){if(!hasPseudo())return;try{sb.rpc('set_wealth',{p_coins:Math.floor(+c||0)}).then(()=>{},()=>{})}catch(e){}}
 async function syncBests(){
   if(!hasPseudo())return;
   const o={},S=state.scores||{};for(const k in S){const a=S[k];if(a&&a[0]&&a[0].s>0)o[k]=a[0].s}
   try{if(Object.keys(o).length)await sb.rpc('submit_scores',{p:o})}catch(e){}
-  pushWealth(state.coins);refreshAll();
+  pushWealth(state.coins);pushAvatar();refreshAll();
 }
 async function pushScore(id,sc){
   if(!hasPseudo())return;
@@ -7216,7 +7232,7 @@ async function pushScore(id,sc){
 async function loadBoard(id){
   if(!sb)return;const g=GB[id]=GB[id]||{rows:null,t:0,busy:false};
   if(g.busy||Date.now()-g.t<GB_TTL)return;g.busy=true;
-  try{const{data,error}=await sb.rpc('top_scores',{p_game:id,p_n:5});if(error||!Array.isArray(data))throw error||0;g.rows=data.map(r=>({pseudo:String(r.pseudo),score:+r.score}));g.t=Date.now();
+  try{const{data,error}=await sb.rpc('top_scores',{p_game:id,p_n:5});if(error||!Array.isArray(data))throw error||0;g.rows=data.map(r=>({pseudo:String(r.pseudo),score:+r.score,avatar:r.avatar==null?null:+r.avatar}));g.t=Date.now();
     g.me=null;
     if(hasPseudo()){try{const r2=await sb.rpc('my_rank',{p_game:id});const row=!r2.error&&Array.isArray(r2.data)&&r2.data[0];if(row)g.me={rank:+row.rank,score:+row.score}}catch(e2){}}
     gbSave();paintBoards(id)}
@@ -7232,13 +7248,13 @@ function refreshAll(){
 function richInner(){
   const R=RICH.rows,me=pseudoNow();
   if(!R)return `<p class="mut" style="margin-top:14px">${RICH.err?'Classement indisponible pour l’instant.':'Chargement…'}</p>`;
-  const rows=Array.from({length:10},(_,i)=>{const e=R[i];if(!e)return `<tr><td>${i+1}</td><td class="mut pn">—</td><td></td></tr>`;return `<tr${me&&e.pseudo===me?' class="me"':''}><td>${i+1}</td><td class="pn">${esc2(e.pseudo)}</td><td><b>${Math.round(e.coins).toLocaleString('fr-FR')}</b> <span class="mut">pièces</span></td></tr>`}).join('');
-  const m=RICH.me,mc=m?m.coins:Math.floor(+state.coins||0),myr=`<tr class="myrow"><td>${m?'#'+m.rank:'—'}</td><td class="pn">${esc2(pseudoNow()||'Toi')}</td><td><b>${mc.toLocaleString('fr-FR')}</b> <span class="mut">pièces</span></td></tr>`;
+  const rows=Array.from({length:10},(_,i)=>{const e=R[i];if(!e)return `<tr><td>${i+1}</td><td class="mut pn">—</td><td></td></tr>`;return `<tr${me&&e.pseudo===me?' class="me"':''}><td>${i+1}</td><td class="pn">${avTag(me&&e.pseudo===me&&myAv()!=null?myAv():e.avatar)}${esc2(e.pseudo)}</td><td><b>${Math.round(e.coins).toLocaleString('fr-FR')}</b> <span class="mut">pièces</span></td></tr>`}).join('');
+  const m=RICH.me,mc=m?m.coins:Math.floor(+state.coins||0),myr=`<tr class="myrow"><td>${m?'#'+m.rank:'—'}</td><td class="pn">${avTag(myAv())}${esc2(pseudoNow()||'Toi')}</td><td><b>${mc.toLocaleString('fr-FR')}</b> <span class="mut">pièces</span></td></tr>`;
   return `<table class="dbd st rich"><caption>Top 10 · les plus riches</caption><colgroup><col style="width:46px"><col><col style="width:140px"></colgroup><tbody>${rows}${myr}</tbody></table>`;
 }
 async function loadRich(){
   if(!sb||RICH.busy||Date.now()-RICH.t<GB_TTL)return;RICH.busy=true;
-  try{const{data,error}=await sb.rpc('top_rich',{p_n:10});if(error||!Array.isArray(data))throw error||0;RICH.rows=data.map(r=>({pseudo:String(r.pseudo),coins:+r.coins}));RICH.err=false;RICH.t=Date.now();RICH.me=null;if(hasPseudo()){try{const r2=await sb.rpc('my_rich_rank');const row=!r2.error&&Array.isArray(r2.data)&&r2.data[0];if(row)RICH.me={rank:+row.rank,coins:+row.coins}}catch(e2){}}lsSet('kartopia.rich',{rows:RICH.rows,me:RICH.me})}
+  try{const{data,error}=await sb.rpc('top_rich',{p_n:10});if(error||!Array.isArray(data))throw error||0;RICH.rows=data.map(r=>({pseudo:String(r.pseudo),coins:+r.coins,avatar:r.avatar==null?null:+r.avatar}));RICH.err=false;RICH.t=Date.now();RICH.me=null;if(hasPseudo()){try{const r2=await sb.rpc('my_rich_rank');const row=!r2.error&&Array.isArray(r2.data)&&r2.data[0];if(row)RICH.me={rank:+row.rank,coins:+row.coins}}catch(e2){}}lsSet('kartopia.rich',{rows:RICH.rows,me:RICH.me})}
   catch(e){RICH.err=!RICH.rows;RICH.t=Date.now()-GB_TTL+5000}
   RICH.busy=false;const el=document.querySelector('[data-rich]');if(el)el.innerHTML=richInner();
 }
@@ -7252,14 +7268,14 @@ function pseudoModal(msg,kind){
   const inp='width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--ink);color:inherit;font:500 15px var(--fm);margin-top:6px';
   const m=msg?`<p id="acmsg" style="margin:12px 0 0;font-weight:700;color:${kind==='ok'?'#4be07a':'#ff7a8a'}">${esc2(msg)}</p>`:'<p id="acmsg"></p>';
   const cur=cloudProfile&&cloudProfile.pseudo||'';
-  showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:440px" role="dialog" aria-modal="true" aria-label="Pseudo"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">${cur?'Changer de pseudo':'Choisis ton pseudo'}</h2><p class="mut small" style="margin-top:8px">C’est le nom que les autres joueurs voient dans les classements. 3 à 16 caractères : lettres, chiffres, espace, _ ou -.</p><label style="display:block;margin-top:14px">Pseudo<input id="acpseudo" type="text" maxlength="16" autocomplete="nickname" value="${esc2(cur)}" style="${inp}"></label>${m}<div class="btns row" style="margin-top:16px"><button class="btn pri" data-act="acpseudo">Enregistrer</button></div></div></div>`);
+  showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:440px" role="dialog" aria-modal="true" aria-label="Pseudo"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">${cur?'Changer de pseudo':'Choisis ton pseudo'}</h2><p class="mut small" style="margin-top:8px">C’est le nom que les autres joueurs voient dans les classements. 3 à 16 caractères : lettres, chiffres, espace, _ ou -.</p><p class="mut small" style="margin-top:12px">Choisis ton avatar</p>${avGrid(pendAv!=null?pendAv:myAv())}<label style="display:block;margin-top:14px">Pseudo<input id="acpseudo" type="text" maxlength="16" autocomplete="nickname" value="${esc2(cur)}" style="${inp}"></label>${m}<div class="btns row" style="margin-top:16px"><button class="btn pri" data-act="acpseudo">Enregistrer</button></div></div></div>`);
   const e=document.getElementById('acpseudo');if(e){e.focus();e.select()}
 }
 function acctModal(msg,kind){
   const inp='width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--ink);color:inherit;font:500 15px var(--fm);margin-top:6px';
   const m=msg?`<p id="acmsg" style="margin:12px 0 0;font-weight:700;color:${kind==='ok'?'#4be07a':'#ff7a8a'}">${esc2(msg)}</p>`:'<p id="acmsg"></p>';
   if(cloudUser){
-    showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:440px" role="dialog" aria-modal="true" aria-label="Compte"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">Ton compte</h2><p class="mut" style="margin-top:8px">Connecté : <b>${esc2(cloudUser.email||'')}</b></p>${cloudProfile?`<p class="mut" style="margin-top:4px">Pseudo : <b>${esc2(cloudProfile.pseudo)}</b></p>`:''}<p class="mut small" style="margin-top:8px">Tes pièces, ta collection et tes scores sont synchronisés automatiquement entre tous tes appareils.</p>${m}<div class="btns row" style="margin-top:16px">${cloudProfile!==undefined?`<button class="btn" data-act="acps">${cloudProfile?'Changer le pseudo':'Choisir un pseudo'}</button>`:''}<button class="btn" data-act="acchg">Changer le mot de passe</button><button class="btn" data-act="acout">Se déconnecter</button></div></div></div>`);
+    showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:440px" role="dialog" aria-modal="true" aria-label="Compte"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">Ton compte</h2><p class="mut small" style="margin-top:10px">Ton avatar</p>${avGrid(myAv())}<p class="mut" style="margin-top:12px">Connecté : <b>${esc2(cloudUser.email||'')}</b></p>${cloudProfile?`<p class="mut" style="margin-top:4px">Pseudo : <b>${esc2(cloudProfile.pseudo)}</b></p>`:''}<p class="mut small" style="margin-top:8px">Tes pièces, ta collection et tes scores sont synchronisés automatiquement entre tous tes appareils.</p>${m}<div class="btns row" style="margin-top:16px">${cloudProfile!==undefined?`<button class="btn" data-act="acps">${cloudProfile?'Changer le pseudo':'Choisir un pseudo'}</button>`:''}<button class="btn" data-act="acchg">Changer le mot de passe</button><button class="btn" data-act="acout">Se déconnecter</button></div></div></div>`);
   }else{
     showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:440px" role="dialog" aria-modal="true" aria-label="Compte"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">Ton compte</h2><p class="mut small" style="margin-top:8px">Connecte-toi pour retrouver les mêmes pièces sur ton PC et ton téléphone. Si tu as déjà une partie sur cet appareil, la plus récente est gardée.</p><label style="display:block;margin-top:14px">E-mail<input id="acmail" type="email" autocomplete="email" value="${esc2(lastMail)}" style="${inp}"></label><label style="display:block;margin-top:12px">Mot de passe<input id="acpass" type="password" autocomplete="current-password" style="${inp}"></label>${m}<div class="btns row" style="margin-top:16px"><button class="btn pri" data-act="acin">Se connecter</button><button class="btn" data-act="acup">Créer le compte</button></div><p style="margin-top:14px;text-align:center"><button class="btn" data-act="acforgot" style="background:none;border:0;text-decoration:underline;font-weight:600;padding:4px 8px">Mot de passe oublié ?</button></p></div></div>`);
     const e=document.getElementById(lastMail?'acpass':'acmail');if(e)e.focus();
@@ -7291,15 +7307,22 @@ async function acCreds(){
 Object.assign(actions,{
   acct(){if(cloudOn()){if(recovering&&cloudUser)resetModal();else acctModal()}},
   acchg(){if(cloudUser)resetModal()},
+  avpick(d){const i=+d.i;if(!avOk(i))return;
+    if(document.getElementById('acpseudo'))pendAv=i;
+    else{state.av=i;save(true);pushAvatar();acctBtn();setTimeout(refreshAll,700)}
+    document.querySelectorAll('[data-act="avpick"]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===i)))},
   acps(){if(cloudUser&&cloudProfile!==undefined)pseudoModal()},
   async acpseudo(){
     if(cloudBusy)return;
     const v=((document.getElementById('acpseudo')||{}).value||'').trim().replace(/\s+/g,' ');
     if(!PSEUDO_RE.test(v)){pseudoModal('Pseudo : 3 à 16 caractères (lettres, chiffres, espace, _ ou -)');return}
+    const av=pendAv!=null?pendAv:myAv();
+    if(av==null){const mg=document.getElementById('acmsg');if(mg){mg.textContent='Choisis un avatar';mg.style.cssText='margin:12px 0 0;font-weight:700;color:#ff7a8a'}return}
     cloudBusy=true;
     try{
       const{error}=await sb.rpc('set_pseudo',{p:v});if(error)throw error;
-      cloudProfile={pseudo:v};lsSet('kartopia.pseudo',v);closeModal();toast('Pseudo enregistré : '+v,'gold');acctBtn();syncBests();
+      state.av=av;pendAv=null;save(true);
+      cloudProfile={pseudo:v};lsSet('kartopia.pseudo',v);closeModal();toast('Pseudo enregistré : '+v,'gold');acctBtn();syncBests();pushAvatar();
       if(ui.tab==='rank')render();
     }catch(e){
       const m=String(e&&e.message||'');
