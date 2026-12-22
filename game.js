@@ -147,6 +147,54 @@ const GPROP=['wrench','ladle','binoc','coin','chart','cross','scroll','axe','wan
     SETS.push({key:G.key,name:G.name,tag:G.tag,hue:G.hue,art:G.art,a:`hsl(${G.hue} 85% 62%)`,b:`hsl(${G.hue} 55% 9%)`,c:`hsl(${G.hue} 50% 28%)`,cards,gen:1});
   }
 })();
+/* ---------- Extension des 4 jeux d'origine à 100 cartes ---------- */
+const EXTSETS=[
+ {key:'astre',sy:['ion','ar','ael','ux','is'],
+  gen:['des Étoiles','de la Forge Céleste','du Zénith Stellaire','de la Comète','de l’Orbite','du Néant','de l’Éclipse','des Constellations','du Soleil Noir','de la Voie Lactée','de Poussière d’Étoile','du Météore'],
+  verb:['forge','guide','capture','allume','veille sur','défie','sculpte','chante pour'],thing:['une étoile mourante','la forge céleste','la comète d’argent','l’orbite brisée','la nébuleuse','un astéroïde ancien'],end:['avant l’aube stellaire','dans un silence d’étoiles','sans jamais refroidir','et le cosmos applaudit','à la lueur d’un soleil éteint','pour l’éternité']},
+ {key:'sylve',sy:['wen','ill','orn','ael','eth'],
+  gen:['de la Sylve','des Racines','de la Mousse','du Chêne Ancien','des Fougères','de la Clairière','du Sous-Bois','des Lucioles','de la Brume','de l’Écorce','du Vieux Marais','de la Lune Verte'],
+  verb:['protège','traque','écoute','veille sur','cueille','guide','apprivoise','chante pour'],thing:['la forêt muette','un chêne millénaire','la clairière secrète','les racines profondes','le marais brumeux','un sentier oublié'],end:['avant la tombée de la nuit','sans faire craquer une branche','et la forêt répond','au rythme des lucioles','sous la lune verte','sans un bruit']},
+ {key:'neon',sy:['ko','ri','zu','ji','ra'],
+  gen:['du Néon','de Neo-Tokyo','du Circuit','de la Pluie Rose','du Dojo Violet','du Réseau','du Pixel','de la Nuit Électrique','du Hologramme','du Dernier Étage','de la Ruelle Bleue','du Code Rouge'],
+  verb:['pirate','défend','traverse','affronte','réinitialise','esquive','surveille','danse sous'],thing:['les néons de la ville','un serveur interdit','le toit sous la pluie','le grand hologramme','le dojo des lumières','une ruelle sans fin'],end:['avant le prochain reboot','en un clin d’œil','sans laisser de trace','et la ville s’allume','au rythme des enseignes','à la vitesse de la lumière']},
+ {key:'abysses',sy:['ina','ola','eus','ys','ome'],
+  gen:['des Abysses','du Corail','des Récifs','de la Marée','du Grand Bleu','des Profondeurs','de la Perle','de l’Épave','du Courant','des Algues','de la Fosse','de l’Écume'],
+  verb:['explore','garde','chante pour','plonge vers','dérive sur','protège','réveille','cherche'],thing:['une épave oubliée','le récif de corail','la fosse sans fond','un trésor englouti','le courant tiède','la perle noire'],end:['au fond de l’océan','sans remonter à la surface','pendant que la marée monte','et les vagues s’en souviennent','dans un nuage d’écume','à la lueur des méduses']}
+];
+(function(){
+  const used=new Set(),usedT=new Set(),usedS=new Set();
+  const pick=(R,a)=>a[Math.floor(R()*a.length)];
+  const OS=['k','v','m','t','r','s','l','n','b','d','z','th','kr','br','gr','dr','sh','fl','vr','j','h','g','q','y'],VO=['a','e','i','o','u','ae','ei','au','io','ou','ia'],CO=['','','n','r','l','s','th','x','k','m','nd','rn','ss','rd'];
+  for(const G of EXTSETS){const S0=SETS.find(s=>s.key===G.key),have={},cards=S0.cards;cards.forEach(c=>{usedT.add(c[3]);have[c[1]]=(have[c[1]]||0)+1;used.add(c[0])});
+    const R=rngOf(hash('kartopia-ext-'+G.key));
+    const syl=()=>pick(R,OS)+pick(R,VO)+pick(R,CO);
+    const first=()=>{let f;do{f=(syl()+(R()<.55?pick(R,G.sy):syl())).replace(/^./,c=>c.toUpperCase())}while(f.length>11);return f};
+    for(const [rk,n0] of RAR_PLAN){const n=Math.max(0,n0-(have[rk]||0));for(let j=0;j<n;j++){
+      const hi=['E','L','M','S'].includes(rk);
+      const x=R();let k;
+      if(hi)k=x<.5?'e':x<.8?'h':'a';else k=x<.58?'h':x<.8?'a':'b';
+      if(rk==='S'||rk==='M')k=R()<.7?'e':'h';
+      let name='',kw='',ex={gen:1};
+      for(let t=0;t<40;t++){
+        const f=first(),ge=(hi||R()<.45)?' '+pick(R,G.gen):'';
+        if(k==='h'){const [w,l]=pick(R,GROLES);kw=w;name=l+' '+f+ge;ex={gen:1,kw}}
+        else if(k==='a'){const [w,l]=pick(R,GBEAST);kw=w;name=l+' '+(R()<.5?f:'')+(ge||' '+pick(R,G.gen));name=name.replace(/\s+/g,' ').trim();ex={gen:1,kw}}
+        else if(k==='b'){const [w,l]=pick(R,GBOT);kw=w;name=l+' '+(pick(R,['K','Z','X','V','R','T','M','Q'])+'-'+Math.floor(1+R()*98))+(hi?ge:'');ex={gen:1,kw}}
+        else{const [w,l]=pick(R,GENT);kw=w;name=(R()<.5?'Le ':'')+l+(R()<.5?' '+f:'')+ge;if(/^Le (Méduse|Esprit|Fantôme)/.test(name))name=name.replace('Le ','La ');name=name.replace('La Esprit','L’Esprit').replace('Le Astre','L’Astre').replace('Le Oni','L’Oni').replace('Le Abysse','L’Abysse').replace('Le Esprit','L’Esprit');ex={gen:1,kw}}
+        if(!used.has(name)){used.add(name);break}
+        name+=' '+['II','III','IV','V','VI','VII','VIII'][t%7]
+        if(!used.has(name)){used.add(name);break}
+      }
+      if(k==='h'){ex.hat=pick(R,GHAT);ex.prop=pick(R,GPROP);ex.beard=R()<.12?1:0}
+      let txt='';
+      for(let t=0;t<30;t++){txt=`${name.split(' ')[0]==='Le'||name.split(' ')[0]==='La'?name:name.split(' ').slice(0,2).join(' ')} ${pick(R,G.verb)} ${pick(R,G.thing)} ${pick(R,G.end)}.`;if(!usedT.has(txt)){usedT.add(txt);break}}
+      let sg;do{sg=Math.floor(R()*262144)}while(usedS.has(sg));usedS.add(sg);ex.sg=sg;ex.hr=Math.floor(R()*70-35);
+      cards.push([name,rk,k,txt,ex]);
+    }
+    }
+  }
+})();
 const CARDS={},SET={};
 SETS.forEach(s=>{SET[s.key]=s;s.list=s.cards.map((c,i)=>{const o=Object.assign({id:s.key+'-'+(i+1),set:s.key,i:i+1,name:c[0],r:c[1],k:c[2],t:c[3]},c[4]||{});CARDS[o.id]=o;return o});s.total=s.list.length});
 const BONUS_PER_CARD=25;
