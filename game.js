@@ -7432,13 +7432,35 @@ function friendsInner(){
   const sec=(t,n,body)=>`<h3 class="frh">${t} <span class="mut small">${n}</span></h3>${body}`;
   let h='';
   if(inc.length)h+=sec('Demandes reçues',inc.length,inc.map(r=>frRow(r,frBtn('accept',r.pseudo,'Accepter','pri')+frBtn('decline',r.pseudo,'Refuser')+frBtn('block',r.pseudo,'Bloquer'))).join(''));
-  h+=sec('Mes amis',fr.length,fr.length?fr.map(r=>frRow(r,frBtn('remove',r.pseudo,'Retirer')+frBtn('block',r.pseudo,'Bloquer'))).join(''):'<p class="mut small" style="margin:6px 2px">Aucun ami pour l’instant. Ajoute un joueur avec son pseudo ci-dessus.</p>');
+  h+=sec('Mes amis',fr.length,fr.length?fr.map(r=>frRow(r,frBtn('chat',r.pseudo,'Discussion','pri')+frBtn('remove',r.pseudo,'Retirer')+frBtn('block',r.pseudo,'Bloquer'))).join(''):'<p class="mut small" style="margin:6px 2px">Aucun ami pour l’instant. Ajoute un joueur avec son pseudo ci-dessus.</p>');
   if(out.length)h+=sec('Demandes envoyées',out.length,out.map(r=>frRow(r,frBtn('cancel',r.pseudo,'Annuler'))).join(''));
   if(bl.length)h+=sec('Joueurs bloqués',bl.length,bl.map(r=>frRow(r,frBtn('unblock',r.pseudo,'Débloquer'))).join(''));
   return h;
 }
 function frCodeHtml(){return FR.code?`<div class="frcode"><span class="mut small">Ton code ami</span><b>#${esc2(FR.code)}</b><button type="button" class="btn sm" data-act="frcopy">Copier</button></div>`:''}
-function paintFriends(){const b=document.getElementById('frbox');if(b)b.innerHTML=friendsInner();const c=document.getElementById('frcode');if(c)c.innerHTML=frCodeHtml()}
+let chatP='',chatLast=0,chatT=0,chatBusy=false;
+const chatTime=t=>{try{return new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}catch(_){return''}};
+function chatAdd(rows){
+  const log=document.getElementById('chatlog');if(!log||!rows.length)return;
+  const bottom=log.scrollHeight-log.scrollTop-log.clientHeight<60;
+  const emp=log.querySelector('.chempty');if(emp)emp.remove();
+  rows.forEach(r=>{const d=document.createElement('div');d.className='chm'+(r.mine?' me':'');const b=document.createElement('span');b.textContent=r.body;const t=document.createElement('small');t.textContent=chatTime(r.created_at);d.append(b,t);log.appendChild(d);chatLast=Math.max(chatLast,+r.id)});
+  if(bottom||log.childElementCount===rows.length)log.scrollTop=log.scrollHeight;
+}
+async function chatPoll(){
+  if(!document.getElementById('chatlog')||!chatP){clearInterval(chatT);chatT=0;chatP='';return}
+  if(chatBusy||document.visibilityState!=='visible')return;chatBusy=true;
+  try{const{data,error}=await sb.rpc('msg_list',{p_pseudo:chatP,p_after:chatLast});if(error)throw error;chatAdd(data||[]);const st=document.getElementById('chatst');if(st)st.textContent=''}
+  catch(e){const st=document.getElementById('chatst');if(st)st.textContent=/function|schema cache|find/i.test(String(e&&e.message||''))?'La discussion n’est pas installée (relance amis.sql dans Supabase).':'Connexion perdue…'}
+  chatBusy=false;
+}
+function openChat(p){
+  chatP=p;chatLast=0;
+  showModal(`<div class="sheet chat" style="grid-template-columns:1fr;max-width:480px" role="dialog" aria-modal="true" aria-label="Discussion avec ${esc2(p)}"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 22px var(--fd);padding-right:40px">Discussion avec ${esc2(p)}</h2><div id="chatlog" class="chlog" aria-live="polite"><p class="mut small chempty">Aucun message. Écris le premier !</p></div><p id="chatst" class="small" style="margin:6px 2px 0;color:#ff9a8a;min-height:1.2em"></p><div class="fradd"><input id="chatin" type="text" maxlength="500" placeholder="Ton message…" autocomplete="off" aria-label="Ton message"><button class="btn pri" data-act="chatsend">Envoyer</button></div></div></div>`);
+  const i=document.getElementById('chatin');if(i)i.focus();
+  chatPoll();clearInterval(chatT);chatT=setInterval(chatPoll,3000);
+}
+function paintFriends(){if(ui.tab==='friends'&&document.getElementById('frbox')&&!!document.getElementById('fradd')!==frOk()){render();return}const b=document.getElementById('frbox');if(b)b.innerHTML=friendsInner();const c=document.getElementById('frcode');if(c)c.innerHTML=frCodeHtml()}
 function frMsg(t,kind){FR.msg=t;FR.kind=kind||'';const e=document.getElementById('frmsg');if(e){e.textContent=t;e.style.color=kind==='ok'?'#4be07a':'#ff9a8a'}}
 function viewFriends(){
   loadFriends();
@@ -7504,6 +7526,12 @@ Object.assign(actions,{
       frMsg(/not_found/.test(m)?'Aucun joueur avec ce pseudo ou ce code.':/self/.test(m)?'C’est ton propre pseudo !':/already_friends/.test(m)?'Vous êtes déjà amis.':/already_pending/.test(m)?'Demande déjà envoyée.':/blocked_by_you/.test(m)?'Tu as bloqué ce joueur : débloque-le d’abord.':/too_many/.test(m)?'Trop de demandes en attente.':/function|schema cache|find/i.test(m)?'Les amis ne sont pas encore installés sur le serveur.':'Connexion impossible, réessaie.');
     }
   },
+  async chatsend(){
+    const i=document.getElementById('chatin');if(!i||!chatP||!frOk())return;
+    const v=i.value.trim();if(!v)return;i.value='';
+    try{const{error}=await sb.rpc('msg_send',{p_pseudo:chatP,p_body:v});if(error)throw error;chatPoll()}
+    catch(e){i.value=v;const st=document.getElementById('chatst');if(st){const m=String(e&&e.message||'');st.textContent=/too_fast/.test(m)?'Doucement, trop de messages d’un coup.':/not_friends/.test(m)?'Vous n’êtes plus amis.':/function|schema cache|find/i.test(m)?'La discussion n’est pas installée (relance amis.sql dans Supabase).':'Message non envoyé, réessaie.'}}
+  },
   async frcopy(){
     if(!FR.code)return;const t='#'+FR.code;
     try{await navigator.clipboard.writeText(t);frMsg('Code copié : '+t,'ok')}catch(_){frMsg('Ton code ami : '+t,'ok')}
@@ -7511,8 +7539,13 @@ Object.assign(actions,{
   async frdo(d){
     if(!frOk())return;
     const op=d.op,p=d.p;
-    const ask={remove:'Retirer '+p+' de tes amis ?',block:'Bloquer '+p+' ? Ce joueur ne pourra plus t’envoyer de demande.'}[op];
-    if(ask&&!confirm(ask))return;
+    if(op==='chat'){openChat(p);return}
+    const ask={remove:['Retirer '+p+' de tes amis ?','Vous ne serez plus amis. Tu pourras le rajouter plus tard.','Retirer'],block:['Bloquer '+p+' ?','Ce joueur ne pourra plus t’envoyer de demande et vous ne serez plus amis.','Bloquer']}[op];
+    if(ask&&!d.ok){
+      showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:420px" role="alertdialog" aria-modal="true" aria-label="Confirmation"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 22px var(--fd);padding-right:40px">${esc2(ask[0])}</h2><p class="mut small" style="margin-top:8px">${esc2(ask[1])}</p><div class="btns row" style="margin-top:16px"><button class="btn" data-act="closemodal">Annuler</button><button class="btn pri" data-act="frdo" data-op="${op}" data-p="${esc2(p)}" data-ok="1">${ask[2]}</button></div></div></div>`);
+      return;
+    }
+    if(d.ok)closeModal();
     const fn={accept:'friend_accept',decline:'friend_decline',cancel:'friend_cancel',remove:'friend_remove',block:'friend_block',unblock:'friend_unblock'}[op];if(!fn)return;
     try{
       const{error}=await sb.rpc(fn,{p_pseudo:p});if(error)throw error;
@@ -7581,7 +7614,7 @@ Object.assign(actions,{
   kplocal(){const r=cloudChoice;if(!r)return;cloudChoice=null;try{localStorage.setItem('kartopia.cloud.backup',JSON.stringify(r))}catch(e){}setLink();remoteRef=cloudAdapter();save(true);closeModal();toast('Sauvegarde de cet appareil envoyée au compte','gold');syncBests();ensurePseudo()},
   async acout(){cloudChoice=null;try{await sb.auth.signOut()}catch(e){}cloudSession(null);closeModal();toast('Déconnecté','')}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='fradd'){e.preventDefault();actions.fradd()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='fradd'){e.preventDefault();actions.fradd()}else if(e.key==='Enter'&&e.target&&e.target.id==='chatin'){e.preventDefault();actions.chatsend()}});
 modal.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target){if(e.target.id==='acpass'){e.preventDefault();actions.acin()}else if(e.target.id==='acnew1'||e.target.id==='acnew2'){e.preventDefault();actions.acnew()}else if(e.target.id==='acpseudo'){e.preventDefault();actions.acpseudo()}}});
 if(cloudOn()){
   try{

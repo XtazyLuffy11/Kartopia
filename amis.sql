@@ -170,3 +170,46 @@ grant execute on function public.friend_cancel(text) to authenticated;
 grant execute on function public.friend_remove(text) to authenticated;
 grant execute on function public.friend_block(text) to authenticated;
 grant execute on function public.friend_unblock(text) to authenticated;
+
+-- Discussion entre amis (messages privés).
+create table if not exists public.friend_msgs (
+  id bigint generated always as identity primary key,
+  a uuid not null references auth.users(id) on delete cascade,
+  b uuid not null references auth.users(id) on delete cascade,
+  body text not null check (char_length(body) between 1 and 500),
+  created_at timestamptz not null default now()
+);
+create index if not exists friend_msgs_ab on public.friend_msgs (a, b, id);
+create index if not exists friend_msgs_ba on public.friend_msgs (b, a, id);
+alter table public.friend_msgs enable row level security;
+revoke all on public.friend_msgs from anon, authenticated;
+
+create or replace function public.msg_send(p_pseudo text, p_body text)
+returns void language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); t uuid := public._pid(p_pseudo); b text := btrim(coalesce(p_body, ''));
+begin
+  if me is null or t is null then raise exception 'not_found'; end if;
+  if char_length(b) < 1 or char_length(b) > 500 then raise exception 'bad_body'; end if;
+  if not exists (select 1 from public.friend_links where status = 'accepted' and ((a = me and b = t) or (a = t and b = me))) then raise exception 'not_friends'; end if;
+  if (select count(*) from public.friend_msgs where a = me and created_at > now() - interval '10 seconds') >= 8 then raise exception 'too_fast'; end if;
+  insert into public.friend_msgs (a, b, body) values (me, t, b);
+end $$;
+
+create or replace function public.msg_list(p_pseudo text, p_after bigint default 0)
+returns table (id bigint, mine boolean, body text, created_at timestamptz) language plpgsql stable security definer set search_path = public as $$
+declare me uuid := auth.uid(); t uuid := public._pid(p_pseudo);
+begin
+  if me is null or t is null then return; end if;
+  if not exists (select 1 from public.friend_links where status = 'accepted' and ((a = me and b = t) or (a = t and b = me))) then return; end if;
+  return query
+    select * from (
+      select m.id, (m.a = me) as mine, m.body, m.created_at from public.friend_msgs m
+       where ((m.a = me and m.b = t) or (m.a = t and m.b = me)) and m.id > coalesce(p_after, 0)
+       order by m.id desc limit 100) x
+    order by x.id;
+end $$;
+
+revoke execute on function public.msg_send(text, text) from public, anon;
+revoke execute on function public.msg_list(text, bigint) from public, anon;
+grant execute on function public.msg_send(text, text) to authenticated;
+grant execute on function public.msg_list(text, bigint) to authenticated;
