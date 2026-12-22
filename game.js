@@ -476,8 +476,9 @@ function render(){
   v.innerHTML=gq?searchView(gq):ui.tab==='shop'?viewShop():ui.tab==='col'?viewCol():ui.tab==='games'?viewGames():ui.tab==='words'?viewWords():ui.tab==='board'?viewBoard():ui.tab==='cards'?viewCards():ui.tab==='casino'?viewCasino():ui.tab==='farming'?viewFarming():ui.tab==='bonus'?wheelView():ui.tab==='rank'?viewRank():viewMarket();
   if(!gq&&ui.tab==='games'&&ui.game==='dice')diceAnimate();
   if(!gq)gthApply();
+  if(!gq)padApply();
   if(!gq&&(ui.tab==='games'||ui.tab==='words'||ui.tab==='board'||ui.tab==='cards'||ui.tab==='casino'||ui.tab==='farming')&&ARCADE[ui.game])drawShipPreviews();
-  { const ing=!!ui.game&&['games','words','board','cards','casino','farming'].includes(ui.tab),gs=document.getElementById('gsearch'),gh=document.getElementById('gohome');if(gs)gs.hidden=ing;if(gh)gh.hidden=!ing }
+  { const ing=!!ui.game&&['games','words','board','cards','casino','farming'].includes(ui.tab),gs=document.getElementById('gsearch'),gh=document.getElementById('gohome');if(gs)gs.hidden=ing;if(gh)gh.hidden=!ing;document.body.classList.toggle('ingame',ing) }
   updateTabs();updateHud();
 }
 
@@ -748,6 +749,21 @@ function gthApply(){cancelAnimationFrame(gthRaf);const id=ui.game,cv=document.ge
   const c=ov.getContext('2d'),loop=t=>{if(!document.body.contains(ov))return;const so=document.getElementById('acov'),show=inf.always||(so&&!so.hidden);
     if(show){wrap.dataset.gth='1';if(pl)pl.dataset.gth='1'}else{delete wrap.dataset.gth;if(pl)delete pl.dataset.gth}
     c.clearRect(0,0,ov.width,ov.height);if(show)thDecor(c,inf.k,t/1000,ov.width,ov.height);gthRaf=requestAnimationFrame(loop)};gthRaf=requestAnimationFrame(loop)}
+/* ---------- Manette tactile (téléphone) pour les jeux qui se jouent au clavier ---------- */
+const PADS={snake:['LURD'],cross:['LURD'],maze:['LURD'],memo:['LURD'],sok:['LURD',[['↶','u'],['⟲','r']]],bomb:['LURD',[['💣',' ']]],blocks:['LRD',[['⟳','ArrowUp'],['⤓',' ']]],rocks:['LR',[['▲','ArrowUp'],['●',' ']]],pong:['LR'],inv:['LR',[['●',' ']]],brick:['LR',[['▶',' ']]],glide:['',[['⤒',' ']]],run:['',[['⤒','ArrowUp'],['⤓','ArrowDown']]],pin:['LR',[['●',' ']]]};
+const PAD_K={L:'ArrowLeft',R:'ArrowRight',U:'ArrowUp',D:'ArrowDown'},PAD_I={L:'◀',R:'▶',U:'▲',D:'▼'},PAD_P={U:'2/1',L:'1/2',R:'3/2',D:'2/3'};
+function padApply(){const old=document.getElementById('tpad');if(old)old.remove();
+  const cfg=PADS[ui.game],pl=document.getElementById('acplay');
+  if(!cfg||!pl||!window.matchMedia||!matchMedia('(pointer:coarse)').matches)return;
+  const bar=pl.querySelector('.acbar');if(!bar)return;
+  const fire=(k,t,rep)=>document.dispatchEvent(new KeyboardEvent(t,{key:k,code:k.length===1?(k===' '?'Space':'Key'+k.toUpperCase()):k,bubbles:true,cancelable:true,repeat:!!rep}));
+  const wire=(btn,k,hold)=>{let t1=0,t2=0;const up=()=>{clearTimeout(t1);clearInterval(t2);if(btn.classList.contains('on')){btn.classList.remove('on');fire(k,'keyup')}};
+    btn.addEventListener('pointerdown',e=>{e.preventDefault();try{btn.setPointerCapture(e.pointerId)}catch(_){}btn.classList.add('on');fire(k,'keydown',false);if(hold)t1=setTimeout(()=>{t2=setInterval(()=>fire(k,'keydown',true),90)},260)});
+    ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,up));btn.addEventListener('contextmenu',e=>e.preventDefault())};
+  const root=document.createElement('div');root.id='tpad';root.className='tpad';root.setAttribute('aria-label','Commandes tactiles');
+  if(cfg[0]){const dp=document.createElement('div');dp.className='dp';[...cfg[0]].forEach(d=>{const b=document.createElement('button');b.type='button';b.textContent=PAD_I[d];b.setAttribute('aria-label',PAD_K[d]);b.style.gridArea=PAD_P[d].replace('/',' / ');b.style.gridColumn=PAD_P[d].split('/')[0];b.style.gridRow=PAD_P[d].split('/')[1];wire(b,PAD_K[d],true);dp.appendChild(b)});root.appendChild(dp)}else root.appendChild(document.createElement('span'));
+  if(cfg[1]){const ab=document.createElement('div');ab.className='ab';cfg[1].forEach(([l,k])=>{const b=document.createElement('button');b.type='button';b.textContent=l;wire(b,k,false);ab.appendChild(b)});root.appendChild(ab)}
+  bar.insertAdjacentElement('afterend',root)}
 function slotSyms(c){
     const ci=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.283);c.fill()},el=(x,y,rx,ry,col,rot)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,rot||0,0,6.283);c.fill()},rc=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)},po=(col,...p)=>{c.fillStyle=col;c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fill()},ln=(col,w,...p)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.stroke();c.lineCap='butt'},sp=(x,y,col,r)=>po(col,x,y-r,x+r*.3,y-r*.3,x+r,y,x+r*.3,y+r*.3,x,y+r,x-r*.3,y+r*.3,x-r,y,x-r*.3,y-r*.3);
     const DR=[null,[
