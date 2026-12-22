@@ -267,3 +267,36 @@ revoke execute on function public.wish_set(text[]) from public, anon;
 grant execute on function public.wish_set(text[]) to authenticated;
 revoke execute on function public.wish_get(text) from public, anon;
 grant execute on function public.wish_get(text) to authenticated;
+
+-- ===== Collection visible par les amis =====
+create table if not exists public.col_pub (
+  uid uuid primary key,
+  cards jsonb not null default '{}'::jsonb,
+  upd timestamptz not null default now()
+);
+alter table public.col_pub enable row level security;
+revoke all on public.col_pub from anon, authenticated;
+
+create or replace function public.col_set(p_cards jsonb)
+returns void language plpgsql security definer set search_path = public as $$
+declare v_me uuid := auth.uid();
+begin
+  if v_me is null then raise exception 'not_authenticated'; end if;
+  if p_cards is null or jsonb_typeof(p_cards) <> 'object' then raise exception 'bad_input'; end if;
+  if length(p_cards::text) > 200000 then raise exception 'too_big'; end if;
+  insert into public.col_pub (uid, cards, upd) values (v_me, p_cards, now())
+  on conflict (uid) do update set cards = excluded.cards, upd = now();
+end $$;
+
+create or replace function public.col_get(p_pseudo text)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select c.cards from public.col_pub c
+   where c.uid = public._pid(p_pseudo)
+     and exists (select 1 from public.friend_links l where l.status = 'accepted'
+                 and ((l.a = auth.uid() and l.b = c.uid) or (l.b = auth.uid() and l.a = c.uid)))
+$$;
+
+revoke execute on function public.col_set(jsonb) from public, anon;
+grant execute on function public.col_set(jsonb) to authenticated;
+revoke execute on function public.col_get(text) from public, anon;
+grant execute on function public.col_get(text) to authenticated;

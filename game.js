@@ -8512,6 +8512,46 @@ async function wishView(p){
   }catch(e){h='<p class="mut">Impossible de charger sa liste pour l’instant.</p>'}
   const b=document.getElementById('wvb');if(b)b.innerHTML=h;
 }
+/* Collection visible par les amis */
+let colLast='',colBz=false;
+async function colPush(){
+  if(colBz||!frOk())return;
+  const o={};for(const k of Object.keys(state.cards||{}))if(CARDS[k]&&state.cards[k]>0)o[k]=state.cards[k];
+  const j=JSON.stringify(o);if(j===colLast)return;colBz=true;
+  try{const{error}=await sb.rpc('col_set',{p_cards:o});if(error)throw error;colLast=j}catch(e){}
+  colBz=false;
+}
+const CV={p:'',own:null,set:''};
+async function colView(p){
+  CV.p=p;CV.own=null;CV.set='';
+  showModal(`<div class="sheet wide" role="dialog" aria-modal="true" aria-label="Collection de ${esc2(p)}"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div class="minfo" style="width:100%"><h2>Collection de ${esc2(p)}</h2><div id="cvb"><p class="mut">Chargement…</p></div></div></div>`);
+  try{const{data,error}=await sb.rpc('col_get',{p_pseudo:p});if(error)throw error;
+    if(!data||typeof data!=='object'){CV.own={};CV.empty=true}else{CV.own={};CV.empty=false;for(const k of Object.keys(data))if(CARDS[k]&&+data[k]>0)CV.own[k]=+data[k]}
+    const cnt=s=>s.list.filter(c=>CV.own[c.id]).length;
+    CV.set=SETS.slice().sort((a,b)=>cnt(b)-cnt(a))[0].key;
+  }catch(e){CV.own=null;const b=document.getElementById('cvb');if(b)b.innerHTML='<p class="mut">Impossible de charger sa collection pour l’instant. Si ça persiste, le serveur doit être mis à jour (cartes.sql).</p>';return}
+  colPaint();
+}
+function colPaint(){
+  const b=document.getElementById('cvb');if(!b||!CV.own)return;
+  if(CV.empty){b.innerHTML=`<p class="mut">${esc2(CV.p)} n’a pas encore partagé de collection (elle apparaît dès qu’il ouvre le jeu avec cette version).</p>`;return}
+  const own=CV.own,tot=Object.keys(own).length;
+  let h=`<p class="mut small" style="margin:0 0 10px">${tot} carte${tot>1?'s':''} différente${tot>1?'s':''} sur ${ALLIDS.length}. Choisis un booster pour voir ses cartes.</p><div class="chips">${SETS.map(s=>{const n=s.list.filter(c=>own[c.id]).length;return `<button class="chip" data-act="cvset" data-k="${s.key}" aria-pressed="${CV.set===s.key}">${esc(s.name)} <span class="cn">${n}/${s.total}</span></button>`}).join('')}</div>`;
+  const s=SET[CV.set],L=s.list.filter(c=>own[c.id]).sort((a,b)=>ORDER.indexOf(b.r)-ORDER.indexOf(a.r)||a.i-b.i);
+  const n=L.length;
+  h+=`<div class="bar" style="margin:12px 0"><i style="width:${n/s.total*100}%;background:var(--gold)"></i></div>`;
+  if(!n)h+=`<p class="mut">Aucune carte de « ${esc(s.name)} » pour l’instant.</p>`;
+  else{
+    let last='';
+    for(const c of L){
+      if(c.r!==last){if(last)h+='</div>';last=c.r;h+=`<h3 class="detr"><span class="rg" style="background:var(--r${c.r})"></span>${RAR[c.r].name}</h3><div class="detg">`}
+      h+=`<div class="detc">${cardHTML(c,{sil:false,tilt:false})}<b>×${own[c.id]}</b><span class="mut small">${have(c.id)?'tu l’as':'tu ne l’as pas'}</span></div>`;
+    }
+    h+='</div>';
+  }
+  b.innerHTML=h;
+}
+Object.assign(actions,{cvset(d){CV.set=d.k;colPaint();const w=document.querySelector('.sheet.wide');if(w)w.scrollTop=0}});
 Object.assign(actions,{wishtog(d){state.wish=state.wish||{};if(state.wish[d.id])delete state.wish[d.id];else state.wish[d.id]=1;wishD=true;save(true);openCard(d.id,false);wishPush()}});
 function viewTcg(){
   if(!ui.ts||ui.ts==='trade')ui.ts='shop';
@@ -8545,7 +8585,7 @@ function friendsInner(){
   let h='';
   if(inc.length)h+=sec('Demandes reçues',inc.length,inc.map(r=>frRow(r,frBtn('accept',r.pseudo,'Accepter','pri')+frBtn('decline',r.pseudo,'Refuser')+frBtn('block',r.pseudo,'Bloquer'))).join(''));
   h+=trSection();
-  h+=sec('Mes amis',fr.length,fr.length?fr.map(r=>frRow(r,frBtn('chat',r.pseudo,'Discussion','pri')+frBtn('trade',r.pseudo,'Échange','pri')+frBtn('wish',r.pseudo,'Demandes')+frBtn('remove',r.pseudo,'Retirer')+frBtn('block',r.pseudo,'Bloquer'))).join(''):'<p class="mut small" style="margin:6px 2px">Aucun ami pour l’instant. Ajoute un joueur avec son pseudo ci-dessus.</p>');
+  h+=sec('Mes amis',fr.length,fr.length?fr.map(r=>frRow(r,frBtn('chat',r.pseudo,'Discussion','pri')+frBtn('trade',r.pseudo,'Échange','pri')+frBtn('wish',r.pseudo,'Demandes')+frBtn('col',r.pseudo,'Collection')+frBtn('remove',r.pseudo,'Retirer')+frBtn('block',r.pseudo,'Bloquer'))).join(''):'<p class="mut small" style="margin:6px 2px">Aucun ami pour l’instant. Ajoute un joueur avec son pseudo ci-dessus.</p>');
   if(out.length)h+=sec('Demandes envoyées',out.length,out.map(r=>frRow(r,frBtn('cancel',r.pseudo,'Annuler'))).join(''));
   if(bl.length)h+=sec('Joueurs bloqués',bl.length,bl.map(r=>frRow(r,frBtn('unblock',r.pseudo,'Débloquer'))).join(''));
   return h;
@@ -8776,6 +8816,7 @@ Object.assign(actions,{
     if(op==='chat'){openChat(p);return}
     if(op==='trade'){actions.trnew({p});return}
     if(op==='wish'){wishView(p);return}
+    if(op==='col'){colView(p);return}
     const ask={remove:['Retirer '+p+' de tes amis ?','Vous ne serez plus amis. Tu pourras le rajouter plus tard.','Retirer'],block:['Bloquer '+p+' ?','Ce joueur ne pourra plus t’envoyer de demande et vous ne serez plus amis.','Bloquer']}[op];
     if(ask&&!d.ok){
       showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:420px" role="alertdialog" aria-modal="true" aria-label="Confirmation"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 22px var(--fd);padding-right:40px">${esc2(ask[0])}</h2><p class="mut small" style="margin-top:8px">${esc2(ask[1])}</p><div class="btns row" style="margin-top:16px"><button class="btn" data-act="closemodal">Annuler</button><button class="btn pri" data-act="frdo" data-op="${op}" data-p="${esc2(p)}" data-ok="1">${ask[2]}</button></div></div></div>`);
@@ -8886,7 +8927,7 @@ if(cloudOn()){
     setInterval(()=>{if(avDirty&&document.visibilityState==='visible')pushAvatar()},20000);
     setInterval(()=>{if(frOk()&&document.visibilityState==='visible')loadFriends()},30000);
     setInterval(()=>{if(frOk()&&document.visibilityState==='visible')loadNotifs()},8000);
-    setInterval(()=>{if(frOk()&&document.visibilityState==='visible'){wishPush();inboxSync();loadTrades();if(ui.tab==='tcg'&&ui.ts==='market')mkLoad(true)}},15000);setTimeout(()=>{inboxSync();loadTrades()},4000);
+    setInterval(()=>{if(frOk()&&document.visibilityState==='visible'){wishPush();colPush();inboxSync();loadTrades();if(ui.tab==='tcg'&&ui.ts==='market')mkLoad(true)}},15000);setTimeout(()=>{inboxSync();loadTrades()},4000);
   }catch(e){sb=null}
 }
 acctBtn();
