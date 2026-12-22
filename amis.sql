@@ -213,3 +213,78 @@ revoke execute on function public.msg_send(text, text) from public, anon;
 revoke execute on function public.msg_list(text, bigint) from public, anon;
 grant execute on function public.msg_send(text, text) to authenticated;
 grant execute on function public.msg_list(text, bigint) to authenticated;
+
+-- Notifications de messages (non lus) : qui a lu quoi.
+create table if not exists public.friend_reads (
+  me uuid not null references auth.users(id) on delete cascade,
+  other uuid not null references auth.users(id) on delete cascade,
+  last_id bigint not null default 0,
+  primary key (me, other)
+);
+alter table public.friend_reads enable row level security;
+revoke all on public.friend_reads from anon, authenticated;
+
+create or replace function public.msg_unread()
+returns table (pseudo text, avatar int, n bigint, last_body text, last_at timestamptz) language sql stable security definer set search_path = public as $$
+  select p.pseudo, p.avatar, count(*)::bigint,
+         (array_agg(m.body order by m.id desc))[1], max(m.created_at)
+    from public.friend_msgs m
+    join public.profiles p on p.user_id = m.a
+    left join public.friend_reads r on r.me = auth.uid() and r.other = m.a
+   where m.b = auth.uid()
+     and m.id > coalesce(r.last_id, 0)
+     and exists (select 1 from public.friend_links l where l.status = 'accepted' and ((l.a = m.a and l.b = m.b) or (l.a = m.b and l.b = m.a)))
+   group by p.pseudo, p.avatar
+   order by max(m.id) desc
+$$;
+
+create or replace function public.msg_read(p_pseudo text)
+returns void language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); t uuid := public._pid(p_pseudo); mx bigint;
+begin
+  if me is null or t is null then return; end if;
+  select max(id) into mx from public.friend_msgs where a = t and b = me;
+  if mx is null then return; end if;
+  insert into public.friend_reads (me, other, last_id) values (me, t, mx)
+  on conflict (me, other) do update set last_id = greatest(public.friend_reads.last_id, excluded.last_id);
+end $$;
+
+revoke execute on function public.msg_unread() from public, anon;
+revoke execute on function public.msg_read(text) from public, anon;
+grant execute on function public.msg_unread() to authenticated;
+grant execute on function public.msg_read(text) to authenticated;
+
+-- Thème de discussion (permanent, partagé entre les deux amis, modifiable).
+create table if not exists public.friend_themes (
+  lo uuid not null references auth.users(id) on delete cascade,
+  hi uuid not null references auth.users(id) on delete cascade,
+  theme text not null check (theme ~ '^[a-z]{1,16}$'),
+  updated_at timestamptz not null default now(),
+  primary key (lo, hi)
+);
+alter table public.friend_themes enable row level security;
+revoke all on public.friend_themes from anon, authenticated;
+
+create or replace function public.chat_theme_get(p_pseudo text)
+returns text language plpgsql stable security definer set search_path = public as $$
+declare me uuid := auth.uid(); t uuid := public._pid(p_pseudo); r text;
+begin
+  if me is null or t is null then return null; end if;
+  select theme into r from public.friend_themes where lo = least(me, t) and hi = greatest(me, t);
+  return r;
+end $$;
+
+create or replace function public.chat_theme_set(p_pseudo text, p_theme text)
+returns void language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); t uuid := public._pid(p_pseudo);
+begin
+  if me is null or t is null then raise exception 'not_found'; end if;
+  if not exists (select 1 from public.friend_links where status = 'accepted' and ((a = me and b = t) or (a = t and b = me))) then raise exception 'not_friends'; end if;
+  insert into public.friend_themes (lo, hi, theme) values (least(me, t), greatest(me, t), p_theme)
+  on conflict (lo, hi) do update set theme = excluded.theme, updated_at = now();
+end $$;
+
+revoke execute on function public.chat_theme_get(text) from public, anon;
+revoke execute on function public.chat_theme_set(text, text) from public, anon;
+grant execute on function public.chat_theme_get(text) to authenticated;
+grant execute on function public.chat_theme_set(text, text) to authenticated;
