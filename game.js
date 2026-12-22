@@ -147,7 +147,7 @@ ensureCote();
 const CARDS_ON=false;
 const ui={tab:CARDS_ON?'shop':'games',setF:'all',stF:'all',rarF:'all'};
 try{const u=JSON.parse(localStorage.getItem('kartopia.ui')||'null');
-  if(u&&(CARDS_ON?['shop','col','games','board','cards','casino','farming','words','bonus','market','rank','friends','tcg']:['games','board','cards','casino','farming','words','bonus','rank','friends','tcg']).includes(u.tab)){ui.tab=u.tab;if((u.tab==='games'||u.tab==='words'||u.tab==='board'||u.tab==='cards'||u.tab==='casino')&&['dice','inv','snake','brick','pong','glide','rocks','blocks','cross','maze','memo','mine','c4','ttt','hang','mole','run','shoot','sok','bomb','def','pin','orb','pipe','chef','navy','cword','arrow','wsearch','garden','sudoku','lock','checkers','chess','wordle','anag','cryp','slide','lights','cats','mahj','soli','war','slots','roul','bj','hilo','vpok','keno','grat','dice','riff','plko','horse','coin','crash','bingo','wheel','pusher','claw'].includes(u.game))ui.game=u.game;else if(typeof u.game==='string'&&/^[a-z0-9]{2,12}$/.test(u.game))ui._g=u.game}}catch(e){}
+  if(u&&(CARDS_ON?['shop','col','games','board','cards','casino','farming','words','bonus','market','rank','friends','tcg','trade']:['games','board','cards','casino','farming','words','bonus','rank','friends','tcg','trade']).includes(u.tab)){ui.tab=u.tab;if((u.tab==='games'||u.tab==='words'||u.tab==='board'||u.tab==='cards'||u.tab==='casino')&&['dice','inv','snake','brick','pong','glide','rocks','blocks','cross','maze','memo','mine','c4','ttt','hang','mole','run','shoot','sok','bomb','def','pin','orb','pipe','chef','navy','cword','arrow','wsearch','garden','sudoku','lock','checkers','chess','wordle','anag','cryp','slide','lights','cats','mahj','soli','war','slots','roul','bj','hilo','vpok','keno','grat','dice','riff','plko','horse','coin','crash','bingo','wheel','pusher','claw'].includes(u.game))ui.game=u.game;else if(typeof u.game==='string'&&/^[a-z0-9]{2,12}$/.test(u.game))ui._g=u.game}}catch(e){}
 const qty=id=>state.cards[id]||0;
 const listedOf=id=>state.listings.reduce((a,l)=>a+(l.cardId===id?1:0),0);
 const have=id=>qty(id)>0||listedOf(id)>0;
@@ -476,7 +476,7 @@ function render(){
   stopArcade();
   const v=$('#view');
   const gq=((document.getElementById('gsearch')||{}).value||'').trim();
-  v.innerHTML=gq?searchView(gq):ui.tab==='tcg'?viewTcg():ui.tab==='shop'?viewShop():ui.tab==='col'?viewCol():ui.tab==='games'?viewGames():ui.tab==='words'?viewWords():ui.tab==='board'?viewBoard():ui.tab==='cards'?viewCards():ui.tab==='casino'?viewCasino():ui.tab==='farming'?viewFarming():ui.tab==='bonus'?wheelView():ui.tab==='rank'?viewRank():ui.tab==='friends'?viewFriends():viewMarket();
+  v.innerHTML=gq?searchView(gq):ui.tab==='tcg'?viewTcg():ui.tab==='trade'?viewTrade():ui.tab==='shop'?viewShop():ui.tab==='col'?viewCol():ui.tab==='games'?viewGames():ui.tab==='words'?viewWords():ui.tab==='board'?viewBoard():ui.tab==='cards'?viewCards():ui.tab==='casino'?viewCasino():ui.tab==='farming'?viewFarming():ui.tab==='bonus'?wheelView():ui.tab==='rank'?viewRank():ui.tab==='friends'?viewFriends():viewMarket();
   if(!gq&&ui.tab==='games'&&ui.game==='dice')diceAnimate();
   if(!gq)gthApply();
   if(!gq)padApply();
@@ -7490,7 +7490,7 @@ function armed(el,label,fn){
   setTimeout(()=>{if(el.isConnected&&el.dataset.armed){delete el.dataset.armed;el.innerHTML=el.dataset.old}},3000);
 }
 const actions={
-  tab(d){gsClear();ui._keep=null;ui.tab=d.t;if(d.t==='games')ui.sub=null;if(d.t==='bonus'||d.t==='rank'||d.t==='friends'||d.t==='tcg'||d.t==='shop'||d.t==='col'||d.t==='market'){stopArcade();ui.game=null;ui._g=null}if(d.t==='games'||d.t==='words'||d.t==='board'||d.t==='cards'||d.t==='casino'||d.t==='farming')ui.game=null;if(d.t==='bonus'){ui.wheelRot=0;ui.wheelWin=0}render()},
+  tab(d){gsClear();ui._keep=null;ui.tab=d.t;if(d.t==='games')ui.sub=null;if(d.t==='bonus'||d.t==='rank'||d.t==='friends'||d.t==='tcg'||d.t==='trade'||d.t==='shop'||d.t==='col'||d.t==='market'){stopArcade();ui.game=null;ui._g=null}if(d.t==='games'||d.t==='words'||d.t==='board'||d.t==='cards'||d.t==='casino'||d.t==='farming')ui.game=null;if(d.t==='bonus'){ui.wheelRot=0;ui.wheelWin=0}render()},
   open(d){openPack(d.set,d.free==='1')},
   tear(){
     const sg=SG;if(!sg||sg.torn)return;sg.torn=true;
@@ -7856,7 +7856,7 @@ async function loadTrades(force){
   }catch(e){TRD.err=setupErr(e)}
   TRD.busy=false;bellPaint();paintTrade();
 }
-function paintTrade(){if(ui.tab==='friends')paintFriends()}
+function paintTrade(){if(ui.tab==='friends')paintFriends();else if(ui.tab==='trade'){const b=document.getElementById('trbox');if(b)b.innerHTML=trInner();else if(!editing()&&modal.hidden)render()}}
 function sideHTML(cards,coins){
   const ks=Object.keys(cards||{}),p=ks.map(k=>`<span class="tchip"><i style="background:var(--r${CARDS[k]?CARDS[k].r:'C'})"></i>${esc(cname(k))}${cards[k]>1?' ×'+cards[k]:''}</span>`);
   if(coins>0)p.push(`<span class="tchip"><b class="mono">${fmt(coins)}</b> <i class="coin"></i></span>`);
@@ -7872,8 +7872,15 @@ function trInner(){
   let h='';
   if(inc.length)h+=sec('Propositions reçues',inc.length,inc.map(r=>trRow(r,`<button class="btn sm pri" data-act="tracc" data-id="${r.id}"${canGive(r)?'':' disabled'}>${canGive(r)?'Accepter':'Il te manque des cartes'}</button><button class="btn sm" data-act="trdec" data-id="${r.id}">Refuser</button>`)).join(''));
   if(out.length)h+=sec('Propositions envoyées',out.length,out.map(r=>trRow(r,`<button class="btn sm" data-act="trcan" data-id="${r.id}">Annuler</button>`)).join(''));
+  if(!inc.length&&!out.length)h+='<p class="mut small" style="margin:8px 2px">Aucun échange en attente.</p>';
   if(old.length)h+=sec('Derniers échanges',old.length,old.map(r=>`<div class="trh"><span>${esc2(r.pseudo)}</span><span class="mut small">${r.status==='accepted'?'accepté':r.status==='declined'?'refusé':'annulé'}${r.dir==='out'?' · envoyé par toi':''}</span></div>`).join(''));
   return h;
+}
+function viewTrade(){
+  if(!frOk())return needLogin('Les échanges');
+  loadFriends();loadTrades();
+  const fr=(FR.rows||[]).filter(r=>r.kind==='friend');
+  return `<div class="stack"><section class="panel"><div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between"><div><h2>Échanges</h2><div class="mut small">Tes propositions en attente, celles de tes amis et les derniers échanges. Ce que tu offres est mis de côté jusqu’à la réponse.</div></div><button class="btn pri" data-act="trnew"${fr.length?'':' disabled'}>Nouvel échange</button></div>${fr.length?'':'<p class="mut small" style="margin:10px 0 0">Ajoute d’abord un ami dans l’onglet Amis.</p>'}<div id="trbox" style="margin-top:6px">${trInner()||'<p class="mut small">Aucun échange.</p>'}</div></section></div>`;
 }
 function trSection(){
   if(!frOk()||!TRD.rows||!TRD.rows.length)return '';
@@ -8088,6 +8095,7 @@ function bellPaint(){
   const trIn=(typeof TRD!=='undefined'&&TRD.rows)?TRD.rows.filter(r=>r.dir==='in'&&r.status==='pending').length:0;
   NT.total=NT.rows.reduce((a,r)=>a+r.n,0)+inc+trIn;
   if(n){n.hidden=!NT.total;n.textContent=NT.total>99?'99+':String(NT.total)}
+  {const tb=document.getElementById('n-trade');if(tb){tb.textContent=trIn?'● '+trIn:'';tb.style.color=trIn?'var(--gold)':''}const tt=document.getElementById('tab-trade');if(tt)tt.hidden=!cloudOn()}
   b.setAttribute('aria-label',NT.total?'Notifications : '+NT.total+' nouvelle(s)':'Notifications');
 }
 async function loadNotifs(force){
