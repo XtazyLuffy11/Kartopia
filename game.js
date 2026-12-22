@@ -7347,7 +7347,8 @@ async function loadProfile(){
   try{const{data,error}=await sb.rpc('my_pseudo');if(error){cloudProfile=undefined;return}cloudProfile=data?{pseudo:String(data)}:null;lsSet('kartopia.pseudo',data?String(data):null);if(data&&myAv()==null){try{const r=await sb.rpc('my_avatar');if(!r.error&&avOk(+r.data)&&r.data!==null){state.av=+r.data;save(false)}}catch(e2){}}}catch(e){cloudProfile=undefined}
 }
 const hasPseudo=()=>!!(sb&&cloudUser&&cloudProfile&&cloudProfile.pseudo);
-function pushAvatar(){if(!hasPseudo()||myAv()==null)return;try{sb.rpc('set_avatar',{p:myAv()}).then(()=>{},()=>{})}catch(e){}}
+let avDirty=false;
+async function pushAvatar(){if(!hasPseudo()||myAv()==null)return;const was=avDirty;avDirty=true;try{const r=await sb.rpc('set_avatar',{p:myAv()});if(!r.error){avDirty=false;if(was)refreshAll()}}catch(e){}}
 function pushWealth(c){if(!hasPseudo())return;try{sb.rpc('set_wealth',{p_coins:Math.floor(+c||0)}).then(()=>{},()=>{})}catch(e){}}
 async function syncBests(){
   if(!hasPseudo())return;
@@ -7509,6 +7510,7 @@ if(cloudOn()){
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')autoSync();else if(remoteDirty)pushRemote()});
     window.addEventListener('focus',autoSync);window.addEventListener('online',()=>{if(remoteDirty)pushRemote();autoSync()});
     setInterval(autoSync,15000);
+    setInterval(()=>{if(avDirty&&document.visibilityState==='visible')pushAvatar()},20000);
   }catch(e){sb=null}
 }
 acctBtn();
