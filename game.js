@@ -8408,8 +8408,8 @@ async function loadTrades(force){
   TRD.busy=true;
   try{const{data,error}=await sb.rpc('trade_list');if(error)throw error;
     TRD.rows=(data||[]).map(r=>({id:+r.id,dir:String(r.dir),pseudo:String(r.pseudo),avatar:r.avatar==null?null:+r.avatar,give:r.give_cards||{},gc:+r.give_coins||0,get:r.get_cards||{},tc:+r.get_coins||0,status:String(r.status),at:r.at}));TRD.err='';TRD.t=Date.now();
-    const inc=TRD.rows.filter(r=>r.dir==='in'&&r.status==='pending');
-    if(!TRD.first)inc.forEach(r=>{if(!TRD.seenIn.includes(r.id))toast(`<b>${esc2(r.pseudo)}</b> te propose un échange`,'gold')});
+    const inc=TRD.rows.filter(trAct);
+    if(!TRD.first)inc.forEach(r=>{if(!TRD.seenIn.includes(r.id))toast(r.status==='countered'?`<b>${esc2(r.pseudo)}</b> a répondu à ta proposition`:`<b>${esc2(r.pseudo)}</b> te propose un échange`,'gold')});
     TRD.seenIn=inc.map(r=>r.id);TRD.first=false;
   }catch(e){TRD.err=setupErr(e)}
   TRD.busy=false;bellPaint();paintTrade();
@@ -8420,15 +8420,17 @@ function sideHTML(cards,coins){
   if(coins>0)p.push(`<span class="tchip"><b class="mono">${fmt(coins)}</b> <i class="coin"></i></span>`);
   return p.length?p.join(''):'<span class="mut small">rien</span>';
 }
+const trAct=r=>(r.dir==='in'&&r.status==='pending')||(r.dir==='out'&&r.status==='countered');
+const trWait=r=>(r.dir==='out'&&r.status==='pending')||(r.dir==='in'&&r.status==='countered');
 function canGive(r){return state.coins>=r.gc&&Object.keys(r.give).every(k=>qty(k)>=r.give[k])}
-function trRow(r,btns){return `<div class="trr">${avTag(r.avatar,'md')||'<span class="av md empty">?</span>'}<div class="trb"><b>${esc2(r.pseudo)}</b><div class="trs"><span class="mut small">Tu donnes</span><div class="tcs">${sideHTML(r.give,r.gc)}</div></div><div class="trs"><span class="mut small">Tu reçois</span><div class="tcs">${sideHTML(r.get,r.tc)}</div></div></div><div class="frb">${btns||''}</div></div>`}
+function trRow(r,btns){return `<div class="trr">${avTag(r.avatar,'md')||'<span class="av md empty">?</span>'}<div class="trb"><b>${esc2(r.pseudo)}</b>${r.status==='countered'?(r.dir==='out'?' <span class="up small">· t’a répondu</span>':' <span class="mut small">· en attente de son accord</span>'):''}<div class="trs"><span class="mut small">Tu donnes</span><div class="tcs">${sideHTML(r.give,r.gc)}</div></div><div class="trs"><span class="mut small">Tu reçois</span><div class="tcs">${sideHTML(r.get,r.tc)}</div></div></div><div class="frb">${btns||''}</div></div>`}
 function trInner(){
   if(TRD.err==='setup'&&!TRD.rows)return setupNote();
   if(!TRD.rows)return `<p class="mut" style="margin:6px 2px">${TRD.err==='net'?'Impossible de charger tes échanges pour l’instant.':'Chargement…'}</p>`;
-  const inc=TRD.rows.filter(r=>r.dir==='in'&&r.status==='pending'),out=TRD.rows.filter(r=>r.dir==='out'&&r.status==='pending'),old=TRD.rows.filter(r=>r.status!=='pending');
+  const inc=TRD.rows.filter(trAct),out=TRD.rows.filter(trWait),old=TRD.rows.filter(r=>r.status!=='pending'&&r.status!=='countered');
   const sec=(t,n,b)=>`<h3 class="frh">${t} <span class="mut small">${n}</span></h3>${b}`;
   let h='';
-  if(inc.length)h+=sec('Propositions reçues',inc.length,inc.map(r=>trRow(r,`<button class="btn sm pri" data-act="tracc" data-id="${r.id}"${canGive(r)?'':' disabled'}>${canGive(r)?'Accepter':'Il te manque des cartes'}</button><button class="btn sm" data-act="trdec" data-id="${r.id}">Refuser</button>`)).join(''));
+  if(inc.length)h+=sec('À traiter',inc.length,inc.map(r=>{const ok=r.dir==='out'||canGive(r);return trRow(r,`<button class="btn sm pri" data-act="tracc" data-id="${r.id}"${ok?'':' disabled'}>${ok?'Accepter':'Il te manque des cartes'}</button>${r.dir==='in'?`<button class="btn sm" data-act="trrep" data-id="${r.id}">Répondre</button>`:''}<button class="btn sm" data-act="trdec" data-id="${r.id}">Refuser</button>`)}).join(''));
   if(out.length)h+=sec('Propositions envoyées',out.length,out.map(r=>trRow(r,`<button class="btn sm" data-act="trcan" data-id="${r.id}">Annuler</button>`)).join(''));
   if(!inc.length&&!out.length)h+='<p class="mut small" style="margin:8px 2px">Aucun échange en attente.</p>';
   if(old.length)h+=sec('Derniers échanges',old.length,old.map(r=>`<div class="trh"><span>${esc2(r.pseudo)}</span><span class="mut small">${r.status==='accepted'?'accepté':r.status==='declined'?'refusé':'annulé'}${r.dir==='out'?' · envoyé par toi':''}</span></div>`).join(''));
@@ -8446,24 +8448,25 @@ function trSection(){
 }
 /* composeur */
 function tdRows(){
-  const d=TRD.draft,give=d.tab==='give',match=d.tab==='match',tk=gnorm(d.q).split(/\s+/).filter(Boolean),box=give?d.give:d.want;
-  const fo=match?(TRD.fc&&TRD.fc[d.to]):null;
-  if(match){
+  const d=TRD.draft,give=d.tab==='give'||d.tab==='need',match=d.tab==='match',need=d.tab==='need',tk=gnorm(d.q).split(/\s+/).filter(Boolean),box=give?d.give:d.want;
+  const fo=(match||need||give)?(TRD.fc&&TRD.fc[d.to]):null;
+  if(match||need){
     if(fo===undefined)return '<div class="empty-note" style="padding:20px">Chargement…</div>';
     if(fo===false)return `<div class="empty-note" style="padding:20px">La collection de ${esc2(d.to)} n’a pas encore de sauvegarde en ligne, ou le serveur n’est pas à jour (cartes.sql).</div>`;
   }
-  let ids=ALLIDS.filter(id=>match?(!have(id)&&fo&&fo[id]>0):give?qty(id)>0||box[id]:true);
+  let ids=ALLIDS.filter(id=>match?(!have(id)&&fo&&fo[id]>0):need?(qty(id)>0&&fo&&!(fo[id]>0)):give?qty(id)>0||box[id]:true);
+  if(give&&fo)ids.sort((a,b)=>(!(fo[b]>0)?1:0)-(!(fo[a]>0)?1:0));
   if(d.r!=='all')ids=ids.filter(id=>CARDS[id].r===d.r);
   if(tk.length)ids=ids.filter(id=>{const n=gnorm(CARDS[id].name);return tk.every(t=>n.includes(t))});
   const tot=ids.length;ids=ids.slice(0,60);
-  if(!ids.length)return `<div class="empty-note" style="padding:20px">${match?esc2(d.to)+' n’a aucune des cartes qui te manquent.':'Aucune carte.'}</div>`;
-  return ids.map(id=>{const c=CARDS[id],n=box[id]||0;return `<div class="tdr"><span class="rg" style="background:var(--r${c.r})"></span><span class="tdn">${esc(c.name)}<small class="mut"> ${esc(SET[c.set].name)} · ${RAR[c.r].name}${give?' · tu en as '+qty(id):(have(id)?' · tu en as '+qty(id):' · <b class="up">te manque</b>')+(match?' · il en a '+fo[id]:'')}</small></span><span class="tdq"><button type="button" class="btn sm" data-act="tdm" data-id="${id}" data-d="-1"${n?'':' disabled'}>−</button><b class="mono">${n}</b><button type="button" class="btn sm" data-act="tdm" data-id="${id}" data-d="1"${give&&n>=qty(id)||match&&n>=fo[id]?' disabled':''}>+</button></span></div>`}).join('')+(tot>60?`<div class="mut small" style="padding:8px">${tot-60} autres : affine avec la recherche.</div>`:'');
+  if(!ids.length)return `<div class="empty-note" style="padding:20px">${match?esc2(d.to)+(need?' a déjà toutes les cartes que tu possèdes.':' n’a aucune des cartes qui te manquent.'):'Aucune carte.'}</div>`;
+  return ids.map(id=>{const c=CARDS[id],n=box[id]||0;return `<div class="tdr"><span class="rg" style="background:var(--r${c.r})"></span><span class="tdn">${esc(c.name)}<small class="mut"> ${esc(SET[c.set].name)} · ${RAR[c.r].name}${give?' · tu en as '+qty(id):(have(id)?' · tu en as '+qty(id):' · <b class="up">te manque</b>')+(match?' · il en a '+fo[id]:'')+(give&&fo&&!(fo[id]>0)?' · <b class="up">il la recherche</b>':'')}</small></span><span class="tdq"><button type="button" class="btn sm" data-act="tdm" data-id="${id}" data-d="-1"${n?'':' disabled'}>−</button><b class="mono">${n}</b><button type="button" class="btn sm" data-act="tdm" data-id="${id}" data-d="1"${give&&n>=qty(id)||match&&n>=fo[id]?' disabled':''}>+</button></span></div>`}).join('')+(tot>60?`<div class="mut small" style="padding:8px">${tot-60} autres : affine avec la recherche.</div>`:'');
 }
 function tdSum(){const d=TRD.draft,n=o=>Object.values(o).reduce((a,b)=>a+b,0);return `<div class="trs"><span class="mut small">Tu donnes (${n(d.give)} carte${n(d.give)>1?'s':''})</span><div class="tcs">${sideHTML(d.give,0)}</div></div><div class="trs"><span class="mut small">Tu demandes (${n(d.want)} carte${n(d.want)>1?'s':''})</span><div class="tcs">${sideHTML(d.want,0)}</div></div>`}
 function tdSave(){const d=TRD.draft;if(!d)return;const g=$('#tdgc'),w=$('#tdwc'),f=$('#tdf');if(g)d.gc=Math.max(0,Math.floor(+g.value||0));if(w)d.wc=Math.max(0,Math.floor(+w.value||0));if(f)d.to=f.value}
 function tdModal(){
   const d=TRD.draft,fr=(FR.rows||[]).filter(r=>r.kind==='friend');
-  showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:560px" role="dialog" aria-modal="true" aria-label="Nouvel échange"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">Nouvel échange</h2><label class="mut small" for="tdf">Avec quel ami ?</label><select id="tdf" class="tdsel">${fr.map(r=>`<option value="${esc2(r.pseudo)}"${r.pseudo===d.to?' selected':''}>${esc2(r.pseudo)}</option>`).join('')}</select><div class="tdcoins"><label>Pièces que tu donnes<input id="tdgc" type="number" min="0" step="1" inputmode="numeric" value="${d.gc||0}"></label><label>Pièces que tu demandes<input id="tdwc" type="number" min="0" step="1" inputmode="numeric" value="${d.wc||0}"></label></div><div class="chips" style="margin:10px 0 6px"><button type="button" class="chip" data-act="tdtab" data-v="give" aria-pressed="${d.tab==='give'}">Mes cartes à donner</button><button type="button" class="chip" data-act="tdtab" data-v="match" aria-pressed="${d.tab==='match'}">Cartes que je demande</button></div><input id="tdq" class="tdsel" type="search" placeholder="Rechercher une carte…" value="${esc(d.q)}" autocomplete="off"><div class="chips" style="margin:8px 0">${['all',...ORDER].map(k=>`<button type="button" class="chip" data-act="tdr" data-v="${k}" aria-pressed="${d.r===k}">${k==='all'?'Toutes':RAR[k].name}</button>`).join('')}</div><div id="tdlist" class="tdlist">${tdRows()}</div><div id="tdsum" class="tdsum">${tdSum()}</div><div class="mut small" id="tdmsg" style="min-height:18px"></div><div class="acts"><button class="btn pri" data-act="tdsend">Envoyer la proposition</button><button class="btn" data-act="closemodal">Annuler</button></div></div></div>`);
+  showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:560px" role="dialog" aria-modal="true" aria-label="${d.reply?'Répondre à un échange':'Nouvel échange'}"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">${d.reply?'Répondre à '+esc2(d.to):'Nouvel échange'}</h2>${d.reply?`<div class="trs" style="margin:8px 0"><span class="mut small">${esc2(d.to)} te propose</span><div class="tcs">${sideHTML(d.offer.get,d.offer.tc)}</div>${Object.keys(d.offer.give).length||d.offer.gc?`<span class="mut small">et te demande</span><div class="tcs">${sideHTML(d.offer.give,d.offer.gc)}</div>`:''}</div><p class="mut small" style="margin:0 0 6px">Choisis ce que tu donnes en échange. Elle/il pourra accepter ou refuser ta réponse.</p>`:`<label class="mut small" for="tdf">Avec quel ami ?</label><select id="tdf" class="tdsel">${fr.map(r=>`<option value="${esc2(r.pseudo)}"${r.pseudo===d.to?' selected':''}>${esc2(r.pseudo)}</option>`).join('')}</select><p class="mut small" style="margin:6px 0 0">Propose une carte que ton ami recherche, avec ou sans pièces. Il te répondra avec ce qu’il te donne, et tu valides si ça te convient.</p>`}<div class="tdcoins"><label>Pièces que tu donnes<input id="tdgc" type="number" min="0" step="1" inputmode="numeric" value="${d.gc||0}"></label>${d.reply?'':`<label>Pièces que tu demandes<input id="tdwc" type="number" min="0" step="1" inputmode="numeric" value="${d.wc||0}"></label>`}</div><div class="chips" style="margin:10px 0 6px"><button type="button" class="chip" data-act="tdtab" data-v="give" aria-pressed="${d.tab==='give'}">Mes cartes à donner</button>${d.reply?'':`<button type="button" class="chip" data-act="tdtab" data-v="match" aria-pressed="${d.tab==='match'}">Cartes que je demande</button>`}<button type="button" class="chip" data-act="tdtab" data-v="need" aria-pressed="${d.tab==='need'}">Cartes que ${esc2(d.to)} recherche</button></div><input id="tdq" class="tdsel" type="search" placeholder="Rechercher une carte…" value="${esc(d.q)}" autocomplete="off"><div class="chips" style="margin:8px 0">${['all',...ORDER].map(k=>`<button type="button" class="chip" data-act="tdr" data-v="${k}" aria-pressed="${d.r===k}">${k==='all'?'Toutes':RAR[k].name}</button>`).join('')}</div><div id="tdlist" class="tdlist">${tdRows()}</div><div id="tdsum" class="tdsum">${tdSum()}</div><div class="mut small" id="tdmsg" style="min-height:18px"></div><div class="acts"><button class="btn pri" data-act="tdsend">${d.reply?'Envoyer ma réponse':'Envoyer la proposition'}</button><button class="btn" data-act="closemodal">Annuler</button></div></div></div>`);
 }
 const tdPaint=()=>{const l=$('#tdlist'),s=$('#tdsum');if(l)l.innerHTML=tdRows();if(s)s.innerHTML=tdSum()};
 async function tdFc(){
@@ -8477,14 +8480,25 @@ async function tdFc(){
 }
 const trActions={
   ts(d){ui.ts=d.k;render()},
-  trnew(d){const fr=(FR.rows||[]).filter(r=>r.kind==='friend');if(!fr.length)return;TRD.draft={to:(d&&d.p)||fr[0].pseudo,give:{},want:{},gc:0,wc:0,tab:'give',q:'',r:'all'};tdModal()},
-  tdtab(d){tdSave();TRD.draft.tab=d.v;tdModal();if(d.v==='match')tdFc()},
+  trnew(d){const fr=(FR.rows||[]).filter(r=>r.kind==='friend');if(!fr.length)return;TRD.draft={to:(d&&d.p)||fr[0].pseudo,give:{},want:{},gc:0,wc:0,tab:'give',q:'',r:'all'};tdModal();tdFc()},
+  tdtab(d){tdSave();TRD.draft.tab=d.v;tdModal();tdFc()},
   tdr(d){tdSave();TRD.draft.r=d.v;tdModal()},
-  tdm(d){const o=TRD.draft;if(!o)return;const box=o.tab==='give'?o.give:o.want,id=d.id,tot=Object.values(box).reduce((a,b)=>a+b,0);let n=(box[id]||0)+(+d.d);if(+d.d>0&&tot>=50){const m=$('#tdmsg');if(m)m.textContent='50 cartes maximum par côté.';return}if(o.tab==='give')n=Math.min(n,qty(id));if(o.tab==='match'&&TRD.fc&&TRD.fc[o.to])n=Math.min(n,TRD.fc[o.to][id]||0);if(n<=0)delete box[id];else box[id]=n;tdPaint()},
+  tdm(d){const o=TRD.draft;if(!o)return;const box=(o.tab==='give'||o.tab==='need')?o.give:o.want,id=d.id,tot=Object.values(box).reduce((a,b)=>a+b,0);let n=(box[id]||0)+(+d.d);if(+d.d>0&&tot>=50){const m=$('#tdmsg');if(m)m.textContent='50 cartes maximum par côté.';return}if(o.tab==='give'||o.tab==='need')n=Math.min(n,qty(id));if(o.tab==='match'&&TRD.fc&&TRD.fc[o.to])n=Math.min(n,TRD.fc[o.to][id]||0);if(n<=0)delete box[id];else box[id]=n;tdPaint()},
   async tdsend(){
     tdSave();const d=TRD.draft,m=$('#tdmsg');if(!d||TRD.bz)return;
     const nG=Object.keys(d.give).length,nW=Object.keys(d.want).length;
     const say=t=>{if(m)m.textContent=t};
+    if(d.reply){
+      if(!nG&&!d.gc){say('Choisis au moins une carte ou des pièces à donner.');return}
+      if(d.gc>state.coins){say('Tu n’as pas assez de pièces.');return}
+      for(const k of Object.keys(d.give))if(qty(k)<d.give[k]){say('Tu n’as plus assez d’exemplaires.');return}
+      TRD.bz=true;
+      for(const k of Object.keys(d.give))state.cards[k]=qty(k)-d.give[k];state.coins-=d.gc;save(true);updateHud();
+      try{const{error}=await sb.rpc('trade_counter',{p_id:d.reply,p_cards:d.give,p_coins:d.gc});if(error)throw error;
+        closeModal();toast(`Réponse envoyée à <b>${esc2(d.to)}</b>`,'gold');TRD.draft=null;TRD.bz=false;await loadTrades(true)
+      }catch(e){for(const k of Object.keys(d.give))state.cards[k]=qty(k)+d.give[k];state.coins+=d.gc;save(true);updateHud();say(/gone/.test(String(e&&e.message))?'Cette proposition n’existe plus.':mkReason(e&&e.message));TRD.bz=false}
+      return;
+    }
     if(!d.to){say('Choisis un ami.');return}
     if(!nG&&!d.gc&&!nW&&!d.wc){say('Choisis au moins une carte ou des pièces.');return}
     if(d.gc>state.coins){say('Tu n’as pas assez de pièces.');return}
@@ -8496,19 +8510,20 @@ const trActions={
     }catch(e){for(const k of Object.keys(d.give))state.cards[k]=qty(k)+d.give[k];state.coins+=d.gc;save(true);updateHud();say(mkReason(e&&e.message));TRD.bz=false}
   },
   async tracc(d,el){
-    const r=(TRD.rows||[]).find(x=>x.id===+d.id);if(!r||TRD.bz||!canGive(r))return;
+    const r=(TRD.rows||[]).find(x=>x.id===+d.id);if(!r||TRD.bz||(r.dir==='in'&&!canGive(r)))return;const mine=r.dir==='in';
     armed(el,'Confirmer ?',async()=>{
-      TRD.bz=true;for(const k of Object.keys(r.give))state.cards[k]=qty(k)-r.give[k];state.coins-=r.gc;save(true);updateHud();
+      TRD.bz=true;if(mine){for(const k of Object.keys(r.give))state.cards[k]=qty(k)-r.give[k];state.coins-=r.gc;save(true);updateHud()}
       try{const{error}=await sb.rpc('trade_accept',{p_id:r.id});if(error)throw error;toast('Échange accepté !','gold');TRD.bz=false;await inboxSync();await loadTrades(true)}
-      catch(e){for(const k of Object.keys(r.give))state.cards[k]=qty(k)+r.give[k];state.coins+=r.gc;save(true);updateHud();toast(/gone/.test(String(e&&e.message))?'Cette proposition n’existe plus.':mkReason(e&&e.message));TRD.bz=false;loadTrades(true)}
+      catch(e){if(mine){for(const k of Object.keys(r.give))state.cards[k]=qty(k)+r.give[k];state.coins+=r.gc;save(true);updateHud()}toast(/gone/.test(String(e&&e.message))?'Cette proposition n’existe plus.':mkReason(e&&e.message));TRD.bz=false;loadTrades(true)}
     });
   },
-  async trdec(d){if(TRD.bz)return;TRD.bz=true;try{const{error}=await sb.rpc('trade_decline',{p_id:+d.id});if(error)throw error;toast('Proposition refusée.')}catch(e){toast(mkReason(e&&e.message))}TRD.bz=false;loadTrades(true)},
+  async trdec(d){if(TRD.bz)return;TRD.bz=true;try{const{error}=await sb.rpc('trade_decline',{p_id:+d.id});if(error)throw error;toast('Proposition refusée.');TRD.bz=false;await inboxSync()}catch(e){toast(mkReason(e&&e.message))}TRD.bz=false;loadTrades(true)},
+  trrep(d){const r=(TRD.rows||[]).find(x=>x.id===+d.id);if(!r||r.dir!=='in')return;TRD.draft={reply:r.id,offer:r,to:r.pseudo,give:{},want:{},gc:0,wc:0,tab:'give',q:'',r:'all'};tdModal();tdFc()},
   async trcan(d){if(TRD.bz)return;TRD.bz=true;try{const{error}=await sb.rpc('trade_cancel',{p_id:+d.id});if(error)throw error;toast('Proposition annulée.');TRD.bz=false;await inboxSync()}catch(e){toast(mkReason(e&&e.message));TRD.bz=false}loadTrades(true)},
   nottrade(){closeModal();const t=document.getElementById('tab-friends');if(t)t.click()}
 };
 Object.assign(actions,mkActions,trActions);
-document.addEventListener('change',e=>{if(e.target.id==='tdf'&&TRD.draft){TRD.draft.to=e.target.value;if(TRD.draft.tab==='match')tdFc()}});
+document.addEventListener('change',e=>{if(e.target.id==='tdf'&&TRD.draft){TRD.draft.to=e.target.value;tdFc()}});
 document.addEventListener('input',e=>{
   if(e.target.id==='tdq'&&TRD.draft){TRD.draft.q=e.target.value;tdPaint()}
 });
@@ -8669,7 +8684,7 @@ function bellPaint(){
   const b=document.getElementById('bell'),n=document.getElementById('bn');if(!b)return;
   b.hidden=!frOk();if(!frOk()){NT.rows=[];NT.first=true}
   const inc=(FR.rows||[]).filter(r=>r.kind==='incoming').length;
-  const trIn=(typeof TRD!=='undefined'&&TRD.rows)?TRD.rows.filter(r=>r.dir==='in'&&r.status==='pending').length:0;
+  const trIn=(typeof TRD!=='undefined'&&TRD.rows)?TRD.rows.filter(trAct).length:0;
   NT.total=NT.rows.reduce((a,r)=>a+r.n,0)+inc+trIn;
   if(n){n.hidden=!NT.total;n.textContent=NT.total>99?'99+':String(NT.total)}
   {const tb=document.getElementById('n-trade');if(tb){tb.textContent=trIn?'● '+trIn:'';tb.style.color=trIn?'var(--gold)':''}const tt=document.getElementById('tab-trade');if(tt)tt.hidden=!cloudOn()}
@@ -8689,7 +8704,7 @@ async function loadNotifs(force){
 function bellModal(){
   const inc=(FR.rows||[]).filter(r=>r.kind==='incoming');
   const item=(p,av,title,sub,n,act)=>`<button type="button" class="ntr" data-act="${act}" data-p="${esc2(p)}">${avTag(av,'md')||'<span class="av md empty">?</span>'}<span class="ntt"><b>${esc2(title)}</b><small class="mut">${esc2(sub)}</small></span>${n?`<span class="bn inl">${n>99?'99+':n}</span>`:''}</button>`;
-  const list=NT.rows.map(r=>item(r.pseudo,r.avatar,r.pseudo,r.body.length>48?r.body.slice(0,48)+'…':r.body,r.n,'notchat')).join('')+inc.map(r=>item(r.pseudo,r.avatar,r.pseudo,'veut devenir ton ami',0,'notreq')).join('')+((TRD.rows||[]).filter(r=>r.dir==='in'&&r.status==='pending').map(r=>item(r.pseudo,r.avatar,r.pseudo,'te propose un échange',0,'nottrade')).join(''));
+  const list=NT.rows.map(r=>item(r.pseudo,r.avatar,r.pseudo,r.body.length>48?r.body.slice(0,48)+'…':r.body,r.n,'notchat')).join('')+inc.map(r=>item(r.pseudo,r.avatar,r.pseudo,'veut devenir ton ami',0,'notreq')).join('')+((TRD.rows||[]).filter(trAct).map(r=>item(r.pseudo,r.avatar,r.pseudo,r.status==='countered'?'a répondu à ta proposition':'te propose un échange',0,'nottrade')).join(''));
   showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:440px" role="dialog" aria-modal="true" aria-label="Notifications"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 22px var(--fd);padding-right:40px">Notifications</h2><div class="ntl">${list||'<p class="mut small" style="margin:14px 2px">Aucune nouvelle notification.</p>'}</div></div></div>`);
 }
 function paintFriends(){bellPaint();if(ui.tab==='friends'&&document.getElementById('frbox')&&!!document.getElementById('fradd')!==frOk()){render();return}const b=document.getElementById('frbox');if(b)b.innerHTML=friendsInner();const c=document.getElementById('frcode');if(c)c.innerHTML=frCodeHtml()}

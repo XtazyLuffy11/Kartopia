@@ -301,3 +301,88 @@ revoke execute on function public.col_set(jsonb) from public, anon;
 grant execute on function public.col_set(jsonb) to authenticated;
 revoke execute on function public.col_get(text) from public, anon;
 grant execute on function public.col_get(text) to authenticated;
+
+-- ===== Contre-proposition : l'ami répond avec ce qu'il donne =====
+alter table public.trades drop constraint if exists trades_status_check;
+alter table public.trades add constraint trades_status_check
+  check (status in ('pending','countered','accepted','declined','cancelled'));
+
+-- B répond à la proposition de A en indiquant ce que B donne en échange
+create or replace function public.trade_counter(p_id bigint, p_cards jsonb, p_coins int)
+returns void language plpgsql security definer set search_path = public as $$
+declare v_me uuid := auth.uid(); t public.trades;
+begin
+  if v_me is null then raise exception 'not_authenticated'; end if;
+  select * into t from public.trades where id = p_id for update;
+  if not found or t.b <> v_me or t.status <> 'pending' then raise exception 'gone'; end if;
+  if not exists (select 1 from public.friend_links where status = 'accepted' and ((a = t.a and b = t.b) or (a = t.b and b = t.a))) then raise exception 'not_friends'; end if;
+  if not public._trade_ok(coalesce(p_cards, '{}'::jsonb)) then raise exception 'bad_cards'; end if;
+  if coalesce(p_coins, 0) < 0 or coalesce(p_coins, 0) > 9999999 then raise exception 'bad_coins'; end if;
+  if coalesce(p_cards, '{}'::jsonb) = '{}'::jsonb and coalesce(p_coins, 0) = 0 then raise exception 'empty'; end if;
+  update public.trades set b_cards = coalesce(p_cards, '{}'::jsonb), b_coins = coalesce(p_coins, 0),
+         status = 'countered', updated_at = now() where id = p_id;
+end $$;
+
+-- accepter : B accepte une proposition telle quelle, ou A accepte la réponse de B
+create or replace function public.trade_accept(p_id bigint)
+returns void language plpgsql security definer set search_path = public as $$
+declare v_me uuid := auth.uid(); t public.trades; v_an text; v_bn text;
+begin
+  if v_me is null then raise exception 'not_authenticated'; end if;
+  select * into t from public.trades where id = p_id for update;
+  if not found or not ((t.b = v_me and t.status = 'pending') or (t.a = v_me and t.status = 'countered')) then raise exception 'gone'; end if;
+  if not exists (select 1 from public.friend_links where status = 'accepted' and ((a = t.a and b = t.b) or (a = t.b and b = t.a))) then raise exception 'not_friends'; end if;
+  update public.trades set status = 'accepted', updated_at = now() where id = p_id;
+  select pseudo into v_an from public.profiles where user_id = t.a;
+  select pseudo into v_bn from public.profiles where user_id = t.b;
+  perform public._trade_give(t.a, t.b_cards, t.b_coins, v_bn);
+  perform public._trade_give(t.b, t.a_cards, t.a_coins, v_an);
+end $$;
+
+-- refuser : B refuse la proposition, ou A refuse la réponse de B (tout est rendu aux deux)
+create or replace function public.trade_decline(p_id bigint)
+returns void language plpgsql security definer set search_path = public as $$
+declare v_me uuid := auth.uid(); t public.trades;
+begin
+  if v_me is null then raise exception 'not_authenticated'; end if;
+  select * into t from public.trades where id = p_id for update;
+  if not found or not ((t.b = v_me and t.status = 'pending') or (t.a = v_me and t.status = 'countered')) then raise exception 'gone'; end if;
+  update public.trades set status = 'declined', updated_at = now() where id = p_id;
+  perform public._trade_give(t.a, t.a_cards, t.a_coins, null);
+  if t.status = 'countered' then perform public._trade_give(t.b, t.b_cards, t.b_coins, null); end if;
+end $$;
+
+-- annuler : A annule sa proposition, ou B retire sa réponse (tout est rendu aux deux)
+create or replace function public.trade_cancel(p_id bigint)
+returns void language plpgsql security definer set search_path = public as $$
+declare v_me uuid := auth.uid(); t public.trades;
+begin
+  if v_me is null then raise exception 'not_authenticated'; end if;
+  select * into t from public.trades where id = p_id for update;
+  if not found or not ((t.a = v_me and t.status = 'pending') or (t.b = v_me and t.status = 'countered')) then raise exception 'gone'; end if;
+  update public.trades set status = 'cancelled', updated_at = now() where id = p_id;
+  perform public._trade_give(t.a, t.a_cards, t.a_coins, null);
+  if t.status = 'countered' then perform public._trade_give(t.b, t.b_cards, t.b_coins, null); end if;
+end $$;
+
+create or replace function public.trade_list()
+returns table (id bigint, dir text, pseudo text, avatar int, give_cards jsonb, give_coins int, get_cards jsonb, get_coins int, status text, at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select t.id,
+         case when t.a = auth.uid() then 'out' else 'in' end,
+         p.pseudo, p.avatar,
+         case when t.a = auth.uid() then t.a_cards else t.b_cards end,
+         case when t.a = auth.uid() then t.a_coins else t.b_coins end,
+         case when t.a = auth.uid() then t.b_cards else t.a_cards end,
+         case when t.a = auth.uid() then t.b_coins else t.a_coins end,
+         t.status, t.updated_at
+    from public.trades t
+    join public.profiles p on p.user_id = case when t.a = auth.uid() then t.b else t.a end
+   where (t.a = auth.uid() or t.b = auth.uid())
+     and (t.status in ('pending','countered') or t.updated_at > now() - interval '3 days')
+   order by (t.status in ('pending','countered')) desc, t.updated_at desc
+   limit 60
+$$;
+
+revoke execute on function public.trade_counter(bigint, jsonb, int) from public, anon;
+grant execute on function public.trade_counter(bigint, jsonb, int) to authenticated;
