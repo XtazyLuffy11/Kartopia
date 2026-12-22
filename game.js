@@ -147,7 +147,7 @@ ensureCote();
 const CARDS_ON=false;
 const ui={tab:CARDS_ON?'shop':'games',setF:'all',stF:'all',rarF:'all'};
 try{const u=JSON.parse(localStorage.getItem('kartopia.ui')||'null');
-  if(u&&(CARDS_ON?['shop','col','games','board','cards','casino','farming','words','bonus','market','rank']:['games','board','cards','casino','farming','words','bonus','rank']).includes(u.tab)){ui.tab=u.tab;if((u.tab==='games'||u.tab==='words'||u.tab==='board'||u.tab==='cards'||u.tab==='casino')&&['dice','inv','snake','brick','pong','glide','rocks','blocks','cross','maze','memo','mine','c4','ttt','hang','mole','run','shoot','sok','bomb','def','pin','orb','pipe','chef','navy','cword','arrow','wsearch','garden','sudoku','lock','checkers','chess','wordle','anag','cryp','slide','lights','cats','mahj','soli','war','slots','roul','bj','hilo','vpok','keno','grat','dice','riff','plko','horse','coin','crash','bingo','wheel','pusher','claw'].includes(u.game))ui.game=u.game;else if(typeof u.game==='string'&&/^[a-z0-9]{2,12}$/.test(u.game))ui._g=u.game}}catch(e){}
+  if(u&&(CARDS_ON?['shop','col','games','board','cards','casino','farming','words','bonus','market','rank','friends']:['games','board','cards','casino','farming','words','bonus','rank','friends']).includes(u.tab)){ui.tab=u.tab;if((u.tab==='games'||u.tab==='words'||u.tab==='board'||u.tab==='cards'||u.tab==='casino')&&['dice','inv','snake','brick','pong','glide','rocks','blocks','cross','maze','memo','mine','c4','ttt','hang','mole','run','shoot','sok','bomb','def','pin','orb','pipe','chef','navy','cword','arrow','wsearch','garden','sudoku','lock','checkers','chess','wordle','anag','cryp','slide','lights','cats','mahj','soli','war','slots','roul','bj','hilo','vpok','keno','grat','dice','riff','plko','horse','coin','crash','bingo','wheel','pusher','claw'].includes(u.game))ui.game=u.game;else if(typeof u.game==='string'&&/^[a-z0-9]{2,12}$/.test(u.game))ui._g=u.game}}catch(e){}
 const qty=id=>state.cards[id]||0;
 const listedOf=id=>state.listings.reduce((a,l)=>a+(l.cardId===id?1:0),0);
 const have=id=>qty(id)>0||listedOf(id)>0;
@@ -469,11 +469,11 @@ function searchView(q){const tk=gnorm(q).split(/\s+/).filter(Boolean);
 function render(){
   if(ui._g){const g=ui._g;ui._g=null;if(ARCADE[g]&&!ui.game){ui.game=g;if(ARCADE[g].cat==='farming')ui.tab='farming'}}
   if(SFX.isDice&&!(ui.tab==='games'&&ui.game==='dice'))SFX.stop();
-  try{localStorage.setItem('kartopia.ui',JSON.stringify({tab:ui._keep||ui.tab,game:(ui.tab==='bonus'||ui.tab==='rank'||ui._keep)?null:(ui.game||null)}))}catch(e){}
+  try{localStorage.setItem('kartopia.ui',JSON.stringify({tab:ui._keep||ui.tab,game:(ui.tab==='bonus'||ui.tab==='rank'||ui.tab==='friends'||ui._keep)?null:(ui.game||null)}))}catch(e){}
   stopArcade();
   const v=$('#view');
   const gq=((document.getElementById('gsearch')||{}).value||'').trim();
-  v.innerHTML=gq?searchView(gq):ui.tab==='shop'?viewShop():ui.tab==='col'?viewCol():ui.tab==='games'?viewGames():ui.tab==='words'?viewWords():ui.tab==='board'?viewBoard():ui.tab==='cards'?viewCards():ui.tab==='casino'?viewCasino():ui.tab==='farming'?viewFarming():ui.tab==='bonus'?wheelView():ui.tab==='rank'?viewRank():viewMarket();
+  v.innerHTML=gq?searchView(gq):ui.tab==='shop'?viewShop():ui.tab==='col'?viewCol():ui.tab==='games'?viewGames():ui.tab==='words'?viewWords():ui.tab==='board'?viewBoard():ui.tab==='cards'?viewCards():ui.tab==='casino'?viewCasino():ui.tab==='farming'?viewFarming():ui.tab==='bonus'?wheelView():ui.tab==='rank'?viewRank():ui.tab==='friends'?viewFriends():viewMarket();
   if(!gq&&ui.tab==='games'&&ui.game==='dice')diceAnimate();
   if(!gq)gthApply();
   if(!gq)padApply();
@@ -7173,7 +7173,7 @@ function armed(el,label,fn){
   setTimeout(()=>{if(el.isConnected&&el.dataset.armed){delete el.dataset.armed;el.innerHTML=el.dataset.old}},3000);
 }
 const actions={
-  tab(d){gsClear();ui._keep=null;ui.tab=d.t;if(d.t==='bonus'||d.t==='rank'||d.t==='shop'||d.t==='col'||d.t==='market'){stopArcade();ui.game=null;ui._g=null}if(d.t==='games'||d.t==='words'||d.t==='board'||d.t==='cards'||d.t==='casino'||d.t==='farming')ui.game=null;if(d.t==='bonus'){ui.wheelRot=0;ui.wheelWin=0}render()},
+  tab(d){gsClear();ui._keep=null;ui.tab=d.t;if(d.t==='bonus'||d.t==='rank'||d.t==='friends'||d.t==='shop'||d.t==='col'||d.t==='market'){stopArcade();ui.game=null;ui._g=null}if(d.t==='games'||d.t==='words'||d.t==='board'||d.t==='cards'||d.t==='casino'||d.t==='farming')ui.game=null;if(d.t==='bonus'){ui.wheelRot=0;ui.wheelWin=0}render()},
   open(d){openPack(d.set,d.free==='1')},
   tear(){
     const sg=SG;if(!sg||sg.torn)return;sg.torn=true;
@@ -7323,7 +7323,7 @@ async function cloudSession(session){
   const u=session&&session.user||null;cloudReady=true;
   if(u&&cloudUser&&u.id===cloudUser.id){cloudUser=u;acctBtn();return}
   cloudUser=u;
-  if(!u){remoteRef=null;cloudProfile=undefined;lsSet('kartopia.pseudo',null);lsSet('kartopia.gb',null);lsSet('kartopia.rich',null);gbc={};RICH.rows=null;RICH.me=null;acctBtn();return}
+  if(!u){FR.rows=null;frBadge();remoteRef=null;cloudProfile=undefined;lsSet('kartopia.pseudo',null);lsSet('kartopia.gb',null);lsSet('kartopia.rich',null);gbc={};RICH.rows=null;RICH.me=null;acctBtn();return}
   if(recovering){remoteRef=null;acctBtn();return}
   await loadProfile();
   const r=await cloudPull();
@@ -7334,7 +7334,7 @@ async function cloudSession(session){
   else if(r==='error'){toast('Connexion au serveur impossible : sauvegarde en ligne en pause','')}
   else if(state.mt>0){remoteDirty=true;scheduleRemote()}
   acctBtn();
-  syncBests();ensurePseudo();
+  syncBests();ensurePseudo();loadFriends(true);
   if(hasPseudo()&&myAv()==null)setTimeout(()=>{if(myAv()==null)toast('Choisis ton avatar : clique sur ton pseudo en haut à droite','gold')},2500);
 }
 
@@ -7408,6 +7408,42 @@ function viewRank(){
   const note='';
   return `<div class="stack"><section class="panel"><h2>Classement</h2><p class="mut small" style="margin:4px 0 0">Tous les joueurs du site, du plus riche au moins riche.</p><div data-rich>${richInner()}</div>${note?`<p class="mut small" style="margin-top:12px">${note}</p>`:''}</section></div>`;
 }
+/* ---------- Amis ---------- */
+const FR={rows:null,busy:false,t:0,err:'',msg:'',kind:''};
+const frOk=()=>!!(sb&&cloudUser&&hasPseudo());
+function frBadge(){const n=(FR.rows||[]).filter(r=>r.kind==='incoming').length;const e=document.getElementById('n-fr');if(e){e.textContent=n?'● '+n:'';e.style.color=n?'var(--gold)':''}}
+async function loadFriends(force){
+  if(!frOk()){FR.rows=null;frBadge();return}
+  if(FR.busy||(!force&&Date.now()-FR.t<8000))return;
+  FR.busy=true;
+  try{const{data,error}=await sb.rpc('friends_list');if(error)throw error;FR.rows=(data||[]).map(r=>({pseudo:String(r.pseudo),avatar:r.avatar==null?null:+r.avatar,kind:String(r.kind)}));FR.err='';FR.t=Date.now()}
+  catch(e){FR.err=/function|schema cache|find/i.test(String(e&&e.message||''))?'setup':'net'}
+  FR.busy=false;frBadge();if(ui.tab==='friends')paintFriends();
+}
+function frRow(r,btns){return `<div class="frr">${avTag(r.avatar,'md')||'<span class="av md empty">?</span>'}<span class="frn">${esc2(r.pseudo)}</span><span class="frb">${btns}</span></div>`}
+const frBtn=(op,p,label,cls)=>`<button type="button" class="btn sm${cls?' '+cls:''}" data-act="frdo" data-op="${op}" data-p="${esc2(p)}">${label}</button>`;
+function friendsInner(){
+  if(!cloudUser)return '<p class="mut" style="margin-top:14px">Connecte-toi (☁ en haut à droite) pour retrouver tes amis.</p>';
+  if(!hasPseudo())return '<p class="mut" style="margin-top:14px">Choisis d’abord un pseudo : c’est avec lui que tes amis te trouveront.</p><div class="btns row" style="margin-top:10px"><button class="btn pri" data-act="acps">Choisir un pseudo</button></div>';
+  if(FR.err==='setup'&&!FR.rows)return '<p class="mut" style="margin-top:14px">Les amis ne sont pas encore installés sur le serveur (il manque le script amis.sql dans Supabase).</p>';
+  if(!FR.rows)return `<p class="mut" style="margin-top:14px">${FR.err==='net'?'Impossible de charger tes amis pour l’instant.':'Chargement…'}</p>`;
+  const by=k=>FR.rows.filter(r=>r.kind===k);
+  const inc=by('incoming'),fr=by('friend'),out=by('outgoing'),bl=by('blocked');
+  const sec=(t,n,body)=>`<h3 class="frh">${t} <span class="mut small">${n}</span></h3>${body}`;
+  let h='';
+  if(inc.length)h+=sec('Demandes reçues',inc.length,inc.map(r=>frRow(r,frBtn('accept',r.pseudo,'Accepter','pri')+frBtn('decline',r.pseudo,'Refuser')+frBtn('block',r.pseudo,'Bloquer'))).join(''));
+  h+=sec('Mes amis',fr.length,fr.length?fr.map(r=>frRow(r,frBtn('remove',r.pseudo,'Retirer')+frBtn('block',r.pseudo,'Bloquer'))).join(''):'<p class="mut small" style="margin:6px 2px">Aucun ami pour l’instant. Ajoute un joueur avec son pseudo ci-dessus.</p>');
+  if(out.length)h+=sec('Demandes envoyées',out.length,out.map(r=>frRow(r,frBtn('cancel',r.pseudo,'Annuler'))).join(''));
+  if(bl.length)h+=sec('Joueurs bloqués',bl.length,bl.map(r=>frRow(r,frBtn('unblock',r.pseudo,'Débloquer'))).join(''));
+  return h;
+}
+function paintFriends(){const b=document.getElementById('frbox');if(b)b.innerHTML=friendsInner()}
+function frMsg(t,kind){FR.msg=t;FR.kind=kind||'';const e=document.getElementById('frmsg');if(e){e.textContent=t;e.style.color=kind==='ok'?'#4be07a':'#ff9a8a'}}
+function viewFriends(){
+  loadFriends();
+  const can=frOk();
+  return `<div class="stack"><section class="panel"><h2>Amis</h2><p class="mut small" style="margin:4px 0 0">Ajoute des joueurs avec leur pseudo, accepte les demandes ou bloque ceux que tu ne veux pas voir.</p>${can?`<div class="fradd"><input id="fradd" type="text" maxlength="16" placeholder="Pseudo de ton ami" autocomplete="off" spellcheck="false" aria-label="Pseudo de ton ami"><button class="btn pri" data-act="fradd">Ajouter</button></div><p id="frmsg" class="small" style="margin:8px 2px 0;font-weight:600;min-height:1.2em;color:${FR.kind==='ok'?'#4be07a':'#ff9a8a'}">${esc2(FR.msg)}</p>`:''}<div id="frbox">${friendsInner()}</div></section></div>`;
+}
 function ensurePseudo(){if(cloudUser&&cloudProfile===null&&!modalBusy()&&!recovering)pseudoModal()}
 function pseudoModal(msg,kind){
   const inp='width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--ink);color:inherit;font:500 15px var(--fm);margin-top:6px';
@@ -7453,6 +7489,31 @@ async function acCreds(){
 Object.assign(actions,{
   acct(){if(cloudOn()){if(recovering&&cloudUser)resetModal();else acctModal()}},
   acchg(){if(cloudUser)resetModal()},
+  async fradd(){
+    if(!frOk())return;
+    const inp=document.getElementById('fradd');const v=((inp||{}).value||'').trim().replace(/\s+/g,' ');
+    if(!PSEUDO_RE.test(v)){frMsg('Écris le pseudo exact de ton ami (3 à 16 caractères).');return}
+    try{
+      const{data,error}=await sb.rpc('friend_request',{p_pseudo:v});if(error)throw error;
+      if(inp)inp.value='';
+      frMsg(data==='accepted'?v+' est maintenant ton ami !':'Demande envoyée à '+v,'ok');await loadFriends(true);
+    }catch(e){
+      const m=String(e&&e.message||'');
+      frMsg(/not_found/.test(m)?'Aucun joueur avec ce pseudo.':/self/.test(m)?'C’est ton propre pseudo !':/already_friends/.test(m)?'Vous êtes déjà amis.':/already_pending/.test(m)?'Demande déjà envoyée.':/blocked_by_you/.test(m)?'Tu as bloqué ce joueur : débloque-le d’abord.':/too_many/.test(m)?'Trop de demandes en attente.':/function|schema cache|find/i.test(m)?'Les amis ne sont pas encore installés sur le serveur.':'Connexion impossible, réessaie.');
+    }
+  },
+  async frdo(d){
+    if(!frOk())return;
+    const op=d.op,p=d.p;
+    const ask={remove:'Retirer '+p+' de tes amis ?',block:'Bloquer '+p+' ? Ce joueur ne pourra plus t’envoyer de demande.'}[op];
+    if(ask&&!confirm(ask))return;
+    const fn={accept:'friend_accept',decline:'friend_decline',cancel:'friend_cancel',remove:'friend_remove',block:'friend_block',unblock:'friend_unblock'}[op];if(!fn)return;
+    try{
+      const{error}=await sb.rpc(fn,{p_pseudo:p});if(error)throw error;
+      frMsg({accept:p+' est maintenant ton ami !',decline:'Demande refusée.',cancel:'Demande annulée.',remove:p+' a été retiré de tes amis.',block:p+' est bloqué.',unblock:p+' est débloqué.'}[op],'ok');
+      await loadFriends(true);
+    }catch(e){frMsg('Action impossible, réessaie.');await loadFriends(true)}
+  },
   avopen(){const i=document.getElementById('acpseudo');if(i){pendPs=i.value;avMode='pseudo'}else avMode='acct';avModal()},
   avdone(){if(avMode==='pseudo')pseudoModal();else acctModal()},
   avpick(d){const i=+d.i;if(!avOk(i))return;
@@ -7470,7 +7531,7 @@ Object.assign(actions,{
     try{
       const{error}=await sb.rpc('set_pseudo',{p:v});if(error)throw error;
       state.av=av;pendAv=null;pendPs='';save(true);
-      cloudProfile={pseudo:v};lsSet('kartopia.pseudo',v);closeModal();toast('Pseudo enregistré : '+v,'gold');acctBtn();syncBests();pushAvatar();
+      cloudProfile={pseudo:v};lsSet('kartopia.pseudo',v);closeModal();toast('Pseudo enregistré : '+v,'gold');acctBtn();syncBests();pushAvatar();loadFriends(true);
       if(ui.tab==='rank')render();
     }catch(e){
       const m=String(e&&e.message||'');
@@ -7514,6 +7575,7 @@ Object.assign(actions,{
   kplocal(){const r=cloudChoice;if(!r)return;cloudChoice=null;try{localStorage.setItem('kartopia.cloud.backup',JSON.stringify(r))}catch(e){}setLink();remoteRef=cloudAdapter();save(true);closeModal();toast('Sauvegarde de cet appareil envoyée au compte','gold');syncBests();ensurePseudo()},
   async acout(){cloudChoice=null;try{await sb.auth.signOut()}catch(e){}cloudSession(null);closeModal();toast('Déconnecté','')}
 });
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='fradd'){e.preventDefault();actions.fradd()}});
 modal.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target){if(e.target.id==='acpass'){e.preventDefault();actions.acin()}else if(e.target.id==='acnew1'||e.target.id==='acnew2'){e.preventDefault();actions.acnew()}else if(e.target.id==='acpseudo'){e.preventDefault();actions.acpseudo()}}});
 if(cloudOn()){
   try{
@@ -7525,10 +7587,12 @@ if(cloudOn()){
     window.addEventListener('focus',autoSync);window.addEventListener('online',()=>{if(remoteDirty)pushRemote();autoSync()});
     setInterval(autoSync,15000);
     setInterval(()=>{if(avDirty&&document.visibilityState==='visible')pushAvatar()},20000);
+    setInterval(()=>{if(frOk()&&document.visibilityState==='visible')loadFriends()},30000);
   }catch(e){sb=null}
 }
 acctBtn();
 {const rt=document.getElementById('tab-rank');if(rt)rt.hidden=!cloudOn();if(!cloudOn()&&ui.tab==='rank'){ui._keep='rank';ui.tab=CARDS_ON?'shop':'games'}}
+{const ft=document.getElementById('tab-friends');if(ft)ft.hidden=!cloudOn();if(!cloudOn()&&ui.tab==='friends'){ui._keep='friends';ui.tab=CARDS_ON?'shop':'games'}}
 
 /* ---------- Démarrage ---------- */
 const coinsBefore=state.coins;

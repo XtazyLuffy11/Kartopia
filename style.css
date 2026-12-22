@@ -545,3 +545,16 @@ h2,h3{margin:0}
 .avb .av{border-radius:11px}
 .avg.big .avb{border-radius:14px;padding:3px}
 @media(max-width:420px){.avg.big{grid-template-columns:repeat(4,1fr);gap:8px}}
+
+/* Amis */
+.fradd{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.fradd input{flex:1 1 180px;min-width:0;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--ink);color:inherit;font:500 15px var(--fm)}
+.frh{font:800 15px var(--fd);margin:20px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.frr{display:flex;align-items:center;gap:12px;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06)}
+.frn{flex:1 1 auto;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.btn.sm{padding:6px 11px;font-size:13px}
+.av.md{width:40px;height:40px;margin:0;flex:none}
+@media(max-width:560px){.frr{flex-wrap:wrap}.frb{flex:1 1 100%;justify-content:flex-start}}
+.btn.sm{min-height:34px}
+@media(min-width:701px){.tab{padding:12px 10px;font-size:14px}.tab .n{margin-left:4px}.gsearch{width:140px}}
