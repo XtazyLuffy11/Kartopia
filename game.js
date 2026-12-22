@@ -13,9 +13,11 @@ const RAR={
   U:{k:'U',name:'Peu commune',w:24,base:12,gems:2},
   R:{k:'R',name:'Rare',w:10,base:40,gems:3},
   E:{k:'E',name:'Épique',w:3.2,base:150,gems:4},
-  L:{k:'L',name:'Légendaire',w:0.8,base:600,gems:5}
+  L:{k:'L',name:'Légendaire',w:0.8,base:600,gems:5},
+  M:{k:'M',name:'Mythique',w:0.15,base:3000,gems:6},
+  S:{k:'S',name:'Secrète',w:0.03,base:15000,gems:7}
 };
-const ORDER=['C','U','R','E','L'];
+const ORDER=['C','U','R','E','L','M','S'];
 const NONC=ORDER.slice(1).reduce((a,k)=>a+RAR[k].w,0); // 38
 const SETS=[
  {key:'astre',name:'Forge Astrale',tag:'Survie spatiale en équipage',hue:200,a:'#5ad1ff',b:'#0b2340',c:'#1c4a7a',cards:[
@@ -87,8 +89,66 @@ const SETS=[
   ['Léviathan Doré','E','a','Il avale les tempêtes pour dîner.'],
   ['Abyssia, Lumière du Fond','L','e','La seule étoile qui brille sous l\'eau.']]}
 ];
+/* ---------- 500 cartes générées (stables : graine fixe par jeu) ---------- */
+const GENSETS=[
+ {key:'volcan',name:'Cendres du Volcan',tag:'Forgerons, salamandres et dragons de lave',hue:8,art:'volc',sy:['ak','or','uz','em','rak'],
+  gen:['des Cendres','du Cratère','de la Braise','des Forges','de Lave','du Magma','des Cheminées','du Brasier','de Fer Rouge','des Fumées','du Soufre','de l’Obsidienne'],
+  verb:['forge','garde','traverse','réveille','défie','apprivoise','surveille','chante pour'],thing:['la caldeira','les forges noires','le fleuve de lave','la montagne creuse','les cendres chaudes','un cratère oublié'],end:['et personne ne lui a dit de s’arrêter','sans jamais se brûler','pour une poignée de braise','depuis la dernière éruption','avec un sourire de charbon','et la montagne tremble encore']},
+ {key:'glace',name:'Royaume de Givre',tag:'Chasseurs de neige et esprits du blizzard',hue:196,art:'givre',sy:['ysa','ien','ild','ova','eig'],
+  gen:['du Givre','des Neiges','du Blizzard','de Cristal','des Glaciers','de l’Aurore','du Grand Nord','des Congères','de Glace Bleue','du Silence','des Banquises','de la Nuit Polaire'],
+  verb:['traque','veille sur','glisse sur','écoute','protège','défie','réchauffe','dessine dans'],thing:['la banquise','les cols gelés','une grotte de cristal','le blizzard','la nuit polaire','les lacs figés'],end:['sans laisser une seule trace','jusqu’au dernier flocon','pendant que l’aurore danse','et le vent se tait','par moins quarante','en soufflant sur ses doigts']},
+ {key:'dune',name:'Sables d’Orage',tag:'Caravaniers, pharaons et mirages vivants',hue:38,art:'dune',sy:['ar','im','eb','os','akh'],
+  gen:['des Dunes','du Mirage','de l’Oasis','des Sables','du Simoun','de la Tombe','du Soleil Mort','des Caravanes','de Sable Doré','du Désert Rouge','des Pyramides','de la Soif'],
+  verb:['guide','cherche','enterre','déterre','poursuit','invoque','garde','marchande avec'],thing:['une oasis','la tombe sans nom','les dunes mouvantes','le mirage','le sablier géant','la route des caravanes'],end:['avant la tempête','au prix d’une gorgée d’eau','sous un soleil de plomb','et le sable s’en souvient','sans boire une goutte','malgré le simoun']},
+ {key:'cite',name:'Cités Mécaniques',tag:'Horlogers, aéronefs et automates de laiton',hue:28,art:'cite',sy:['ix','on','el','um','ax'],
+  gen:['du Laiton','des Rouages','de la Vapeur','de l’Horloge','du Cuivre','des Chaudières','du Grand Balancier','de Fer Blanc','des Cheminées','du Mécanisme','des Pistons','de l’Aiguille'],
+  verb:['répare','remonte','invente','siffle dans','ajuste','pilote','démonte','fait chanter'],thing:['une horloge géante','les tuyaux de vapeur','un aéronef rafistolé','la grande chaudière','mille engrenages','le beffroi'],end:['à la seconde près','dans un nuage de vapeur','sans manuel d’instructions','et ça tourne enfin','avec un bruit de ferraille','pour la dernière fois']},
+ {key:'ciel',name:'Îles du Ciel',tag:'Pilotes de nuages, gardiens d’îles flottantes',hue:262,art:'ciel',sy:['ia','ael','ys','eon','ira'],
+  gen:['des Nuées','du Zénith','de l’Orage','des Cimes','du Vent d’Est','de l’Éther','du Grand Large','des Archipels','de Foudre','de l’Aube','des Courants','de l’Horizon'],
+  verb:['plane sur','chevauche','cartographie','réveille','protège','suit','garde','dérive vers'],thing:['une île flottante','les nuages bas','la tempête','le grand vide','un courant d’air chaud','les cimes lointaines'],end:['sans toucher le sol','les cheveux dans le vent','jusqu’au coucher du soleil','et le ciel s’éclaire','par vent de face','avec trois plumes dans la poche']}
+];
+const RAR_PLAN=[['C',40],['U',26],['R',17],['E',9],['L',5],['M',2],['S',1]];
+const GROLES=[['mecano','Mécano'],['cadette','Cadette'],['cuistot','Cuistot'],['vigie','Vigie'],['contrebandier','Contrebandier'],['pilote','Pilote'],['navigatrice','Navigatrice'],['garde','Garde'],['docteure','Docteure'],['capitaine','Capitaine'],['archiviste','Archiviste'],['bucheron','Bûcheron'],['apprentie','Apprentie'],['meuniere','Meunière'],['chasseur','Chasseur'],['sorciere','Sorcière'],['chevalier','Chevalier'],['maelys','Druidesse'],['stagiaire','Stagiaire'],['livreur','Livreur'],['hackeuse','Hackeuse'],['videur','Videur'],['ninja','Ninja'],['boxeur','Boxeur'],['moine','Moine'],['dj','DJ'],['maitre','Maître'],['yuna','Lame'],['mousse','Mousse'],['pecheuse','Pêcheuse'],['harponneur','Harponneur'],['sirene','Sirène'],['forban','Forban'],['amirale','Amirale'],['reine','Reine'],['imperatrice','Impératrice']];
+const GBEAST=[['renard','Renard'],['loup','Loup'],['cerf','Cerf'],['corbeau','Corbeau'],['herisson','Hérisson'],['lutin','Lutin'],['crabe','Crabe'],['mouette','Mouette'],['tortue','Tortue'],['poulpe','Poulpe'],['kraken','Kraken'],['leviathan','Serpent']];
+const GBOT=[['drone','Drone'],['garde','Gardien'],['cuistot','Automate'],['shogun','Shogun'],['robot','Robot'],['robot','Golem']];
+const GENT=[['aion','Astre'],['vide','Vide'],['archiviste','Spectre'],['chene','Colosse'],['yggra','Esprit'],['oni','Oni'],['ryu','Dragon'],['cartographe','Abysse'],['abyssia','Méduse'],['proc','Cristal'],['proc','Mandala'],['proc','Élémentaire'],['proc','Fantôme'],['proc','Prisme']];
+const GHAT=['goggles','helmet','chef','visor','bandana','aviator','headset','mirror','tricorn','captain','bicorne','crown','crownq','crownpearl','beanie','witch','witchsmall','scarf','hood','knight','leafcrown','headband','cap','earpiece','mask','phones','topknot','ribbon','straw','shells','visor2'];
+const GPROP=['wrench','ladle','binoc','coin','chart','cross','scroll','axe','wand','sack','bow','staff','sword','box','screen','shuriken','gloves','beads','blade','petal','neonblade','mop','pearl','harpoon','cutlass'];
+(function(){
+  const used=new Set(),usedT=new Set(),usedS=new Set();
+  const pick=(R,a)=>a[Math.floor(R()*a.length)];
+  const OS=['k','v','m','t','r','s','l','n','b','d','z','th','kr','br','gr','dr','sh','fl','vr','j','h','g','q','y'],VO=['a','e','i','o','u','ae','ei','au','io','ou','ia'],CO=['','','n','r','l','s','th','x','k','m','nd','rn','ss','rd'];
+  for(const G of GENSETS){
+    const R=rngOf(hash('kartopia-gen-'+G.key)),cards=[];
+    const syl=()=>pick(R,OS)+pick(R,VO)+pick(R,CO);
+    const first=()=>{let f;do{f=(syl()+(R()<.55?pick(R,G.sy):syl())).replace(/^./,c=>c.toUpperCase())}while(f.length>11);return f};
+    for(const [rk,n] of RAR_PLAN)for(let j=0;j<n;j++){
+      const hi=['E','L','M','S'].includes(rk);
+      const x=R();let k;
+      if(hi)k=x<.5?'e':x<.8?'h':'a';else k=x<.58?'h':x<.8?'a':'b';
+      if(rk==='S'||rk==='M')k=R()<.7?'e':'h';
+      let name='',kw='',ex={gen:1};
+      for(let t=0;t<40;t++){
+        const f=first(),ge=(hi||R()<.45)?' '+pick(R,G.gen):'';
+        if(k==='h'){const [w,l]=pick(R,GROLES);kw=w;name=l+' '+f+ge;ex={gen:1,kw}}
+        else if(k==='a'){const [w,l]=pick(R,GBEAST);kw=w;name=l+' '+(R()<.5?f:'')+(ge||' '+pick(R,G.gen));name=name.replace(/\s+/g,' ').trim();ex={gen:1,kw}}
+        else if(k==='b'){const [w,l]=pick(R,GBOT);kw=w;name=l+' '+(pick(R,['K','Z','X','V','R','T','M','Q'])+'-'+Math.floor(1+R()*98))+(hi?ge:'');ex={gen:1,kw}}
+        else{const [w,l]=pick(R,GENT);kw=w;name=(R()<.5?'Le ':'')+l+(R()<.5?' '+f:'')+ge;if(/^Le (Méduse|Esprit|Fantôme)/.test(name))name=name.replace('Le ','La ');name=name.replace('La Esprit','L’Esprit').replace('Le Astre','L’Astre').replace('Le Oni','L’Oni').replace('Le Abysse','L’Abysse').replace('Le Esprit','L’Esprit');ex={gen:1,kw}}
+        if(!used.has(name)){used.add(name);break}
+        name+=' '+['II','III','IV','V','VI','VII','VIII'][t%7]
+        if(!used.has(name)){used.add(name);break}
+      }
+      if(k==='h'){ex.hat=pick(R,GHAT);ex.prop=pick(R,GPROP);ex.beard=R()<.12?1:0}
+      let txt='';
+      for(let t=0;t<30;t++){txt=`${name.split(' ')[0]==='Le'||name.split(' ')[0]==='La'?name:name.split(' ').slice(0,2).join(' ')} ${pick(R,G.verb)} ${pick(R,G.thing)} ${pick(R,G.end)}.`;if(!usedT.has(txt)){usedT.add(txt);break}}
+      let sg;do{sg=Math.floor(R()*262144)}while(usedS.has(sg));usedS.add(sg);ex.sg=sg;ex.hr=Math.floor(R()*360);
+      cards.push([name,rk,k,txt,ex]);
+    }
+    SETS.push({key:G.key,name:G.name,tag:G.tag,hue:G.hue,art:G.art,a:`hsl(${G.hue} 85% 62%)`,b:`hsl(${G.hue} 55% 9%)`,c:`hsl(${G.hue} 50% 28%)`,cards,gen:1});
+  }
+})();
 const CARDS={},SET={};
-SETS.forEach(s=>{SET[s.key]=s;s.list=s.cards.map((c,i)=>{const o={id:s.key+'-'+(i+1),set:s.key,i:i+1,name:c[0],r:c[1],k:c[2],t:c[3]};CARDS[o.id]=o;return o});s.total=s.list.length});
+SETS.forEach(s=>{SET[s.key]=s;s.list=s.cards.map((c,i)=>{const o=Object.assign({id:s.key+'-'+(i+1),set:s.key,i:i+1,name:c[0],r:c[1],k:c[2],t:c[3]},c[4]||{});CARDS[o.id]=o;return o});s.total=s.list.length});
 const BONUS_PER_CARD=25;
 /* Packs perso : boosters/packs.js (généré par outils/generer-packs.py) */
 (function(){
@@ -334,6 +394,51 @@ function entity(card,R,h,glow){
   for(let i=0;i<16;i++){const a=R()*6.283,d=34+R()*26;s+=`<circle cx="${f1(100+Math.cos(a)*d)}" cy="${f1(70+Math.sin(a)*d*.8)}" r="${f1(.8+R()*1.6)}" fill="#fff" opacity="${(.35+R()*.5).toFixed(2)}"/>`}
   return s;
 }
+function entProc(x){
+  const {R,h,glow,lg,rg,ID,rar}=x,t=Math.floor(R()*4),hh=()=>h+R()*100-50;let s='';
+  s+=`<circle cx="100" cy="70" r="50" fill="${rg('pa',[[0,glow,.55],[1,glow,0]])}"/>`;
+  if(t===0){
+    const n=5+Math.floor(R()*4),r=22+R()*10,P=[];for(let i=0;i<n;i++){const a=i/n*6.2832-1.5708;P.push([100+Math.cos(a)*r,70+Math.sin(a)*r*1.2])}
+    for(let i=0;i<8;i++){const a=R()*6.2832,d=30+R()*18,L=14+R()*20;const cx=100+Math.cos(a)*d,cy=70+Math.sin(a)*d*.8;s+=`<path d="M${f1(cx)} ${f1(cy-L)} L${f1(cx+4)} ${f1(cy)} L${f1(cx)} ${f1(cy+L*.5)} L${f1(cx-4)} ${f1(cy)}Z" fill="${hsl(hh(),80,58)}" opacity=".85" transform="rotate(${Math.round(R()*60-30)} ${f1(cx)} ${f1(cy)})"/>`}
+    s+=`<polygon points="${P.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="${lg('cy',[[0,hsl(h,90,82)],[.5,hsl(h,80,52)],[1,hsl(h+30,80,24)]],0,0,1,1)}" stroke="#fff" stroke-width="1"/>`;
+    P.forEach((p,i)=>{s+=`<path d="M100 70 L${f1(p[0])} ${f1(p[1])}" stroke="#fff" stroke-width=".7" opacity=".6"/><path d="M${f1(p[0])} ${f1(p[1])} L${f1(P[(i+1)%n][0])} ${f1(P[(i+1)%n][1])} L100 70Z" fill="${hsl(h+i*8,85,40+(i%3)*14)}" opacity=".35"/>`});
+    s+=`<circle cx="100" cy="70" r="6" fill="#fff"/><circle cx="100" cy="70" r="12" fill="#fff" opacity=".3"/>`;
+  }else if(t===1){
+    const L=3+Math.floor(R()*2);
+    for(let l=L;l>=1;l--){const n=6+Math.floor(R()*7),rr=l*13;for(let i=0;i<n;i++){const a=i/n*360;s+=`<ellipse cx="100" cy="${f1(70-rr*.55)}" rx="${f1(5+l*1.6)}" ry="${f1(rr*.62)}" fill="${hsl(hh(),85,40+l*9)}" opacity=".75" stroke="#fff" stroke-width=".4" transform="rotate(${f1(a+l*9)} 100 70)"/>`}}
+    s+=`<circle cx="100" cy="70" r="14" fill="${hsl(h,90,70)}" stroke="#fff" stroke-width="1.2"/><circle cx="100" cy="70" r="7" fill="#0c0a18"/><circle cx="100" cy="70" r="3" fill="${glow}"/><circle cx="102" cy="68" r="1.2" fill="#fff"/>`;
+    s+=`<circle cx="100" cy="70" r="${L*13+10}" fill="none" stroke="${glow}" stroke-width=".7" stroke-dasharray="2 3" opacity=".7"/>`;
+  }else if(t===2){
+    const w=22+R()*10,hd=26+R()*10,e=1+Math.floor(R()*3),horn=R()<.5;
+    s+=`<path d="M${100-w} 112 Q${100-w-4} 60 100 ${70-hd} Q${100+w+4} 60 ${100+w} 112 Q${100+w*.6} 102 ${100+w*.3} 116 Q100 104 ${100-w*.3} 116 Q${100-w*.6} 102 ${100-w} 112Z" fill="${lg('gh',[[0,hsl(h,70,76),.95],[1,hsl(h+30,70,34),.8]])}" stroke="#fff" stroke-width=".8"/>`;
+    if(horn)s+=`<path d="M${100-w+4} ${70-hd+14} L${100-w-8} ${70-hd-12} L${100-w+12} ${70-hd+6}Z M${100+w-4} ${70-hd+14} L${100+w+8} ${70-hd-12} L${100+w-12} ${70-hd+6}Z" fill="#fff" opacity=".9"/>`;
+    for(let i=0;i<e;i++){const ex=100+(i-(e-1)/2)*(e===1?0:16),ey=64+R()*6;s+=`<ellipse cx="${f1(ex)}" cy="${f1(ey)}" rx="5" ry="${3+R()*3}" fill="#0c0a18"/><circle cx="${f1(ex)}" cy="${f1(ey)}" r="2" fill="${glow}"/>`}
+    s+=`<path d="M${90} 88 Q100 ${92+R()*6} 110 88" stroke="#0c0a18" stroke-width="1.6" fill="none"/>`;
+    for(let i=0;i<6;i++){const fx=60+R()*80;s+=`<path d="M${f1(fx)} 120 q-4 -10 0 -20 q4 10 0 20Z" fill="${hsl(hh(),90,66)}" opacity=".7"/>`}
+  }else{
+    const n=4+Math.floor(R()*4);
+    for(let i=0;i<n;i++){const a=i/n*6.2832,d=26+R()*10,cx=100+Math.cos(a)*d,cy=70+Math.sin(a)*d*.85;s+=`<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(10+R()*8)}" ry="${f1(10+R()*8)}" fill="${hsl(hh(),80,50)}" opacity=".8"/>`}
+    s+=`<circle cx="100" cy="70" r="26" fill="${lg('pr',[[0,'#fff'],[.4,hsl(h,90,66)],[1,hsl(h+60,90,34)]],0,0,1,1)}" stroke="#fff" stroke-width="1"/>`;
+    s+=`<path d="M100 44 L118 82 L82 82Z" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M100 44 L100 82 M91 63 L109 63" stroke="#fff" stroke-width=".7" opacity=".6"/>`;
+    for(let i=0;i<3;i++)s+=`<ellipse cx="100" cy="70" rx="${44+i*6}" ry="${12+i*2}" fill="none" stroke="${hsl(hh(),90,70)}" stroke-width="1" opacity=".7" transform="rotate(${Math.round(R()*180)} 100 70)"/>`;
+  }
+  for(let i=0;i<14;i++)s+=`<circle cx="${f1(100+(R()-.5)*130)}" cy="${f1(70+(R()-.5)*100)}" r="${f1(.6+R()*1.6)}" fill="#fff" opacity="${(.3+R()*.6).toFixed(2)}"/>`;
+  return s;
+}
+function sigil(c,glow){
+  const g=c.sg||0;let s=`<rect x="4" y="105" width="21" height="21" rx="3" fill="#06060e" opacity=".7"/>`;
+  for(let r=0;r<6;r++)for(let q=0;q<3;q++)if(g>>(r*3+q)&1){const y=107+r*3;s+=`<rect x="${6+q*3}" y="${y}" width="3" height="3" fill="${glow}"/><rect x="${6+(5-q)*3}" y="${y}" width="3" height="3" fill="${glow}"/>`}
+  return s;
+}
+function beastExtra(x){
+  const {R,h,glow,nm,rar,lg}=x;let s='';
+  const c=hsl(R()*360,70,52);
+  if(['renard','loup','cerf'].some(k=>nm.includes(k)))s+=`<path d="M66 102 Q100 120 134 102 L132 110 Q100 128 68 110Z" fill="${c}" stroke="#0004"/><circle cx="100" cy="118" r="3" fill="#ffe28a"/>`;
+  const gx=R()<.5?24:176,gy=22+R()*26,it=Math.floor(R()*4);
+  s+=`<g transform="translate(${gx} ${f1(gy)})"><circle r="13" fill="${glow}" opacity=".25"/>`+[`<path d="M0 -8 L2.4 -2.4 L8 0 L2.4 2.4 L0 8 L-2.4 2.4 L-8 0 L-2.4 -2.4Z" fill="#fff"/>`,`<path d="M0 8 Q-9 -2 0 -9 Q9 -2 0 8Z" fill="${hsl(R()*360,90,60)}"/>`,`<path d="M-6 6 Q-8 -4 0 -8 Q8 -4 6 6Z" fill="${hsl(110,60,42)}"/><path d="M0 -8 V6" stroke="#0a3a10" stroke-width=".8"/>`,`<circle r="6" fill="${glow}"/><circle cx="-1.6" cy="-1.6" r="2" fill="#fff"/>`][it]+`</g>`;
+  if(rar==='E'||rar==='L'||rar==='M'||rar==='S')s+=`<path d="M86 30 L88 18 L94 26 L100 14 L106 26 L112 18 L114 30Z" fill="${lg('bc',[[0,'#fff0a0'],[1,'#c98a1a']])}" stroke="#7a5200" stroke-width=".6" transform="translate(0 ${nm.includes('cerf')||nm.includes('kraken')?-4:6})"/>`;
+  return s;
+}
 function sparkles(R){let s='';for(let i=0;i<9;i++){const x=R()*200,y=R()*110,k=2.5+R()*3.5,q=k*.28;s+=`<path d="M${f1(x)} ${f1(y-k)} L${f1(x+q)} ${f1(y-q)} L${f1(x+k)} ${f1(y)} L${f1(x+q)} ${f1(y+q)} L${f1(x)} ${f1(y+k)} L${f1(x-q)} ${f1(y+q)} L${f1(x-k)} ${f1(y)} L${f1(x-q)} ${f1(y-q)}Z" fill="#fff4c2" opacity=".9"/>`}return s}
 function buildArt(card){
   if(SET[card.set]&&!SET[card.set].ext)return A2(card);
@@ -353,22 +458,25 @@ function A2(card){
   const lg=(n,c,x1=0,y1=0,x2=0,y2=1)=>{D.push(`<linearGradient id="${ID(n)}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${c.map(([o,col,op])=>`<stop offset="${o}" stop-color="${col}"${op!=null?` stop-opacity="${op}"`:''}/>`).join('')}</linearGradient>`);return `url(#${ID(n)})`};
   const rg=(n,c,cx=.5,cy=.5,r=.5)=>{D.push(`<radialGradient id="${ID(n)}" cx="${cx}" cy="${cy}" r="${r}">${c.map(([o,col,op])=>`<stop offset="${o}" stop-color="${col}"${op!=null?` stop-opacity="${op}"`:''}/>`).join('')}</radialGradient>`);return `url(#${ID(n)})`};
   D.push(`<filter id="${ID('bl')}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter><filter id="${ID('bs')}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.4"/></filter>`);
-  const key=set.key,rar=card.r,nm=nrm(card.name);
+  const key=set.art||set.key,rar=card.r,nm=card.kw||nrm(card.name);
   let b='';
   /* ---- fond ---- */
   b+=bg2(key,R,h,glow,lg,rg,ID);
   /* aura selon rareté */
-  if(rar==='R'||rar==='E'||rar==='L'){const ar=rar==='L'?66:rar==='E'?58:48;b+=`<circle cx="100" cy="74" r="${ar}" fill="${glow}" opacity="${rar==='L'?.5:rar==='E'?.4:.28}" filter="url(#${ID('bl')})"/>`}
-  if(rar==='E'||rar==='L'){for(let i=0;i<(rar==='L'?3:2);i++)b+=`<circle cx="100" cy="72" r="${52+i*7}" fill="none" stroke="${glow}" stroke-width=".6" stroke-dasharray="${2+i*2} ${4+i}" opacity=".6" transform="rotate(${i*40} 100 72)"/>`}
+  if(rar==='R'||rar==='E'||rar==='L'||rar==='M'||rar==='S'){const ar=rar==='S'?72:rar==='M'?68:rar==='L'?66:rar==='E'?58:48;b+=`<circle cx="100" cy="74" r="${ar}" fill="${glow}" opacity="${rar==='L'?.5:rar==='E'?.4:.28}" filter="url(#${ID('bl')})"/>`}
+  if(rar==='E'||rar==='L'||rar==='M'||rar==='S'){for(let i=0;i<(rar==='L'||rar==='M'||rar==='S'?3:2);i++)b+=`<circle cx="100" cy="72" r="${52+i*7}" fill="none" stroke="${glow}" stroke-width=".6" stroke-dasharray="${2+i*2} ${4+i}" opacity=".6" transform="rotate(${i*40} 100 72)"/>`}
   /* ---- sujet ---- */
   const ctx={R,h,glow,lg,rg,ID,set,card,nm,key,rar,D};
-  b+=card.k==='h'?human2(ctx):card.k==='b'?bot2(ctx):card.k==='a'?beast2(ctx):ent2(ctx);
+  {let sub=card.k==='h'?human2(ctx):card.k==='b'?bot2(ctx):card.k==='a'?beast2(ctx):ent2(ctx);if(card.k==='a'&&card.gen)sub+=beastExtra(ctx);b+=card.gen&&card.k!=='h'?`<g style="filter:hue-rotate(${card.hr}deg)">${sub}</g>`:sub}
   /* premier plan : particules, vignette, ornements */
   const pc=rar==='L'?22:rar==='E'?14:rar==='R'?8:4;
   for(let i=0;i<pc;i++){const x=R()*200,y=R()*130,r=.5+R()*1.4;b+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${rar==='C'?'#fff':glow}" opacity="${(.25+R()*.55).toFixed(2)}"/>`}
   if(rar==='L'||rar==='E')b+=sparkles(R);
   b+=`<rect width="200" height="130" fill="${rg('vg',[[.5,'#000',0],[1,'#000',.55]],.5,.5,.78)}"/>`;
-  if(rar==='L')b+=`<rect x="2" y="2" width="196" height="126" rx="3" fill="none" stroke="#ffe28a" stroke-width="1.6" opacity=".85"/><rect x="5" y="5" width="190" height="120" rx="2" fill="none" stroke="#ffe28a" stroke-width=".5" opacity=".6"/>`;
+  if(card.sg!=null)b+=sigil(card,glow);
+  if(rar==='M')b+=`<rect x="2" y="2" width="196" height="126" rx="3" fill="none" stroke="#ff7aa8" stroke-width="2"/><rect x="5" y="5" width="190" height="120" rx="2" fill="none" stroke="#ffd0e0" stroke-width=".6" opacity=".7"/>`;
+  else if(rar==='S')b+=`<rect x="2" y="2" width="196" height="126" rx="3" fill="none" stroke="${lg('rb',[[0,'#7af0ff'],[.33,'#ff7af0'],[.66,'#fff27a'],[1,'#7affb0']],0,0,1,1)}" stroke-width="2.4"/><rect x="6" y="6" width="188" height="118" rx="2" fill="none" stroke="#fff" stroke-width=".6" opacity=".6"/>`;
+  else if(rar==='L')b+=`<rect x="2" y="2" width="196" height="126" rx="3" fill="none" stroke="#ffe28a" stroke-width="1.6" opacity=".85"/><rect x="5" y="5" width="190" height="120" rx="2" fill="none" stroke="#ffe28a" stroke-width=".5" opacity=".6"/>`;
   else if(rar==='E')b+=`<rect x="2" y="2" width="196" height="126" rx="3" fill="none" stroke="#d9b8ff" stroke-width="1.2" opacity=".75"/>`;
   else if(rar==='R')b+=`<rect x="2" y="2" width="196" height="126" rx="3" fill="none" stroke="#8fd3ff" stroke-width=".9" opacity=".6"/>`;
   return `<svg viewBox="0 0 200 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${D.join('')}</defs>${b}</svg>`;
@@ -410,6 +518,46 @@ function bg2(key,R,h,glow,lg,rg,ID){
     for(let i=0;i<7;i++){const y=98+i*i*.8;s+=`<line x1="0" y1="${f1(y)}" x2="200" y2="${f1(y)}" stroke="${glow}" stroke-width=".5" opacity=".4"/>`}
     for(let i=-7;i<=7;i++)s+=`<line x1="${100+i*6}" y1="96" x2="${100+i*28}" y2="130" stroke="${glow}" stroke-width=".5" opacity=".35"/>`;
     for(let i=0;i<30;i++){const x=R()*200,y=R()*100;s+=`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(x-2)}" y2="${f1(y+9)}" stroke="#bfe6ff" stroke-width=".4" opacity=".3"/>`}
+  }else if(key==='volc'){
+    s+=`<rect width="200" height="130" fill="${lg('bg',[[0,hsl(h-8,70,8)],[.55,hsl(h+4,75,20)],[1,hsl(h+14,90,34)]])}"/>`;
+    s+=`<circle cx="${f1(40+R()*120)}" cy="36" r="30" fill="${hsl(h+30,100,60)}" opacity=".25" filter="url(#${ID('bl')})"/>`;
+    for(let i=0;i<30;i++)s+=`<circle cx="${f1(R()*200)}" cy="${f1(R()*100)}" r="${f1(.5+R()*1.2)}" fill="${hsl(h+20+R()*20,100,62)}" opacity="${(.3+R()*.6).toFixed(2)}"/>`;
+    const vx=40+R()*120;
+    s+=`<path d="M${f1(vx-70)} 120 L${f1(vx-16)} 52 L${f1(vx+16)} 52 L${f1(vx+70)} 120Z" fill="${hsl(h,30,7)}"/><path d="M${f1(vx-16)} 52 L${f1(vx-6)} 60 L${f1(vx)} 52 L${f1(vx+8)} 62 L${f1(vx+16)} 52Z" fill="${hsl(h+25,100,58)}"/><path d="M${f1(vx-6)} 60 Q${f1(vx-12)} 90 ${f1(vx-26)} 120 M${f1(vx+8)} 62 Q${f1(vx+16)} 92 ${f1(vx+30)} 120" stroke="${hsl(h+25,100,55)}" stroke-width="2.4" fill="none"/>`;
+    for(let i=0;i<4;i++)s+=`<circle cx="${f1(vx+(R()-.5)*30)}" cy="${f1(44-i*10)}" r="${f1(8+i*4)}" fill="${hsl(h,15,18)}" opacity="${(.5-i*.1).toFixed(2)}" filter="url(#${ID('bs')})"/>`;
+    s+=`<path d="M0 112 Q50 104 100 112 T200 108 V130 H0Z" fill="${hsl(h,35,6)}"/><path d="M0 120 Q40 114 90 122 T200 118" stroke="${hsl(h+25,100,55)}" stroke-width="1.6" fill="none" opacity=".8"/>`;
+  }else if(key==='givre'){
+    s+=`<rect width="200" height="130" fill="${lg('bg',[[0,hsl(h+60,60,10)],[.6,hsl(h,50,26)],[1,hsl(h-10,40,52)]])}"/>`;
+    for(let i=0;i<3;i++)s+=`<path d="M0 ${20+i*10} Q60 ${R()*30} 120 ${24+i*8} T200 ${16+i*12} V${34+i*12} Q120 ${30+i*8} 60 ${36+i*6} T0 ${40+i*10}Z" fill="${hsl(120+i*60+R()*30,85,58)}" opacity=".22" filter="url(#${ID('bs')})"/>`;
+    for(let i=0;i<40;i++)s+=`<circle cx="${f1(R()*200)}" cy="${f1(R()*70)}" r="${f1(.3+R()*.8)}" fill="#fff" opacity="${(.4+R()*.6).toFixed(2)}"/>`;
+    for(let L=0;L<2;L++)for(let i=0;i<4;i++){const x=R()*220-20,w=50+R()*40,t=36+R()*34-L*10;s+=`<path d="M${f1(x)} 112 L${f1(x+w/2)} ${f1(112-t)} L${f1(x+w)} 112Z" fill="${hsl(h+L*10,40,L?44:30)}"/><path d="M${f1(x+w/2)} ${f1(112-t)} L${f1(x+w/2+w*.14)} ${f1(112-t+t*.28)} L${f1(x+w/2-w*.14)} ${f1(112-t+t*.28)}Z" fill="#fff"/>`}
+    s+=`<path d="M0 114 Q50 104 100 112 T200 108 V130 H0Z" fill="${hsl(h,30,86)}"/><path d="M0 122 Q60 116 120 122 T200 120 V130 H0Z" fill="${hsl(h,35,72)}"/>`;
+    for(let i=0;i<46;i++)s+=`<circle cx="${f1(R()*200)}" cy="${f1(R()*125)}" r="${f1(.7+R()*1.3)}" fill="#fff" opacity="${(.5+R()*.5).toFixed(2)}"/>`;
+    for(let i=0;i<3;i++){const x=R()*200;s+=`<path d="M${f1(x)} 114 l-5 -12 l3 0 l-4 -10 l5 0 l-3 -9 l7 9 l-3 0 l5 10 l-4 0 l5 12Z" fill="${hsl(h+30,35,22)}"/>`}
+  }else if(key==='dune'){
+    s+=`<rect width="200" height="130" fill="${lg('bg',[[0,hsl(h+270,55,22)],[.45,hsl(h+10,75,50)],[1,hsl(h-6,85,64)]])}"/>`;
+    const sx=30+R()*140;s+=`<circle cx="${f1(sx)}" cy="62" r="34" fill="${hsl(h+8,100,78)}" opacity=".35" filter="url(#${ID('bl')})"/><circle cx="${f1(sx)}" cy="62" r="18" fill="${hsl(h+16,100,84)}"/>`;
+    for(let i=0;i<24;i++)s+=`<circle cx="${f1(R()*200)}" cy="${f1(R()*40)}" r="${f1(.4+R()*.7)}" fill="#fff" opacity="${(.3+R()*.5).toFixed(2)}"/>`;
+    const px=20+R()*150;s+=`<path d="M${f1(px)} 98 L${f1(px+22)} 66 L${f1(px+44)} 98Z" fill="${hsl(h-6,45,32)}"/><path d="M${f1(px+22)} 66 L${f1(px+44)} 98 L${f1(px+22)} 98Z" fill="${hsl(h-6,45,22)}"/>`;
+    for(let L=0;L<3;L++){s+=`<path d="M0 ${96+L*10} Q${40+R()*30} ${84+L*10} ${90+R()*20} ${96+L*10} T200 ${92+L*10} V130 H0Z" fill="${hsl(h-4+L*3,60-L*6,[44,36,26][L])}"/>`}
+    for(let i=0;i<2;i++){const x=10+R()*180;s+=`<path d="M${f1(x)} 118 V96 M${f1(x)} 106 q-8 0 -8 -8 M${f1(x)} 102 q8 0 8 -8" stroke="${hsl(110,40,24)}" stroke-width="3" fill="none" stroke-linecap="round"/>`}
+    for(let i=0;i<30;i++)s+=`<line x1="${f1(R()*200)}" y1="${f1(70+R()*55)}" x2="${f1(R()*200)}" y2="${f1(70+R()*55)}" stroke="${hsl(h+8,60,80)}" stroke-width=".4" opacity=".18"/>`;
+  }else if(key==='cite'){
+    s+=`<rect width="200" height="130" fill="${lg('bg',[[0,hsl(h+20,40,14)],[.6,hsl(h,50,30)],[1,hsl(h-6,60,46)]])}"/>`;
+    for(let i=0;i<5;i++)s+=`<circle cx="${f1(R()*200)}" cy="${f1(R()*70)}" r="${f1(14+R()*26)}" fill="${hsl(h,20,60)}" opacity=".14" filter="url(#${ID('bl')})"/>`;
+    for(let i=0;i<4;i++){const cx=R()*200,cy=10+R()*60,r=10+R()*18,n=8+Math.floor(R()*5);let d='';for(let k=0;k<n*2;k++){const a=k/(n*2)*6.2832,rr=k%2?r*.8:r;d+=(k?'L':'M')+f1(cx+Math.cos(a)*rr)+' '+f1(cy+Math.sin(a)*rr)}s+=`<path d="${d}Z" fill="${hsl(h+8,45,34)}" stroke="${hsl(h+8,60,60)}" stroke-width=".8" opacity=".75"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r*.3)}" fill="${hsl(h,40,12)}"/>`}
+    for(let i=0;i<8;i++){const x=i*26+R()*10-8,w=14+R()*14,t=30+R()*50;s+=`<rect x="${f1(x)}" y="${f1(100-t)}" width="${f1(w)}" height="${f1(t)}" fill="${hsl(h,30,9+R()*6)}"/><rect x="${f1(x+w*.3)}" y="${f1(100-t-10)}" width="${f1(w*.25)}" height="12" fill="${hsl(h,30,12)}"/>`;
+      for(let k=0;k<Math.floor(t/9);k++)if(R()<.5)s+=`<rect x="${f1(x+2+R()*(w-6))}" y="${f1(100-t+3+k*9)}" width="2.4" height="3" fill="${hsl(46,100,64)}"/>`;
+      s+=`<circle cx="${f1(x+w*.42)}" cy="${f1(100-t-18)}" r="5" fill="${hsl(h,10,70)}" opacity=".35" filter="url(#${ID('bs')})"/>`}
+    s+=`<rect y="100" width="200" height="30" fill="${hsl(h,35,8)}"/>`;
+    for(let i=0;i<6;i++)s+=`<line x1="0" y1="${104+i*5}" x2="200" y2="${104+i*5}" stroke="${hsl(h+10,60,40)}" stroke-width=".5" opacity=".4"/>`;
+  }else if(key==='ciel'){
+    s+=`<rect width="200" height="130" fill="${lg('bg',[[0,hsl(h-10,60,34)],[.5,hsl(h+30,70,60)],[1,hsl(h+60,80,80)]])}"/>`;
+    s+=`<circle cx="${f1(30+R()*140)}" cy="30" r="14" fill="#fff6d0"/><circle cx="${f1(30+R()*140)}" cy="30" r="30" fill="#fff6d0" opacity=".2" filter="url(#${ID('bl')})"/>`;
+    for(let i=0;i<7;i++){const x=R()*200,y=20+R()*90,w=30+R()*40;s+=`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(w)}" ry="${f1(w*.2)}" fill="#fff" opacity="${(.18+R()*.25).toFixed(2)}"/><ellipse cx="${f1(x+w*.3)}" cy="${f1(y-w*.1)}" rx="${f1(w*.6)}" ry="${f1(w*.18)}" fill="#fff" opacity=".2"/>`}
+    for(let i=0;i<3;i++){const x=10+R()*160,y=30+R()*60,w=18+R()*24;s+=`<path d="M${f1(x)} ${f1(y)} H${f1(x+w)} Q${f1(x+w*.7)} ${f1(y+w*.6)} ${f1(x+w*.5)} ${f1(y+w*.9)} Q${f1(x+w*.3)} ${f1(y+w*.6)} ${f1(x)} ${f1(y)}Z" fill="${hsl(h+20,30,32)}"/><path d="M${f1(x)} ${f1(y)} Q${f1(x+w*.5)} ${f1(y-w*.3)} ${f1(x+w)} ${f1(y)}Z" fill="${hsl(110,50,42)}"/><path d="M${f1(x+w*.5)} ${f1(y+w*.9)} V${f1(y+w*1.3)}" stroke="${hsl(h+20,30,32)}" stroke-width="1.4"/>`}
+    s+=`<path d="M0 128 Q30 112 70 120 T140 118 T200 114 V130 H0Z" fill="#fff" opacity=".75"/><path d="M0 130 Q40 120 90 126 T200 122 V130Z" fill="#fff" opacity=".9"/>`;
+    for(let i=0;i<5;i++){const x=R()*200,y=R()*110;s+=`<path d="M${f1(x)} ${f1(y)} q3 -2 6 0 q3 -2 6 0" stroke="#33405a" stroke-width=".8" fill="none" opacity=".6"/>`}
   }else{
     s+=`<rect width="200" height="130" fill="${lg('bg',[[0,hsl(h+190,70,32)],[.5,hsl(h+190,75,16)],[1,hsl(h+190,80,7)]])}"/>`;
     for(let i=0;i<5;i++){const x=R()*200;s+=`<polygon points="${f1(x)},0 ${f1(x+14)},0 ${f1(x+50)},130 ${f1(x-16)},130" fill="#9fe8ff" opacity=".07"/>`}
@@ -431,7 +579,9 @@ function role(nm){
   for(const [k,v] of T)if(nm.includes(k))return v;return {};
 }
 function human2(x){
-  const {R,h,glow,lg,rg,ID,set,card,nm,key,rar}=x,ro=role(nm),sk=SKINS2[Math.floor(R()*6)],hc=[hsl(R()*360,R()<.5?25:65,10+R()*38),hsl(30,50,20+R()*30),hsl(R()*40,30,8+R()*10),hsl(48,70,60),hsl(0,0,80)][Math.floor(R()*5)];
+  const {R,h,glow,lg,rg,ID,set,card,nm,key,rar}=x,ro=Object.assign({},role(nm)),okey=['astre','sylve','neon','abysses'].includes(key)?key:['astre','sylve','neon','abysses'][(card.sg||0)%4];
+  if(card.gen){if((card.sg%3===0||!ro.hat)&&card.hat)ro.hat=card.hat;if((card.sg%2===0||!ro.prop)&&card.prop)ro.prop=card.prop;if(card.beard)ro.beard=1}
+  const sk=SKINS2[Math.floor(R()*6)],hc=[hsl(R()*360,R()<.5?25:65,10+R()*38),hsl(30,50,20+R()*30),hsl(R()*40,30,8+R()*10),hsl(48,70,60),hsl(0,0,80)][Math.floor(R()*5)];
   const hv=Math.floor(R()*6),mv=Math.floor(R()*4),ev=hsl(Math.floor(R()*5)*60+100,60,45),fem=R()<.5;
   const skin=lg('sk',[[0,sk[0]],[.55,sk[1]],[1,sk[2]]],.2,0,.9,1),skd=sk[2],hair=lg('hr',[[0,hc],[1,hsl(h,30,6)]],0,0,1,1);
   const c1=hsl(h+R()*60-30,48,40),c2=hsl(h+R()*60-30,52,22),c3=hsl(h+160,70,58);
@@ -443,11 +593,11 @@ function human2(x){
   if(ro.hat==='witch'||ro.hat==='witchsmall')s+=`<path d="M76 56 Q70 96 78 108 L122 108 Q130 96 124 56Z" fill="${hair}"/>`;
   /* torse par univers */
   s+=`<path d="M30 130 Q36 98 100 92 Q164 98 170 130Z" fill="${lg('tor',[[0,c1],[1,c2]],0,0,1,1)}"/>`;
-  if(key==='astre'){
+  if(okey==='astre'){
     s+=`<path d="M30 130 Q36 98 100 92 Q164 98 170 130Z" fill="${hsl(h,10,80)}" opacity=".9"/><path d="M30 130 Q36 98 62 94 L70 130Z M170 130 Q164 98 138 94 L130 130Z" fill="${c1}"/><ellipse cx="100" cy="96" rx="22" ry="7" fill="${hsl(h,10,60)}"/><ellipse cx="100" cy="95" rx="18" ry="5" fill="${hsl(h,15,30)}"/><rect x="86" y="108" width="28" height="16" rx="3" fill="${hsl(h,30,14)}"/><circle cx="92" cy="114" r="2.2" fill="${glow}"/><circle cx="100" cy="114" r="2.2" fill="#ff6a6a"/><circle cx="108" cy="114" r="2.2" fill="#7affb0"/><rect x="88" y="119" width="24" height="2" fill="${glow}" opacity=".7"/><rect x="40" y="112" width="14" height="5" fill="${hsl(40,90,58)}" transform="rotate(-14 47 114)"/>`;
-  }else if(key==='sylve'){
+  }else if(okey==='sylve'){
     s+=`<path d="M70 130 Q74 104 100 98 Q126 104 130 130Z" fill="${hsl(h-20,32,26)}"/><path d="M70 100 Q100 118 130 100 L134 108 Q100 126 66 108Z" fill="${c2}"/><circle cx="100" cy="112" r="3.4" fill="${hsl(48,80,60)}"/><path d="M100 109 q-4 3 0 6 q4 -3 0 -6Z" fill="${hsl(120,60,36)}"/><path d="M44 126 Q60 112 76 118" stroke="${hsl(30,50,30)}" stroke-width="3" fill="none"/><path d="M118 98 L128 130 M130 98 L140 130" stroke="#000" stroke-width=".8" opacity=".25"/>`;
-  }else if(key==='neon'){
+  }else if(okey==='neon'){
     s+=`<path d="M30 130 Q36 98 100 92 Q164 98 170 130Z" fill="${hsl(h,30,10)}"/><path d="M62 94 L74 130 M138 94 L126 130" stroke="${glow}" stroke-width="1.6"/><path d="M76 94 Q100 108 124 94 L124 82 Q100 96 76 82Z" fill="${hsl(h,35,16)}"/><path d="M76 83 Q100 97 124 83" stroke="${c3}" stroke-width="1.4" fill="none"/><path d="M86 112 l5 -3 5 3 v6 l-5 3 -5 -3Z M96 118 l5 -3 5 3 v6 l-5 3 -5 -3Z" fill="none" stroke="${glow}" stroke-width=".8" opacity=".8"/>`;
   }else{
     s+=`<path d="M30 130 Q36 98 100 92 Q164 98 170 130Z" fill="${hsl(h+190,40,24)}"/><path d="M82 94 L100 126 L118 94 L112 92 L100 108 L88 92Z" fill="${hsl(0,0,92)}"/><path d="M72 96 L96 130 H68Z M128 96 L104 130 H132Z" fill="${hsl(h+190,45,16)}"/><circle cx="84" cy="116" r="1.8" fill="${hsl(46,90,58)}"/><circle cx="84" cy="124" r="1.8" fill="${hsl(46,90,58)}"/><path d="M40 118 H160" stroke="${hsl(0,70,38)}" stroke-width="5" opacity=".9"/>`;
@@ -564,6 +714,7 @@ function bot2(x){
     s+=`<line x1="100" y1="30" x2="100" y2="48" stroke="${m2}" stroke-width="2.4"/><circle cx="100" cy="28" r="5" fill="${glow}"/><circle cx="100" cy="28" r="9" fill="${glow}" opacity=".3"/><path d="M48 130 L58 98 Q100 86 142 98 L152 130Z" fill="${m2}"/><rect x="84" y="88" width="32" height="12" rx="3" fill="${dk}"/><circle cx="100" cy="116" r="7" fill="${glow}" opacity=".9"/><circle cx="100" cy="116" r="11" fill="none" stroke="${glow}" stroke-width=".8" opacity=".6"/><rect x="62" y="58" width="8" height="16" rx="3" fill="${m2}"/><rect x="130" y="58" width="8" height="16" rx="3" fill="${m2}"/><rect x="70" y="44" width="60" height="50" rx="14" fill="${m}"/><rect x="77" y="54" width="46" height="28" rx="8" fill="${dk}"/>${eyes(100,67,10,4.4)}<path d="M89 76 H111" stroke="${glow}" stroke-width="1.6" stroke-dasharray="3 2"/><path d="M78 48 Q100 42 122 48" stroke="#fff" stroke-width="1.4" fill="none" opacity=".5"/>`;
     if(nm.includes('crouton'))s+=`<path d="M70 44 Q100 22 130 44Z" fill="#e8c878" stroke="#a88a40"/><circle cx="90" cy="38" r="1.4" fill="#a88a40"/><circle cx="104" cy="34" r="1.4" fill="#a88a40"/>`;
   }
+  if(card.gen){const a=R();s+=a<.33?`<path d="M60 40 L40 24 M140 40 L160 24" stroke="${m2}" stroke-width="3"/><circle cx="40" cy="22" r="4" fill="${glow}"/><circle cx="160" cy="22" r="4" fill="${glow}"/>`:a<.66?`<path d="M72 44 Q100 22 128 44" stroke="${glow}" stroke-width="2.6" fill="none"/><rect x="92" y="22" width="16" height="7" rx="3" fill="${m2}"/>`:`<circle cx="100" cy="34" r="7" fill="${lg('bt',[[0,'#fff'],[1,glow]])}"/><path d="M88 128 H112" stroke="${glow}" stroke-width="2"/>`}
   return s;
 }
 function beast2(x){
@@ -678,7 +829,7 @@ function ent2(x){
     s+=`<path d="M70 40 Q100 28 130 40" stroke="#fff" stroke-width="1.6" fill="none" opacity=".7"/><path d="M100 22 L106 50 L134 56 L108 64 L100 90 L92 64 L66 56 L94 50Z" fill="#fff" opacity=".9"/><circle cx="100" cy="56" r="8" fill="${glow}"/><circle cx="100" cy="56" r="3" fill="#fff"/>`;
     for(let i=0;i<10;i++)s+=`<circle cx="${f1(40+R()*120)}" cy="${f1(R()*120)}" r="${f1(.8+R()*2)}" fill="#fff" opacity="${(.3+R()*.5).toFixed(2)}"/>`;
   }else{
-    s+=`<circle cx="100" cy="68" r="52" fill="${rg('g',[[0,glow,.6],[1,glow,0]])}"/><ellipse cx="100" cy="68" rx="40" ry="14" fill="none" stroke="${glow}" stroke-width="1.4" transform="rotate(-30 100 68)"/><circle cx="100" cy="68" r="22" fill="${hsl(h,80,52)}"/>`;
+    s+=entProc(x);
   }
   return s;
 }
@@ -686,6 +837,11 @@ function ent2(x){
 const artSVG=c=>(ART_CACHE[c.id]||(ART_CACHE[c.id]=buildArt(c))).split('§').join('g'+(++UID)+'_');
 function glyph(k){
   if(String(k).startsWith('p_'))return `<rect x="-30" y="-34" width="40" height="56" rx="5" fill="none" stroke-width="3" transform="rotate(-12)"/><rect x="-8" y="-24" width="40" height="56" rx="5" stroke="none" transform="rotate(9)"/>`;
+  if(k==='volcan')return `<path d="M-34 28 L-10 -16 L-4 -8 L4 -8 L10 -16 L34 28Z" stroke="none"/><path d="M-4 -8 Q0 -30 6 -24" fill="none" stroke-width="3"/>`;
+  if(k==='glace')return `<path d="M0 -36 V36 M-31 -18 L31 18 M-31 18 L31 -18" fill="none" stroke-width="3.6" stroke-linecap="round"/><circle r="6" stroke="none"/>`;
+  if(k==='dune')return `<circle cy="-8" r="16" stroke="none"/><path d="M-40 30 Q-20 8 0 24 T40 20 V36 H-40Z" stroke="none"/>`;
+  if(k==='cite')return `<circle r="18" fill="none" stroke-width="6"/><circle r="6" stroke="none"/><path d="M0 -34 V-22 M0 34 V22 M-34 0 H-22 M34 0 H22 M-24 -24 L-16 -16 M24 24 L16 16 M-24 24 L-16 16 M24 -24 L16 -16" stroke-width="5" fill="none"/>`;
+  if(k==='ciel')return `<path d="M-34 20 Q-40 2 -20 2 Q-18 -18 4 -14 Q22 -24 28 -6 Q44 -2 38 20Z" stroke="none"/>`;
   if(k==='astre')return `<path d="M0 -34 L7 -7 L34 0 L7 7 L0 34 L-7 7 L-34 0 L-7 -7Z" stroke="none"/><ellipse rx="44" ry="13" fill="none" stroke-width="2.4" transform="rotate(-24)"/><circle cx="38" cy="-17" r="3.5" stroke="none"/>`;
   if(k==='sylve')return `<path d="M0 -36 L20 -8 H8 L26 16 H-26 L-8 -8 H-20Z" stroke="none"/><rect x="-4" y="16" width="8" height="18" stroke="none"/>`;
   if(k==='neon')return `<path d="M8 -36 L-18 4 H-3 L-9 36 L19 -8 H4Z" stroke="none"/><circle r="40" fill="none" stroke-width="2.4"/>`;
@@ -772,7 +928,8 @@ function viewCol(){
   if(ui.stF==='wish')list=list.filter(c=>wished(c.id));
   let h=`<div class="sum panel"><div><div class="big">${tot}<small>/${all}</small></div><div class="mut">cartes différentes${done?' · Maître collectionneur, les '+all+' cartes sont à vous':''}</div></div><div class="bar"><i style="width:${tot/all*100}%;background:var(--gold)"></i></div><div class="mut small">Compléter un jeu rapporte ${BONUS_PER_CARD} pièces par carte du jeu.</div></div>`;
   h+=`<div class="filters"><div class="chips">${chip('setF','all','Tous les jeux',ui.setF)}${SETS.map(s=>chip('setF',s.key,esc(s.name),ui.setF,` <span class="cn">${ownedIn(s)}/${s.total}${state.claimed[s.key]?' ✓':''}</span>`)).join('')}</div><div class="chips">${chip('stF','all','Toutes',ui.stF)}${chip('stF','have','Possédées',ui.stF)}${chip('stF','miss','Manquantes',ui.stF)}${chip('stF','wish','Recherchées',ui.stF)}${chip('stF','dup','Doublons',ui.stF)}</div><div class="chips">${chip('rarF','all','Toutes raretés',ui.rarF)}${ORDER.map(k=>chip('rarF',k,`<span class="sw" style="background:var(--r${k})"></span>${RAR[k].name}`,ui.rarF)).join('')}</div></div>`;
-  h+=list.length?`<div class="grid">${list.map(cardTile).join('')}</div>`:'<div class="empty-note">Aucune carte ne correspond à ces filtres.</div>';
+  const CN=ui.colN||48,tot2=list.length;list=list.slice(0,CN);
+  h+=list.length?`<div class="grid">${list.map(cardTile).join('')}</div>${tot2>CN?`<div class="btns row" style="margin-top:14px;justify-content:center"><button class="btn pri" data-act="colmore">Afficher plus (${tot2-CN} restantes)</button></div>`:''}`:'<div class="empty-note">Aucune carte ne correspond à ces filtres.</div>';
   return h;
 }
 const trendPct=id=>Math.round((state.cote[id]/BASE0[id]-1)*100);
@@ -7851,7 +8008,8 @@ const actions={
   stageclose(){closeStage()},
   again(d){closeStage();openPack(d.set,d.free==='1')},
   tocol(){closeStage();ui.tab='col';render()},
-  f(d,el){ui[d.k]=d.v;render();const n=document.querySelector(`[data-act="f"][data-k="${d.k}"][data-v="${d.v}"]`);if(n)n.focus()},
+  colmore(){ui.colN=(ui.colN||48)+96;render()},
+  f(d,el){ui[d.k]=d.v;if(d.k==='setF'||d.k==='stF'||d.k==='rarF')ui.colN=48;render();const n=document.querySelector(`[data-act="f"][data-k="${d.k}"][data-v="${d.v}"]`);if(n)n.focus()},
   card(d){openCard(d.id,false)},
   closemodal(){closeModal()},
   sellform(d){openCard(d.id,true)},

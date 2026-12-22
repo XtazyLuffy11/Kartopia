@@ -3,7 +3,7 @@
   --ink:#0f1127; --ink2:#171a38; --ink3:#212551; --line:#31366a;
   --tx:#eceefb; --mut:#98a0cf; --gold:#f4bf4f; --goldtx:#2e2004;
   --good:#58d6a0; --bad:#ff7d8c;
-  --rC:#8d96b8; --rU:#4fd1a1; --rR:#5aa8ff; --rE:#b87cff; --rL:#ffb92e;
+  --rC:#8d96b8; --rU:#4fd1a1; --rR:#5aa8ff; --rE:#b87cff; --rL:#ffb92e; --rM:#ff4f8a; --rS:#5ff0ff;
   --fd:'Bricolage Grotesque',system-ui,sans-serif; --fb:'DM Sans',system-ui,sans-serif; --fm:'JetBrains Mono',ui-monospace,monospace;
   color-scheme:dark;
 }
@@ -83,6 +83,8 @@ h2,h3{margin:0}
 .rar-R{--rb:linear-gradient(135deg,#8fc6ff,#2d63b8);--rc:var(--rR)}
 .rar-E{--rb:linear-gradient(135deg,#d6a9ff,#6a34b8);--rc:var(--rE)}
 .rar-L{--rb:linear-gradient(135deg,#fff0b0,#e39b2a 45%,#fff3c4 60%,#c97a18);--rc:var(--rL)}
+.rar-M{--rb:linear-gradient(135deg,#ffc2d8,#e0245e 45%,#ffd6e6 60%,#9a1040);--rc:var(--rM)}
+.rar-S{--rb:linear-gradient(135deg,#7af0ff,#ff7af0 35%,#fff27a 65%,#7affb0);--rc:var(--rS)}
 .card.hit .front{box-shadow:0 0 0 .5cqw var(--rc),0 0 7cqw color-mix(in srgb,var(--rc) 70%,transparent)}
 .body{position:absolute;inset:0;display:flex;flex-direction:column;gap:1.6cqw;padding:2.4cqw 3cqw 2.6cqw}
 .nm{height:12cqw;display:flex;align-items:center;flex:none}
@@ -96,7 +98,7 @@ h2,h3{margin:0}
 .ft{flex:none;display:flex;justify-content:space-between;font:500 3.3cqw/1 var(--fm);color:rgba(255,255,255,.55);letter-spacing:.04em}
 .holo,.glare{position:absolute;inset:0;pointer-events:none}
 .holo{opacity:0;mix-blend-mode:color-dodge;background:linear-gradient(115deg,transparent 15%,rgba(255,120,200,.55) 32%,rgba(120,220,255,.55) 46%,rgba(255,240,140,.55) 60%,transparent 78%);background-size:220% 220%;background-position:var(--mx) var(--my)}
-.rar-R .holo{opacity:.16}.rar-E .holo{opacity:.3}.rar-L .holo{opacity:.46}
+.rar-R .holo{opacity:.16}.rar-E .holo{opacity:.3}.rar-L .holo{opacity:.46}.rar-M .holo{opacity:.58}.rar-S .holo{opacity:.78}
 .glare{opacity:0;transition:opacity .2s;background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.3),transparent 46%)}
 .card[data-tilt]:hover .glare{opacity:1}
 .newb{position:absolute;top:17.5cqw;left:5.6cqw;padding:1cqw 2.4cqw;border-radius:99px;background:var(--gold);color:var(--goldtx);font:700 3cqw/1 var(--fm);text-transform:uppercase;letter-spacing:.08em}
