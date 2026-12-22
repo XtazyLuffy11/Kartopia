@@ -7443,11 +7443,58 @@ function frCodeHtml(){return FR.code?`<div class="frcode"><span class="mut small
 var chatP='',chatLast=0,chatT=0,chatBusy=false,chatBusyAt=0,chatN=0,chatTh='classic',chatThSet=0;
 const CHT=[['classic','Classique','#0e1022','rgba(246,196,69,.18)','#1c1f3d','#2a2e5a'],['ocean','Océan','#06232e','rgba(34,170,200,.28)','#0f3a4a','#1b6a80'],['foret','Forêt','#0b2016','rgba(80,190,110,.26)','#143824','#2a6a43'],['sunset','Coucher de soleil','#2a1020','rgba(255,120,70,.28)','#43203a','#8a3f55'],['nuit','Nuit étoilée','#070716','rgba(130,110,255,.30)','#17163a','#34307a'],['rose','Rose','#2a1024','rgba(255,110,170,.28)','#3f1c3a','#80345f'],['neon','Néon','#05060f','rgba(0,255,190,.20)','#101830','#00b894'],['charbon','Charbon','#111111','rgba(200,200,200,.20)','#222222','#444444'],['noel','Noël','#0c2b1b','rgba(215,45,55,.38)','#1c4a2f','#d23a3a'],['halloween','Halloween','#150a1f','rgba(255,125,0,.34)','#2c1642','#ff7a00'],['valentin','Saint-Valentin','#2d0f1f','rgba(255,60,115,.38)','#4a1830','#ff4d8d'],['paques','Pâques','#1f2c44','rgba(255,225,110,.30)','#2d4a55','#9be3b4']];
 var chPend=null;
+const CHMO={
+pumpkin:'<ellipse cx="12" cy="14" rx="9" ry="7.5" fill="#ff8a1f"/><path d="M12 7v14M7.5 8.5q-2 5.5 0 11M16.5 8.5q2 5.5 0 11" stroke="#d96a00" stroke-width=".8" fill="none"/><path d="M12 6.5c0-2 1-3 2.5-3.5" stroke="#6bb33a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M7.5 11l2.2 2.6-2.2.4zM16.5 11l-2.2 2.6 2.2.4z" fill="#2a1200"/><path d="M8 17q4 3 8 0" stroke="#2a1200" stroke-width="1.5" fill="none" stroke-linecap="round"/>',
+bat:'<path d="M12 8c1 0 1.5 1 2 1 1-2 4-3 8-2-1 1-1.5 2-1 4-1.5-.8-2.5-.6-3.5.6-.7-.8-1.6-.8-2.2-.1L12 13l-1.3.5c-.6-.7-1.5-.7-2.200.1-1-1.200-2-1.400-3.500-.6.5-2 0-3-1-4 4-1 7 0 8 2 .5 0 1-1 2-1z" fill="#a98ae0"/><circle cx="11" cy="9.500" r=".6" fill="#fff"/><circle cx="13" cy="9.500" r=".6" fill="#fff"/>',
+ghost:'<path d="M5 22V11a7 7 0 0 1 14 0v11l-2.300-2-2.400 2-2.300-2-2.300 2-2.400-2z" fill="#e8e8f5"/><circle cx="9.500" cy="11" r="1.400" fill="#2a2440"/><circle cx="14.500" cy="11" r="1.400" fill="#2a2440"/><ellipse cx="12" cy="15" rx="1.300" ry="1.800" fill="#2a2440"/>',
+spider:'<path d="M12 0v8" stroke="#bbb" stroke-width=".7"/><circle cx="12" cy="11" r="3" fill="#9a8ab8"/><path d="M9.500 9.500L5 6M9 11H4M9.500 12.500L5 16M14.500 9.500L19 6M15 11h5M14.500 12.500L19 16" stroke="#9a8ab8" stroke-width="1" fill="none"/>',
+moon:'<path d="M16 3a9 9 0 1 0 5 15A8 8 0 0 1 16 3z" fill="#f5e6a8"/>',
+star:'<path d="M12 2l2.600 6.500 7 .5-5.400 4.500 1.800 6.800L12 16.500 6 20.300l1.800-6.800L2.400 9l7-.5z" fill="#ffe27a"/>',
+heart:'<path d="M12 21s-8-5.200-8-11a4.500 4.500 0 0 1 8-2.800A4.500 4.500 0 0 1 20 10c0 5.800-8 11-8 11z" fill="#ff5c93"/>',
+heartw:'<path d="M12 21s-8-5.200-8-11a4.500 4.500 0 0 1 8-2.800A4.500 4.500 0 0 1 20 10c0 5.800-8 11-8 11z" fill="#ffc2d6"/>',
+arrow:'<path d="M3 21L20 4M20 4l-5 .5M20 4l-.5 5" stroke="#ffc2d6" stroke-width="1.600" fill="none" stroke-linecap="round"/><path d="M3 21l-1-4M3 21l4 1" stroke="#ffc2d6" stroke-width="1.600" fill="none" stroke-linecap="round"/>',
+flake:'<g stroke="#e8f4ff" stroke-width="1.600" stroke-linecap="round" fill="none"><path d="M12 2v20M3.300 7l17.400 10M3.300 17L20.700 7"/></g>',
+tree:'<path d="M12 2l6 8h-3.500l5 7H4.500l5-7H6z" fill="#3fa862"/><rect x="10.500" y="17" width="3" height="4" fill="#8a5a2b"/><circle cx="12" cy="7" r="1" fill="#ffe27a"/><circle cx="9" cy="14" r="1" fill="#ff6b6b"/><circle cx="15" cy="14" r="1" fill="#ffe27a"/>',
+gift:'<rect x="3" y="10" width="18" height="11" rx="1" fill="#d23a3a"/><rect x="10.500" y="10" width="3" height="11" fill="#f5d36b"/><rect x="3" y="14" width="18" height="2.500" fill="#f5d36b" opacity=".85"/><path d="M12 10c-3-5-7-2-4 0zM12 10c3-5 7-2 4 0z" fill="#f5d36b"/>',
+egg:'<ellipse cx="12" cy="13" rx="7" ry="9" fill="#ffd3e6"/><path d="M5.300 12q3.350 3 6.700 0t6.700 0" stroke="#7fd1ae" stroke-width="1.800" fill="none"/><circle cx="10" cy="17" r="1.200" fill="#ffe27a"/><circle cx="14.500" cy="17.500" r="1.200" fill="#9ad0ff"/>',
+bunny:'<ellipse cx="9" cy="6" rx="2" ry="5" fill="#f4eef8"/><ellipse cx="15" cy="6" rx="2" ry="5" fill="#f4eef8"/><ellipse cx="9" cy="6.500" rx=".9" ry="3.200" fill="#f5a9c4"/><ellipse cx="15" cy="6.500" rx=".9" ry="3.200" fill="#f5a9c4"/><circle cx="12" cy="15" r="6.500" fill="#f4eef8"/><circle cx="10" cy="14" r=".9" fill="#333"/><circle cx="14" cy="14" r=".9" fill="#333"/><path d="M11 17q1 1 2 0" stroke="#e58aa8" stroke-width="1" fill="none"/>',
+flower:'<g fill="#ffe27a"><circle cx="12" cy="6" r="3.500"/><circle cx="18" cy="11" r="3.500"/><circle cx="16" cy="18" r="3.500"/><circle cx="8" cy="18" r="3.500"/><circle cx="6" cy="11" r="3.500"/></g><circle cx="12" cy="13" r="3" fill="#ff9ac0"/>',
+bubble:'<circle cx="12" cy="12" r="8" fill="none" stroke="#9fe3f5" stroke-width="1.600"/><circle cx="9" cy="9" r="1.800" fill="#fff" opacity=".7"/>',
+fish:'<ellipse cx="10" cy="12" rx="8" ry="5" fill="#ff9f43"/><path d="M17 12l6-5v10z" fill="#ff9f43"/><circle cx="6.500" cy="11" r="1" fill="#222"/>',
+leaf:'<path d="M4 20C4 9 10 3 21 3c0 11-6 17-17 17z" fill="#6bd08a"/><path d="M4 20L17 7" stroke="#2d7a4a" stroke-width="1.200" fill="none"/>',
+pine:'<path d="M12 2l5 7h-3l4 6H6l4-6H7z" fill="#4cae6e"/><rect x="11" y="15" width="2" height="5" fill="#8a5a2b"/>',
+sun:'<circle cx="12" cy="12" r="5" fill="#ffd166"/><g stroke="#ffd166" stroke-width="1.800" stroke-linecap="round"><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.200 4.200l2.100 2.100M17.700 17.700l2.100 2.100M4.200 19.800l2.100-2.100M17.700 6.300l2.100-2.100"/></g>',
+bird:'<path d="M2 13q5-7 10 0q5-7 10 0" stroke="#ffb199" stroke-width="2" fill="none" stroke-linecap="round"/>',
+tri:'<path d="M12 3l9 16H3z" fill="none" stroke="#00e5b0" stroke-width="1.600"/>',
+ring:'<circle cx="12" cy="12" r="8" fill="none" stroke="#ff4dd2" stroke-width="1.600"/>',
+dot:'<circle cx="12" cy="12" r="2.500" fill="#cfcfcf"/>'
+};
+const CHPAT={
+halloween:[['pumpkin',6,8,1.3,-8,.55],['bat',84,10,1.2,8,.5],['ghost',96,72,1.2,6,.45],['spider',44,0,1.1,0,.45],['moon',50,62,.9,0,.4],['bat',10,86,.9,-10,.45],['star',128,40,.5,0,.4],['pumpkin',60,100,.8,10,.45]],
+noel:[['tree',8,10,1.3,0,.5],['flake',80,8,1,15,.55],['gift',92,64,1.1,6,.5],['star',52,52,.8,0,.5],['flake',20,84,.8,0,.45],['tree',64,92,.9,0,.4],['flake',122,100,.7,10,.45]],
+valentin:[['heart',8,10,1.2,-10,.5],['heartw',80,16,.9,12,.5],['arrow',56,56,1.3,0,.45],['heart',100,76,1,8,.5],['heartw',14,86,.8,-8,.45],['heart',66,100,.6,0,.45]],
+paques:[['egg',6,8,1.2,-10,.6],['bunny',84,8,1.2,6,.6],['flower',56,60,1,0,.55],['egg',100,76,1,10,.6],['flower',12,90,.8,0,.5],['bunny',62,100,.7,0,.45]],
+ocean:[['bubble',8,10,.9,0,.5],['fish',72,14,1.1,0,.5],['bubble',100,70,.7,0,.45],['fish',14,76,.9,180,.45],['bubble',60,56,.5,0,.4],['bubble',120,110,.8,0,.4]],
+foret:[['pine',8,8,1.3,0,.5],['leaf',80,12,1,20,.5],['pine',96,70,1.1,0,.45],['leaf',20,84,.9,-30,.45],['leaf',58,60,.7,60,.4]],
+sunset:[['sun',8,10,1.3,0,.45],['bird',80,14,1,0,.5],['bird',50,70,.8,0,.4],['bird',104,90,.9,0,.45],['sun',30,96,.6,0,.3]],
+nuit:[['star',10,10,.9,0,.55],['moon',78,12,1.2,0,.45],['star',60,60,.6,0,.5],['star',104,80,.8,0,.5],['star',20,90,.5,0,.45],['star',126,40,.4,0,.4]],
+rose:[['flower',8,10,1.1,0,.4],['heartw',84,16,.8,10,.4],['flower',70,70,.9,0,.35],['heartw',16,88,.7,-10,.4]],
+neon:[['tri',10,10,1.1,0,.5],['ring',84,16,1,0,.5],['tri',96,76,1,180,.45],['ring',20,86,.8,0,.45]],
+charbon:[['dot',10,10,1,0,.5],['dot',70,40,.8,0,.4],['dot',30,80,1,0,.45],['dot',100,100,.7,0,.4]]
+};
+const CHIMG={};
+function chatPatternUrl(id){
+  const p=CHPAT[id];if(!p)return 'none';
+  if(CHIMG[id])return CHIMG[id];
+  const W=150,items=p.map(([m,x,y,s,r,o])=>`<g transform="translate(${x} ${y}) rotate(${r} ${12*s} ${12*s}) scale(${s})" opacity="${o}">${CHMO[m]}</g>`).join('');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${W}" viewBox="0 0 ${W} ${W}">${items}</svg>`;
+  return CHIMG[id]='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+}
 function chatOkPaint(){const b=document.getElementById('chok');if(b)b.hidden=!chPend}
 function chatApplyTheme(id,preview){
   const t=CHT.find(x=>x[0]===id)||CHT[0];if(!preview){chatTh=t[0];chPend=null}
   const sh=document.querySelector('.sheet.chat');if(!sh)return;
-  sh.style.setProperty('--cl-bg',t[2]);sh.style.setProperty('--cl-me',t[3]);sh.style.setProperty('--cl-th',t[4]);sh.style.setProperty('--cl-ln',t[5]);
+  sh.style.setProperty('--cl-bg',t[2]);sh.style.setProperty('--cl-img',chatPatternUrl(t[0]));sh.style.setProperty('--cl-me',t[3]);sh.style.setProperty('--cl-th',t[4]);sh.style.setProperty('--cl-ln',t[5]);
   document.querySelectorAll('[data-act="chtheme"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===t[0])));
   const l=document.getElementById('chthn');if(l)l.textContent=t[1];
 }
