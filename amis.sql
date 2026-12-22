@@ -181,6 +181,7 @@ create table if not exists public.friend_msgs (
 );
 create index if not exists friend_msgs_ab on public.friend_msgs (a, b, id);
 create index if not exists friend_msgs_ba on public.friend_msgs (b, a, id);
+alter table public.friend_msgs add column if not exists sys boolean not null default false;
 alter table public.friend_msgs enable row level security;
 revoke all on public.friend_msgs from anon, authenticated;
 
@@ -195,15 +196,16 @@ begin
   insert into public.friend_msgs (a, b, body) values (me, t, v_body);
 end $$;
 
+drop function if exists public.msg_list(text, bigint);
 create or replace function public.msg_list(p_pseudo text, p_after bigint default 0)
-returns table (id bigint, mine boolean, body text, created_at timestamptz) language plpgsql stable security definer set search_path = public as $$
+returns table (id bigint, mine boolean, body text, created_at timestamptz, sys boolean) language plpgsql stable security definer set search_path = public as $$
 declare me uuid := auth.uid(); t uuid := public._pid(p_pseudo);
 begin
   if me is null or t is null then return; end if;
   if not exists (select 1 from public.friend_links where status = 'accepted' and ((a = me and b = t) or (a = t and b = me))) then return; end if;
   return query
     select * from (
-      select m.id, (m.a = me) as mine, m.body, m.created_at from public.friend_msgs m
+      select m.id, (m.a = me) as mine, m.body, m.created_at, m.sys from public.friend_msgs m
        where ((m.a = me and m.b = t) or (m.a = t and m.b = me)) and m.id > coalesce(p_after, 0)
        order by m.id desc limit 100) x
     order by x.id;
@@ -233,6 +235,7 @@ returns table (pseudo text, avatar int, n bigint, last_body text, last_at timest
     left join public.friend_reads r on r.me = auth.uid() and r.other = m.a
    where m.b = auth.uid()
      and m.id > coalesce(r.last_id, 0)
+     and not m.sys
      and exists (select 1 from public.friend_links l where l.status = 'accepted' and ((l.a = m.a and l.b = m.b) or (l.a = m.b and l.b = m.a)))
    group by p.pseudo, p.avatar
    order by max(m.id) desc
@@ -240,13 +243,13 @@ $$;
 
 create or replace function public.msg_read(p_pseudo text)
 returns void language plpgsql security definer set search_path = public as $$
-declare me uuid := auth.uid(); t uuid := public._pid(p_pseudo); mx bigint;
+declare v_me uuid := auth.uid(); v_t uuid := public._pid(p_pseudo); v_mx bigint;
 begin
-  if me is null or t is null then return; end if;
-  select max(id) into mx from public.friend_msgs where a = t and b = me;
-  if mx is null then return; end if;
-  insert into public.friend_reads (me, other, last_id) values (me, t, mx)
-  on conflict (me, other) do update set last_id = greatest(public.friend_reads.last_id, excluded.last_id);
+  if v_me is null or v_t is null then return; end if;
+  select max(m.id) into v_mx from public.friend_msgs m where m.a = v_t and m.b = v_me;
+  if v_mx is null then return; end if;
+  insert into public.friend_reads as r (me, other, last_id) values (v_me, v_t, v_mx)
+  on conflict on constraint friend_reads_pkey do update set last_id = greatest(r.last_id, excluded.last_id);
 end $$;
 
 revoke execute on function public.msg_unread() from public, anon;
@@ -274,17 +277,22 @@ begin
   return r;
 end $$;
 
-create or replace function public.chat_theme_set(p_pseudo text, p_theme text)
+drop function if exists public.chat_theme_set(text, text);
+create or replace function public.chat_theme_set(p_pseudo text, p_theme text, p_label text default null)
 returns void language plpgsql security definer set search_path = public as $$
-declare me uuid := auth.uid(); t uuid := public._pid(p_pseudo);
+declare v_me uuid := auth.uid(); v_t uuid := public._pid(p_pseudo); v_name text; v_old text; v_lab text := left(btrim(coalesce(p_label, p_theme)), 30);
 begin
-  if me is null or t is null then raise exception 'not_found'; end if;
-  if not exists (select 1 from public.friend_links where status = 'accepted' and ((a = me and b = t) or (a = t and b = me))) then raise exception 'not_friends'; end if;
-  insert into public.friend_themes (lo, hi, theme) values (least(me, t), greatest(me, t), p_theme)
-  on conflict (lo, hi) do update set theme = excluded.theme, updated_at = now();
+  if v_me is null or v_t is null then raise exception 'not_found'; end if;
+  if not exists (select 1 from public.friend_links l where l.status = 'accepted' and ((l.a = v_me and l.b = v_t) or (l.a = v_t and l.b = v_me))) then raise exception 'not_friends'; end if;
+  select f.theme into v_old from public.friend_themes f where f.lo = least(v_me, v_t) and f.hi = greatest(v_me, v_t);
+  if v_old is not distinct from p_theme then return; end if;
+  insert into public.friend_themes (lo, hi, theme) values (least(v_me, v_t), greatest(v_me, v_t), p_theme)
+  on conflict on constraint friend_themes_pkey do update set theme = excluded.theme, updated_at = now();
+  select pseudo into v_name from public.profiles where user_id = v_me;
+  insert into public.friend_msgs (a, b, body, sys) values (v_me, v_t, left(coalesce(v_name, 'Un joueur') || ' a changé le thème en ' || v_lab, 500), true);
 end $$;
 
 revoke execute on function public.chat_theme_get(text) from public, anon;
-revoke execute on function public.chat_theme_set(text, text) from public, anon;
+revoke execute on function public.chat_theme_set(text, text, text) from public, anon;
 grant execute on function public.chat_theme_get(text) to authenticated;
-grant execute on function public.chat_theme_set(text, text) to authenticated;
+grant execute on function public.chat_theme_set(text, text, text) to authenticated;
