@@ -17,9 +17,55 @@ create index if not exists friend_links_b on public.friend_links (b);
 alter table public.friend_links enable row level security;
 revoke all on public.friend_links from anon, authenticated;
 
+-- Code ami : #123456, unique par joueur, généré automatiquement.
+alter table public.profiles add column if not exists fcode text;
+create unique index if not exists profiles_fcode_key on public.profiles (fcode);
+
+create or replace function public._newcode()
+returns text language plpgsql volatile as $$
+declare c text;
+begin
+  loop
+    c := lpad((floor(random() * 900000) + 100000)::int::text, 6, '0');
+    exit when not exists (select 1 from public.profiles where fcode = c);
+  end loop;
+  return c;
+end $$;
+revoke execute on function public._newcode() from public, anon, authenticated;
+
+create or replace function public._setcode()
+returns trigger language plpgsql as $$
+begin
+  if new.fcode is null then new.fcode := public._newcode(); end if;
+  return new;
+end $$;
+drop trigger if exists profiles_setcode on public.profiles;
+create trigger profiles_setcode before insert on public.profiles for each row execute function public._setcode();
+
+update public.profiles set fcode = public._newcode() where fcode is null;
+
+create or replace function public.my_fcode()
+returns text language plpgsql security definer set search_path = public as $$
+declare c text;
+begin
+  if auth.uid() is null then return null; end if;
+  select fcode into c from public.profiles where user_id = auth.uid();
+  if c is null and exists (select 1 from public.profiles where user_id = auth.uid()) then
+    c := public._newcode();
+    update public.profiles set fcode = c where user_id = auth.uid();
+  end if;
+  return c;
+end $$;
+revoke execute on function public.my_fcode() from public, anon;
+grant execute on function public.my_fcode() to authenticated;
+
+-- Retrouve un joueur par pseudo exact OU par code (#123456).
 create or replace function public._pid(p text)
 returns uuid language sql stable security definer set search_path = public as $$
-  select user_id from public.profiles where lower(pseudo) = lower(btrim(coalesce(p, '')))
+  select user_id from public.profiles
+   where case when btrim(coalesce(p, '')) ~ '^#[0-9]{6}$'
+              then fcode = substr(btrim(p), 2)
+              else lower(pseudo) = lower(btrim(coalesce(p, ''))) end
 $$;
 revoke execute on function public._pid(text) from public, anon, authenticated;
 

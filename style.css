@@ -558,3 +558,5 @@ h2,h3{margin:0}
 @media(max-width:560px){.frr{flex-wrap:wrap}.frb{flex:1 1 100%;justify-content:flex-start}}
 .btn.sm{min-height:34px}
 @media(min-width:701px){.tab{padding:12px 10px;font-size:14px}.tab .n{margin-left:4px}.gsearch{width:140px}}
+
+.frcode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}.frcode b{font:800 20px var(--fm);letter-spacing:.06em;color:var(--gold,#f6c445)}.frcode .btn{margin-left:auto}

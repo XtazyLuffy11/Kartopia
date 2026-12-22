@@ -7323,7 +7323,7 @@ async function cloudSession(session){
   const u=session&&session.user||null;cloudReady=true;
   if(u&&cloudUser&&u.id===cloudUser.id){cloudUser=u;acctBtn();return}
   cloudUser=u;
-  if(!u){FR.rows=null;frBadge();remoteRef=null;cloudProfile=undefined;lsSet('kartopia.pseudo',null);lsSet('kartopia.gb',null);lsSet('kartopia.rich',null);gbc={};RICH.rows=null;RICH.me=null;acctBtn();return}
+  if(!u){FR.rows=null;FR.code='';frBadge();remoteRef=null;cloudProfile=undefined;lsSet('kartopia.pseudo',null);lsSet('kartopia.gb',null);lsSet('kartopia.rich',null);gbc={};RICH.rows=null;RICH.me=null;acctBtn();return}
   if(recovering){remoteRef=null;acctBtn();return}
   await loadProfile();
   const r=await cloudPull();
@@ -7413,10 +7413,10 @@ const FR={rows:null,busy:false,t:0,err:'',msg:'',kind:''};
 const frOk=()=>!!(sb&&cloudUser&&hasPseudo());
 function frBadge(){const n=(FR.rows||[]).filter(r=>r.kind==='incoming').length;const e=document.getElementById('n-fr');if(e){e.textContent=n?'● '+n:'';e.style.color=n?'var(--gold)':''}}
 async function loadFriends(force){
-  if(!frOk()){FR.rows=null;frBadge();return}
+  if(!frOk()){FR.rows=null;FR.code='';frBadge();return}
   if(FR.busy||(!force&&Date.now()-FR.t<8000))return;
   FR.busy=true;
-  try{const{data,error}=await sb.rpc('friends_list');if(error)throw error;FR.rows=(data||[]).map(r=>({pseudo:String(r.pseudo),avatar:r.avatar==null?null:+r.avatar,kind:String(r.kind)}));FR.err='';FR.t=Date.now()}
+  try{const{data,error}=await sb.rpc('friends_list');if(error)throw error;FR.rows=(data||[]).map(r=>({pseudo:String(r.pseudo),avatar:r.avatar==null?null:+r.avatar,kind:String(r.kind)}));FR.err='';FR.t=Date.now();try{const c=await sb.rpc('my_fcode');if(!c.error&&c.data)FR.code=String(c.data)}catch(_){}}
   catch(e){FR.err=/function|schema cache|find/i.test(String(e&&e.message||''))?'setup':'net'}
   FR.busy=false;frBadge();if(ui.tab==='friends')paintFriends();
 }
@@ -7437,12 +7437,13 @@ function friendsInner(){
   if(bl.length)h+=sec('Joueurs bloqués',bl.length,bl.map(r=>frRow(r,frBtn('unblock',r.pseudo,'Débloquer'))).join(''));
   return h;
 }
-function paintFriends(){const b=document.getElementById('frbox');if(b)b.innerHTML=friendsInner()}
+function frCodeHtml(){return FR.code?`<div class="frcode"><span class="mut small">Ton code ami</span><b>#${esc2(FR.code)}</b><button type="button" class="btn sm" data-act="frcopy">Copier</button></div>`:''}
+function paintFriends(){const b=document.getElementById('frbox');if(b)b.innerHTML=friendsInner();const c=document.getElementById('frcode');if(c)c.innerHTML=frCodeHtml()}
 function frMsg(t,kind){FR.msg=t;FR.kind=kind||'';const e=document.getElementById('frmsg');if(e){e.textContent=t;e.style.color=kind==='ok'?'#4be07a':'#ff9a8a'}}
 function viewFriends(){
   loadFriends();
   const can=frOk();
-  return `<div class="stack"><section class="panel"><h2>Amis</h2><p class="mut small" style="margin:4px 0 0">Ajoute des joueurs avec leur pseudo, accepte les demandes ou bloque ceux que tu ne veux pas voir.</p>${can?`<div class="fradd"><input id="fradd" type="text" maxlength="16" placeholder="Pseudo de ton ami" autocomplete="off" spellcheck="false" aria-label="Pseudo de ton ami"><button class="btn pri" data-act="fradd">Ajouter</button></div><p id="frmsg" class="small" style="margin:8px 2px 0;font-weight:600;min-height:1.2em;color:${FR.kind==='ok'?'#4be07a':'#ff9a8a'}">${esc2(FR.msg)}</p>`:''}<div id="frbox">${friendsInner()}</div></section></div>`;
+  return `<div class="stack"><section class="panel"><h2>Amis</h2><p class="mut small" style="margin:4px 0 0">Ajoute des joueurs avec leur pseudo exact ou leur code ami, accepte les demandes ou bloque ceux que tu ne veux pas voir.</p>${can?`<div id="frcode">${frCodeHtml()}</div><div class="fradd"><input id="fradd" type="text" maxlength="16" placeholder="Pseudo ou code (#123456)" autocomplete="off" spellcheck="false" aria-label="Pseudo ou code ami"><button class="btn pri" data-act="fradd">Ajouter</button></div><p id="frmsg" class="small" style="margin:8px 2px 0;font-weight:600;min-height:1.2em;color:${FR.kind==='ok'?'#4be07a':'#ff9a8a'}">${esc2(FR.msg)}</p>`:''}<div id="frbox">${friendsInner()}</div></section></div>`;
 }
 function ensurePseudo(){if(cloudUser&&cloudProfile===null&&!modalBusy()&&!recovering)pseudoModal()}
 function pseudoModal(msg,kind){
@@ -7492,15 +7493,20 @@ Object.assign(actions,{
   async fradd(){
     if(!frOk())return;
     const inp=document.getElementById('fradd');const v=((inp||{}).value||'').trim().replace(/\s+/g,' ');
-    if(!PSEUDO_RE.test(v)){frMsg('Écris le pseudo exact de ton ami (3 à 16 caractères).');return}
+    const isCode=/^#\d{6}$/.test(v);
+    if(!isCode&&!PSEUDO_RE.test(v)){frMsg('Écris le pseudo exact de ton ami ou son code (#123456).');return}
     try{
       const{data,error}=await sb.rpc('friend_request',{p_pseudo:v});if(error)throw error;
       if(inp)inp.value='';
-      frMsg(data==='accepted'?v+' est maintenant ton ami !':'Demande envoyée à '+v,'ok');await loadFriends(true);
+      frMsg(data==='accepted'?(isCode?'Vous êtes maintenant amis !':v+' est maintenant ton ami !'):(isCode?'Demande envoyée !':'Demande envoyée à '+v),'ok');await loadFriends(true);
     }catch(e){
       const m=String(e&&e.message||'');
-      frMsg(/not_found/.test(m)?'Aucun joueur avec ce pseudo.':/self/.test(m)?'C’est ton propre pseudo !':/already_friends/.test(m)?'Vous êtes déjà amis.':/already_pending/.test(m)?'Demande déjà envoyée.':/blocked_by_you/.test(m)?'Tu as bloqué ce joueur : débloque-le d’abord.':/too_many/.test(m)?'Trop de demandes en attente.':/function|schema cache|find/i.test(m)?'Les amis ne sont pas encore installés sur le serveur.':'Connexion impossible, réessaie.');
+      frMsg(/not_found/.test(m)?'Aucun joueur avec ce pseudo ou ce code.':/self/.test(m)?'C’est ton propre pseudo !':/already_friends/.test(m)?'Vous êtes déjà amis.':/already_pending/.test(m)?'Demande déjà envoyée.':/blocked_by_you/.test(m)?'Tu as bloqué ce joueur : débloque-le d’abord.':/too_many/.test(m)?'Trop de demandes en attente.':/function|schema cache|find/i.test(m)?'Les amis ne sont pas encore installés sur le serveur.':'Connexion impossible, réessaie.');
     }
+  },
+  async frcopy(){
+    if(!FR.code)return;const t='#'+FR.code;
+    try{await navigator.clipboard.writeText(t);frMsg('Code copié : '+t,'ok')}catch(_){frMsg('Ton code ami : '+t,'ok')}
   },
   async frdo(d){
     if(!frOk())return;
