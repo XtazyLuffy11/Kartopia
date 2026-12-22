@@ -7293,10 +7293,11 @@ async function cloudPull(){
   if(!sb||!cloudUser)return 'off';
   const {data,error}=await sb.from('saves').select('data,mt').eq('user_id',cloudUser.id).maybeSingle();
   if(error)return 'error';
-  if(!data)return 'none';
+  let linked='';try{linked=localStorage.getItem(LINKK)||''}catch(e){}
+  if(!data)return linked&&linked!==cloudUser.id?'foreign':'none';
   const r=data.data;
   if(!(r&&r.v===1))return 'same';
-  let linked='';try{linked=localStorage.getItem(LINKK)||''}catch(e){}
+  if(linked&&linked!==cloudUser.id){applyRemote(r);setLink();return 'pulled'}
   if(linked!==cloudUser.id){
     if((+data.mt||0)===(state.mt||0)){setLink();return 'same'}
     cloudChoice=r;return 'choose';
@@ -7330,7 +7331,8 @@ async function cloudSession(session){
   const r=await cloudPull();
   if(r==='choose'){remoteRef=null;choiceModal();acctBtn();return}
   remoteRef=cloudAdapter();
-  if(r==='none'||r==='pulled'||r==='same')setLink();
+  if(r==='foreign'){applyRemote({});toast('Nouveau compte : progression vierge','gold')}
+  if(r==='none'||r==='pulled'||r==='same'||r==='foreign')setLink();
   if(r==='pulled')toast('Sauvegarde du compte chargée','gold');
   else if(r==='error'){toast('Connexion au serveur impossible : sauvegarde en ligne en pause','')}
   else if(state.mt>0){remoteDirty=true;scheduleRemote()}
@@ -7733,7 +7735,15 @@ Object.assign(actions,{
   async acup(){if(cloudBusy)return;const c=await acCreds();if(!c)return;cloudBusy=true;try{const{data,error}=await sb.auth.signUp(c);if(error)throw error;if(data.session){await cloudSession(data.session);if(!modalBusy()){closeModal();toast('Compte créé','gold')}}else acctModal('Compte créé : confirme ton e-mail (lien reçu), puis connecte-toi','ok')}catch(e){acctModal(acErr(e))}cloudBusy=false},
   kpcloud(){const r=cloudChoice;if(!r)return;cloudChoice=null;applyRemote(r);setLink();remoteRef=cloudAdapter();closeModal();toast('Sauvegarde du compte chargée','gold');syncBests();ensurePseudo()},
   kplocal(){const r=cloudChoice;if(!r)return;cloudChoice=null;try{localStorage.setItem('kartopia.cloud.backup',JSON.stringify(r))}catch(e){}setLink();remoteRef=cloudAdapter();save(true);closeModal();toast('Sauvegarde de cet appareil envoyée au compte','gold');syncBests();ensurePseudo()},
-  async acout(){cloudChoice=null;try{await sb.auth.signOut()}catch(e){}cloudSession(null);closeModal();toast('Déconnecté','')}
+  async acout(){
+    cloudChoice=null;
+    try{if(remoteDirty&&remoteRef)await pushRemote()}catch(e){}
+    try{await sb.auth.signOut()}catch(e){}
+    cloudSession(null);
+    try{localStorage.removeItem(LINKK)}catch(e){}
+    applyRemote({});
+    closeModal();toast('Déconnecté','')
+  }
 });
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&chatP)chatPoll()});window.addEventListener('focus',()=>{if(chatP)chatPoll()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='fradd'){e.preventDefault();actions.fradd()}else if(e.key==='Enter'&&e.target&&e.target.id==='chatin'){e.preventDefault();actions.chatsend()}});
