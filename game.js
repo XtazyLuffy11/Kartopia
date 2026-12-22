@@ -7450,7 +7450,7 @@ function chatAdd(rows){
 async function chatPoll(){
   if(!document.getElementById('chatlog')||!chatP){clearInterval(chatT);chatT=0;chatP='';return}
   if(chatBusy||document.visibilityState!=='visible')return;chatBusy=true;
-  try{const{data,error}=await sb.rpc('msg_list',{p_pseudo:chatP,p_after:chatLast});if(error)throw error;chatAdd(data||[]);const st=document.getElementById('chatst');if(st)st.textContent=''}
+  try{const{data,error}=await sb.rpc('msg_list',{p_pseudo:chatP,p_after:chatLast});if(error)throw error;chatAdd(data||[])}
   catch(e){const st=document.getElementById('chatst');if(st)st.textContent=/function|schema cache|find/i.test(String(e&&e.message||''))?'La discussion n’est pas installée (relance amis.sql dans Supabase).':'Connexion perdue…'}
   chatBusy=false;
 }
@@ -7530,7 +7530,7 @@ Object.assign(actions,{
     const i=document.getElementById('chatin');if(!i||!chatP||!frOk())return;
     const v=i.value.trim();if(!v)return;i.value='';
     try{const{error}=await sb.rpc('msg_send',{p_pseudo:chatP,p_body:v});if(error)throw error;chatPoll()}
-    catch(e){i.value=v;const st=document.getElementById('chatst');if(st){const m=String(e&&e.message||'');st.textContent=/too_fast/.test(m)?'Doucement, trop de messages d’un coup.':/not_friends/.test(m)?'Vous n’êtes plus amis.':/function|schema cache|find/i.test(m)?'La discussion n’est pas installée (relance amis.sql dans Supabase).':'Message non envoyé, réessaie.'}}
+    catch(e){i.value=v;const st=document.getElementById('chatst');if(st){const m=String(e&&e.message||'');st.textContent=/too_fast/.test(m)?'Doucement, trop de messages d’un coup.':/not_friends/.test(m)?'Vous n’êtes plus amis.':/function|schema cache|find/i.test(m)?'La discussion n’est pas installée (relance amis.sql dans Supabase).':'Message non envoyé : '+m.slice(0,80)}}
   },
   async frcopy(){
     if(!FR.code)return;const t='#'+FR.code;

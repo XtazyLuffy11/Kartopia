@@ -186,13 +186,13 @@ revoke all on public.friend_msgs from anon, authenticated;
 
 create or replace function public.msg_send(p_pseudo text, p_body text)
 returns void language plpgsql security definer set search_path = public as $$
-declare me uuid := auth.uid(); t uuid := public._pid(p_pseudo); b text := btrim(coalesce(p_body, ''));
+declare me uuid := auth.uid(); t uuid := public._pid(p_pseudo); v_body text := btrim(coalesce(p_body, ''));
 begin
   if me is null or t is null then raise exception 'not_found'; end if;
-  if char_length(b) < 1 or char_length(b) > 500 then raise exception 'bad_body'; end if;
+  if char_length(v_body) < 1 or char_length(v_body) > 500 then raise exception 'bad_body'; end if;
   if not exists (select 1 from public.friend_links where status = 'accepted' and ((a = me and b = t) or (a = t and b = me))) then raise exception 'not_friends'; end if;
   if (select count(*) from public.friend_msgs where a = me and created_at > now() - interval '10 seconds') >= 8 then raise exception 'too_fast'; end if;
-  insert into public.friend_msgs (a, b, body) values (me, t, b);
+  insert into public.friend_msgs (a, b, body) values (me, t, v_body);
 end $$;
 
 create or replace function public.msg_list(p_pseudo text, p_after bigint default 0)
