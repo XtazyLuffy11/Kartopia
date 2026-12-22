@@ -610,3 +610,9 @@ h2,h3{margin:0}
 .tdq b{min-width:20px;text-align:center}
 .tdsum{display:grid;gap:8px;margin:12px 0 6px}
 @media(max-width:520px){.tdcoins{grid-template-columns:1fr}}
+
+.sheet.wide{max-width:min(980px,96vw);display:block;max-height:92vh;overflow:auto}
+.detr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:20px 0 10px;font-size:16px}
+.detg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.detc{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.detc>b{font-variant-numeric:tabular-nums}

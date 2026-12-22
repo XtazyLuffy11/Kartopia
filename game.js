@@ -774,6 +774,7 @@ function beast2(x){
 function ent2(x){
   const {R,h,glow,lg,rg,ID,card,nm,rar,key}=x;let s='';
   const C=(a,b)=>lg('e'+a,[[0,a],[1,b]],.2,0,.8,1);
+  if(card.gen)return entProc(x);
   if(nm.includes('aion')){ /* étoile forgée en vaisseau */
     s+=`<circle cx="100" cy="68" r="56" fill="${rg('s1',[[0,'#fff6c8',1],[.4,hsl(h,95,66),.55],[1,hsl(h,95,50),0]])}"/>`;
     for(let i=0;i<12;i++){const a=i*30*Math.PI/180;s+=`<path d="M${f1(100+Math.cos(a)*18)} ${f1(68+Math.sin(a)*18)} L${f1(100+Math.cos(a)*(i%2?44:62))} ${f1(68+Math.sin(a)*(i%2?44:62))}" stroke="#fff6c8" stroke-width="${i%2?1:2}" opacity=".7"/>`}
@@ -907,7 +908,7 @@ function viewShop(){
   let h='<div class="stack"><div class="packs">';
   for(const s of SETS){
     const own=ownedIn(s),p=own/s.total*100;
-    h+=`<article class="pk" style="--a:${s.a}"><div class="pkart">${packVisual(s)}</div><div><h3>${esc(s.name)}</h3><p>${esc(s.tag)}</p></div><div class="pm"><div class="meta"><span>${own}/${s.total} cartes</span><span>${Math.round(p)} %</span></div><div class="bar"><i style="width:${p}%"></i></div></div><div class="btns">${state.free.n>0?`<button class="btn free" data-act="open" data-set="${s.key}" data-free="1">Booster offert <span class="mono">×${state.free.n}</span></button>`:''}<button class="btn pri" data-act="open" data-set="${s.key}"${state.coins<PACK?' disabled':''}>Acheter · ${PACK} <i class="coin"></i></button></div></article>`;
+    h+=`<article class="pk" style="--a:${s.a}"><div class="pkart">${packVisual(s)}</div><div><h3>${esc(s.name)}</h3><p>${esc(s.tag)}</p></div><div class="pm"><div class="meta"><span>${own}/${s.total} cartes</span><span>${Math.round(p)} %</span></div><div class="bar"><i style="width:${p}%"></i></div></div><div class="btns">${state.free.n>0?`<button class="btn free" data-act="open" data-set="${s.key}" data-free="1">Booster offert <span class="mono">×${state.free.n}</span></button>`:''}<button class="btn pri" data-act="open" data-set="${s.key}"${state.coins<PACK?' disabled':''}>Acheter · ${PACK} <i class="coin"></i></button></div><div class="btns"><button class="btn sm" data-act="setdet" data-set="${s.key}">Détail des cartes et chances</button></div></article>`;
   }
   h+='</div>'+ratesPanel();
   h+=`<section class="panel"><div class="stats"><div><b>${fmt(state.opened)}</b><span>boosters ouverts</span></div><div><b>${uniqueOwned()}/${ALLIDS.length}</b><span>cartes différentes</span></div><div><b>${fmt(state.sold)}</b><span>ventes au marché</span></div><div><b>${fmt(state.earned)}</b><span>pièces gagnées en ventes</span></div></div></section></div>`;
@@ -7967,6 +7968,17 @@ function openCard(id,sell){
   if(sell)sellInfo();
   if(ui.tab==='tcg'&&ui.ts==='col')render();
 }
+function setDetail(key){
+  const s=SET[key];if(!s)return;
+  let h=`<div class="sheet wide" role="dialog" aria-modal="true" aria-label="Détail de ${esc(s.name)}"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div class="minfo" style="width:100%"><p class="eyebrow">${s.total} cartes</p><h2>${esc(s.name)}</h2><p class="mut small" style="margin:0">Chance de tirer chaque carte, par carte tirée, et d'en trouver au moins une dans un booster de 5.</p>`;
+  for(const k of s.present){
+    const L=s.list.filter(c=>c.r===k);if(!L.length)continue;
+    const p=slotP(L[0]);
+    h+=`<h3 class="detr"><span class="rg" style="background:var(--r${k})"></span>${RAR[k].name} <span class="mut small">· ${L.length} carte${L.length>1?'s':''} · ${pc(p.each*100*L.length,2)} % au total</span></h3><div class="detg">${L.map(c=>{const q=slotP(c);return `<div class="detc">${cardHTML(c,{sil:false,tilt:false})}<b>${pc(q.each*100,3)} %</b><span class="mut small">${have(c.id)?'possédée':'manquante'}</span></div>`}).join('')}</div>`;
+  }
+  h+='</div></div>';
+  showModal(h);
+}
 function sellInfo(){
   const inp=$('#price');if(!inp)return;
   const price=Math.max(0,Math.floor(+inp.value||0)),val=value(inp.dataset.id),info=$('#sellinfo');
@@ -8011,6 +8023,7 @@ const actions={
   colmore(){ui.colN=(ui.colN||48)+96;render()},
   f(d,el){ui[d.k]=d.v;if(d.k==='setF'||d.k==='stF'||d.k==='rarF')ui.colN=48;render();const n=document.querySelector(`[data-act="f"][data-k="${d.k}"][data-v="${d.v}"]`);if(n)n.focus()},
   card(d){openCard(d.id,false)},
+  setdet(d){setDetail(d.set)},
   closemodal(){closeModal()},
   sellform(d){openCard(d.id,true)},
   openback(d){openCard(d.id,false)},
