@@ -7,7 +7,7 @@ create or replace function public.set_avatar(p int)
 returns void language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then return; end if;
-  if p is null or p < 0 or p > 99 then return; end if;
+  if p is null or p < 0 or p > 255 then return; end if;
   update public.profiles set avatar = p where user_id = auth.uid();
 end $$;
 
