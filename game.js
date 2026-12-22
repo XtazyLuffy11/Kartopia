@@ -134,9 +134,9 @@ function sanitize(){
   const o=state.orph=state.orph||{cards:{},listings:[]};
   for(const k of Object.keys(state.cards||{}))if(!CARDS[k]){o.cards[k]=(o.cards[k]||0)+state.cards[k];delete state.cards[k]}
   for(const k of Object.keys(o.cards))if(CARDS[k]){state.cards[k]=(state.cards[k]||0)+o.cards[k];delete o.cards[k]}
-  const keep=[];for(const l of state.listings||[]){if(l&&CARDS[l.cardId])keep.push(l);else if(l)o.listings.push(l)}
-  state.listings=keep;
-  o.listings=o.listings.filter(l=>{if(CARDS[l.cardId]){state.listings.push(l);return false}return true});
+  /* Le marché est maintenant en ligne : les anciennes annonces locales reviennent dans la collection. */
+  for(const l of (state.listings||[]).concat(o.listings||[]))if(l&&l.cardId){if(CARDS[l.cardId])state.cards[l.cardId]=(state.cards[l.cardId]||0)+1;else o.cards[l.cardId]=(o.cards[l.cardId]||0)+1}
+  state.listings=[];o.listings=[];
   for(const k of Object.keys(state.isNew||{}))if(!CARDS[k])delete state.isNew[k];
   state.log=(state.log||[]).filter(e=>e&&(e.k==='bonus'?!!SET[e.set]:!!CARDS[e.id]));
 }
@@ -147,7 +147,7 @@ ensureCote();
 const CARDS_ON=false;
 const ui={tab:CARDS_ON?'shop':'games',setF:'all',stF:'all',rarF:'all'};
 try{const u=JSON.parse(localStorage.getItem('kartopia.ui')||'null');
-  if(u&&(CARDS_ON?['shop','col','games','board','cards','casino','farming','words','bonus','market','rank','friends']:['games','board','cards','casino','farming','words','bonus','rank','friends']).includes(u.tab)){ui.tab=u.tab;if((u.tab==='games'||u.tab==='words'||u.tab==='board'||u.tab==='cards'||u.tab==='casino')&&['dice','inv','snake','brick','pong','glide','rocks','blocks','cross','maze','memo','mine','c4','ttt','hang','mole','run','shoot','sok','bomb','def','pin','orb','pipe','chef','navy','cword','arrow','wsearch','garden','sudoku','lock','checkers','chess','wordle','anag','cryp','slide','lights','cats','mahj','soli','war','slots','roul','bj','hilo','vpok','keno','grat','dice','riff','plko','horse','coin','crash','bingo','wheel','pusher','claw'].includes(u.game))ui.game=u.game;else if(typeof u.game==='string'&&/^[a-z0-9]{2,12}$/.test(u.game))ui._g=u.game}}catch(e){}
+  if(u&&(CARDS_ON?['shop','col','games','board','cards','casino','farming','words','bonus','market','rank','friends','tcg']:['games','board','cards','casino','farming','words','bonus','rank','friends','tcg']).includes(u.tab)){ui.tab=u.tab;if((u.tab==='games'||u.tab==='words'||u.tab==='board'||u.tab==='cards'||u.tab==='casino')&&['dice','inv','snake','brick','pong','glide','rocks','blocks','cross','maze','memo','mine','c4','ttt','hang','mole','run','shoot','sok','bomb','def','pin','orb','pipe','chef','navy','cword','arrow','wsearch','garden','sudoku','lock','checkers','chess','wordle','anag','cryp','slide','lights','cats','mahj','soli','war','slots','roul','bj','hilo','vpok','keno','grat','dice','riff','plko','horse','coin','crash','bingo','wheel','pusher','claw'].includes(u.game))ui.game=u.game;else if(typeof u.game==='string'&&/^[a-z0-9]{2,12}$/.test(u.game))ui._g=u.game}}catch(e){}
 const qty=id=>state.cards[id]||0;
 const listedOf=id=>state.listings.reduce((a,l)=>a+(l.cardId===id?1:0),0);
 const have=id=>qty(id)>0||listedOf(id)>0;
@@ -396,6 +396,7 @@ function updateTabs(){
   $('#n-col').textContent=`${uniqueOwned()}/${ALLIDS.length}`;
   $('#n-bonus').textContent=wheelReady()?'●':'';$('#n-bonus').style.color='var(--gold)';
   $('#n-mkt').textContent=`${state.listings.length}/${state.slots}`;
+  {const t=document.getElementById('n-tcg');if(t)t.textContent=SETS.length?`${uniqueOwned()}/${ALLIDS.length}`:''}
 }
 function toast(html,kind){
   const el=document.createElement('div');el.className='toast'+(kind?' '+kind:'');el.innerHTML=html;$('#toasts').appendChild(el);
@@ -408,6 +409,7 @@ function ratesPanel(){
   return `<section class="panel"><h2>Taux de tirage</h2><p class="mut small" style="margin:0">Un booster contient 5 cartes. Les emplacements 1 à 4 suivent ces taux, le 5ᵉ exclut les communes.</p><div class="rates" role="img" aria-label="Répartition des raretés">${ORDER.map(k=>`<i style="flex:${RAR[k].w} 1 0;background:var(--r${k})"></i>`).join('')}</div><div class="legend">${ORDER.map(k=>`<div><span class="sw" style="background:var(--r${k})"></span>${RAR[k].name}<b>${pc(RAR[k].w)} %</b></div>`).join('')}</div><p class="mut small" style="margin:14px 0 0">Les jeux perso suivent les mêmes proportions, réparties sur les raretés présentes dans le jeu.</p><p class="mut small" style="margin:8px 0 0">5ᵉ emplacement : ${ORDER.slice(1).map(k=>`${RAR[k].name} ${pc(RAR[k].w/NONC*100)} %`).join(' · ')}</p></section>`;
 }
 function viewShop(){
+  if(!SETS.length)return `<section class="panel"><h2>Aucun pack pour l'instant</h2><p class="mut" style="margin:6px 0 0">Mets tes images de cartes dans le dossier <b>boosters</b> (un dossier par pack, voir LISEZ-MOI.txt), puis dis-moi « mets à jour les packs ».</p></section>`;
   let h='<div class="stack"><div class="packs">';
   for(const s of SETS){
     const own=ownedIn(s),p=own/s.total*100;
@@ -473,12 +475,13 @@ function render(){
   stopArcade();
   const v=$('#view');
   const gq=((document.getElementById('gsearch')||{}).value||'').trim();
-  v.innerHTML=gq?searchView(gq):ui.tab==='shop'?viewShop():ui.tab==='col'?viewCol():ui.tab==='games'?viewGames():ui.tab==='words'?viewWords():ui.tab==='board'?viewBoard():ui.tab==='cards'?viewCards():ui.tab==='casino'?viewCasino():ui.tab==='farming'?viewFarming():ui.tab==='bonus'?wheelView():ui.tab==='rank'?viewRank():ui.tab==='friends'?viewFriends():viewMarket();
+  v.innerHTML=gq?searchView(gq):ui.tab==='tcg'?viewTcg():ui.tab==='shop'?viewShop():ui.tab==='col'?viewCol():ui.tab==='games'?viewGames():ui.tab==='words'?viewWords():ui.tab==='board'?viewBoard():ui.tab==='cards'?viewCards():ui.tab==='casino'?viewCasino():ui.tab==='farming'?viewFarming():ui.tab==='bonus'?wheelView():ui.tab==='rank'?viewRank():ui.tab==='friends'?viewFriends():viewMarket();
   if(!gq&&ui.tab==='games'&&ui.game==='dice')diceAnimate();
   if(!gq)gthApply();
   if(!gq)padApply();
   if(!gq&&(ui.tab==='games'||ui.tab==='words'||ui.tab==='board'||ui.tab==='cards'||ui.tab==='casino'||ui.tab==='farming')&&ARCADE[ui.game])drawShipPreviews();
   { const ing=!!ui.game&&['games','words','board','cards','casino','farming'].includes(ui.tab),gs=document.getElementById('gsearch'),gh=document.getElementById('gohome');if(gs)gs.hidden=ing;if(gh)gh.hidden=!ing;document.body.classList.toggle('ingame',ing) }
+  {const fp=document.getElementById('free');if(fp)fp.hidden=!(ui.tab==='tcg'&&ui.ts==='shop')}
   updateTabs();updateHud();
 }
 
@@ -7453,26 +7456,25 @@ function closeModal(){if(chatP){chatP='';lsSet('kartopia.chat',null)}modal.hidde
 function openCard(id,sell){
   const c=CARDS[id],s=SET[c.set],r=RAR[c.r],q=qty(id),l=listedOf(id),has=q>0||l>0,val=value(id),p=slotP(c);
   if(state.isNew[id]){delete state.isNew[id];save(false)}
-  const full=state.listings.length>=state.slots;
+  const full=(MK.rows||[]).filter(r=>r.mine).length>=state.slots,off=!frOk();
   let h=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(has?c.name:'Carte non découverte')}"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div class="mcard">${cardHTML(c,{sil:!has,tilt:true})}</div><div class="minfo"><p class="eyebrow">${esc(s.name)} · ${String(c.i).padStart(2,'0')}/${s.total}</p><h2>${has?esc(c.name):'Carte non découverte'}</h2><p class="mut" style="margin:0">${has?esc(c.t):`Ouvrez des boosters « ${esc(s.name)} » pour la trouver.`}</p>`;
   h+=`<dl class="kv"><dt>Rareté</dt><dd><span class="rg" style="background:var(--r${c.r})"></span>${r.name}</dd><dt>Tirage</dt><dd>${pc(p.each*100,2)} % par carte tirée<br><span class="mut">≈ ${pc(p.any*100,1)} % de la trouver dans un booster</span></dd><dt>Exemplaires</dt><dd>${q}${l?` · ${l} en vente`:''}</dd><dt>Cote</dt><dd><span class="mono">${fmt(val)}</span> <i class="coin"></i> ${trendHTML(id)}</dd></dl>`;
   if(q>0&&!sell){
     h+=`<div class="acts"><button class="btn pri" data-act="sellform" data-id="${id}">Mettre en vente</button><button class="btn" data-act="quick" data-id="${id}">Vente rapide · ${fmt(Math.floor(val*.5))} <i class="coin"></i></button></div>`;
   }
   if(q>0&&sell){
-    h+=`<div class="sellbox"><label for="price">Prix de vente</label><div class="prow"><input id="price" type="number" min="1" max="999999" step="1" inputmode="numeric" value="${val}" data-id="${id}"><i class="coin"></i></div><div class="presets">${[[.8,'−20 %'],[1,'Cote'],[1.2,'+20 %'],[1.5,'+50 %']].map(x=>`<button class="btn sm" data-act="preset" data-p="${x[0]}">${x[1]}</button>`).join('')}</div><div id="sellinfo" class="small"></div>${full?'<div class="small dn">Aucun emplacement libre. Agrandissez votre étal dans l\'onglet Marché.</div>':''}<div class="acts"><button class="btn pri" data-act="dolist" data-id="${id}"${full?' disabled':''}>Mettre en vente</button><button class="btn" data-act="openback" data-id="${id}">Annuler</button></div></div>`;
+    h+=`<div class="sellbox"><label for="price">Prix de vente</label><div class="prow"><input id="price" type="number" min="1" max="999999" step="1" inputmode="numeric" value="${val}" data-id="${id}"><i class="coin"></i></div><div class="presets">${[[.8,'−20 %'],[1,'Cote'],[1.2,'+20 %'],[1.5,'+50 %']].map(x=>`<button class="btn sm" data-act="preset" data-p="${x[0]}">${x[1]}</button>`).join('')}</div><div id="sellinfo" class="small"></div>${off?'<div class="small dn">Connecte-toi avec un pseudo (☁) pour vendre au marché.</div>':''}${full?'<div class="small dn">Aucun emplacement libre. Agrandis ton étal dans Boosters, Marché.</div>':''}<div class="acts"><button class="btn pri" data-act="dolist" data-id="${id}"${full||off?' disabled':''}>Mettre en vente</button><button class="btn" data-act="openback" data-id="${id}">Annuler</button></div></div>`;
   }
   h+='</div></div>';
   showModal(h);
   if(sell)sellInfo();
-  if(ui.tab==='col')render();
+  if(ui.tab==='tcg'&&ui.ts==='col')render();
 }
 function sellInfo(){
   const inp=$('#price');if(!inp)return;
   const price=Math.max(0,Math.floor(+inp.value||0)),val=value(inp.dataset.id),info=$('#sellinfo');
   if(!price){info.innerHTML='<span class="mut">Entrez un prix.</span>';return}
-  const ratio=price/val,it=interest(ratio);
-  info.innerHTML=`${dots(it.d)} <b>${it.l}</b> · vente estimée ${eta(ratio)}<br><span class="mut">Vous recevrez ${fmt(Math.floor(price*(1-TAX)))} après la taxe de ${TAX*100} %.</span>`;
+  info.innerHTML=`<span class="mut">Un autre joueur pourra l'acheter. Tu recevras ${fmt(Math.floor(price*(1-TAX)))} après la taxe de ${TAX*100} % (${price>val*1.5?'prix élevé, la vente peut être longue':price<val*.8?'prix bas, vente probablement rapide':'prix proche de la cote'}).</span>`;
 }
 function openPicker(){
   const ids=ALLIDS.filter(id=>qty(id)>0).sort((a,b)=>(qty(b)>1)-(qty(a)>1)||value(b)-value(a));
@@ -7486,7 +7488,7 @@ function armed(el,label,fn){
   setTimeout(()=>{if(el.isConnected&&el.dataset.armed){delete el.dataset.armed;el.innerHTML=el.dataset.old}},3000);
 }
 const actions={
-  tab(d){gsClear();ui._keep=null;ui.tab=d.t;if(d.t==='games')ui.sub=null;if(d.t==='bonus'||d.t==='rank'||d.t==='friends'||d.t==='shop'||d.t==='col'||d.t==='market'){stopArcade();ui.game=null;ui._g=null}if(d.t==='games'||d.t==='words'||d.t==='board'||d.t==='cards'||d.t==='casino'||d.t==='farming')ui.game=null;if(d.t==='bonus'){ui.wheelRot=0;ui.wheelWin=0}render()},
+  tab(d){gsClear();ui._keep=null;ui.tab=d.t;if(d.t==='games')ui.sub=null;if(d.t==='bonus'||d.t==='rank'||d.t==='friends'||d.t==='tcg'||d.t==='shop'||d.t==='col'||d.t==='market'){stopArcade();ui.game=null;ui._g=null}if(d.t==='games'||d.t==='words'||d.t==='board'||d.t==='cards'||d.t==='casino'||d.t==='farming')ui.game=null;if(d.t==='bonus'){ui.wheelRot=0;ui.wheelWin=0}render()},
   open(d){openPack(d.set,d.free==='1')},
   tear(){
     const sg=SG;if(!sg||sg.torn)return;sg.torn=true;
@@ -7724,6 +7726,220 @@ function viewRank(){
   const note='';
   return `<div class="stack"><section class="panel"><h2>Classement</h2><p class="mut small" style="margin:4px 0 0">Tous les joueurs du site, du plus riche au moins riche.</p><div data-rich>${richInner()}</div>${note?`<p class="mut small" style="margin-top:12px">${note}</p>`:''}</section></div>`;
 }
+/* ---------- Cartes : boutique, collection, marché entre joueurs, échanges ---------- */
+const MK={rows:null,busy:false,t:0,err:'',q:'',r:'all',miss:false,sort:'new',bz:false,lz:false};
+const TRD={rows:null,busy:false,t:0,err:'',draft:null,first:true,seenIn:[],bz:false};
+const TS=[['shop','Boutique'],['col','Collection'],['market','Marché'],['trade','Échanges']];
+const setupErr=e=>/function|schema cache|find|relation|does not exist/i.test(String(e&&e.message||''))?'setup':'net';
+const mkReason=m=>{m=String(m||'');return /gone/.test(m)?'Cette carte vient d’être vendue ou retirée.':/own/.test(m)?'C’est ta propre annonce.':/too_many/.test(m)?'Trop d’annonces ou de propositions en cours.':/no_profile|not_auth/.test(m)?'Connecte-toi avec un pseudo.':/not_friends/.test(m)?'Vous n’êtes plus amis.':/function|schema cache|find/i.test(m)?'Le serveur n’est pas prêt (script cartes.sql à lancer dans Supabase).':'Une erreur est survenue, réessaie.'};
+function needLogin(what){return `<section class="panel"><h2>${what}</h2><p class="mut" style="margin:6px 0 12px">${!cloudUser?'Connecte-toi (☁ en haut à droite) pour utiliser '+what.toLowerCase()+'.':'Choisis d’abord un pseudo pour utiliser '+what.toLowerCase()+'.'}</p><div class="btns row"><button class="btn pri" data-act="${!cloudUser?'acct':'acps'}">${!cloudUser?'Se connecter':'Choisir un pseudo'}</button></div></section>`}
+function setupNote(){return '<section class="panel"><p class="mut" style="margin:0">Le marché et les échanges ne sont pas encore installés sur le serveur : lance le script <b>cartes.sql</b> dans Supabase (SQL Editor, New query, coller, Run).</p></section>'}
+const cname=id=>CARDS[id]?CARDS[id].name:'une carte';
+
+/* --- boîte de réception : cartes et pièces à récupérer --- */
+let ibBusy=false;
+async function inboxSync(){
+  if(!frOk()||ibBusy)return;ibBusy=true;
+  try{
+    const{data,error}=await sb.rpc('mk_pending');if(error)throw error;
+    const rows=data||[];if(!rows.length)return;
+    state.seen=state.seen||[];
+    const ids=[],msg=[];let ch=false;
+    for(const r of rows){
+      const id=+r.id;ids.push(id);
+      if(state.seen.includes(id))continue;
+      state.seen.push(id);ch=true;
+      const card=r.card?String(r.card):'',q=Math.max(0,+r.qty||0),am=Math.max(0,+r.amount||0),note=r.note?String(r.note):'';
+      if(card&&q>0){state.cards[card]=(state.cards[card]||0)+q;if(CARDS[card]&&r.kind!=='return')state.isNew[card]=1}
+      if(am>0)state.coins+=am;
+      if(r.kind==='sale'){state.sold++;state.earned+=am;state.log.unshift({t:Date.now(),k:'sale',b:note||'Un joueur',id:card,price:Math.round(am/.92),net:am});msg.push(`<b>${esc(note||'Un joueur')}</b> a acheté ${esc(cname(card))} · <b class="up">+${fmt(am)}</b> <i class="coin"></i>`)}
+      else if(r.kind==='buy')msg.push(`${esc(cname(card))} ajoutée à ta collection.`);
+      else if(r.kind==='return')msg.push(`${esc(cname(card))} est revenue dans ta collection.`);
+      else if(r.kind==='trade'){if(card&&q>0)msg.push(`Échange${note?' avec <b>'+esc(note)+'</b>':''} : ${esc(cname(card))}${q>1?' ×'+q:''} reçue.`);if(am>0)msg.push(`Échange${note?' avec <b>'+esc(note)+'</b>':''} : <b class="up">+${fmt(am)}</b> <i class="coin"></i>`)}
+    }
+    if(state.log.length>40)state.log.length=40;
+    if(state.seen.length>600)state.seen=state.seen.slice(-400);
+    if(ch){sanitize();save(true);updateHud();updateTabs()}
+    try{const a=await sb.rpc('mk_ack',{p_ids:ids});if(a.error)throw a.error}catch(_){}
+    msg.slice(0,3).forEach(m=>toast(m,'gold'));if(msg.length>3)toast('… et '+(msg.length-3)+' autre(s) mouvement(s) de cartes.');
+    if(ch&&ui.tab==='tcg'&&!editing()&&modal.hidden)render();
+  }catch(e){}
+  finally{ibBusy=false}
+}
+
+/* --- marché --- */
+async function mkLoad(force){
+  if(!frOk()){MK.rows=null;return}
+  if(MK.busy||(!force&&Date.now()-MK.t<8000))return;
+  MK.busy=true;
+  try{const{data,error}=await sb.rpc('mk_browse');if(error)throw error;
+    MK.rows=(data||[]).filter(r=>CARDS[String(r.card)]).map(r=>({id:+r.id,card:String(r.card),price:+r.price,seller:String(r.seller),mine:!!r.mine,at:r.created_at}));MK.err='';MK.t=Date.now()}
+  catch(e){MK.err=setupErr(e)}
+  MK.busy=false;paintMk();
+}
+function paintMk(){if(ui.tab!=='tcg'||ui.ts!=='market')return;const b=document.getElementById('mkbox');if(b)b.innerHTML=mkInner();else if(!editing()&&modal.hidden)render()}
+const mkMine=()=>(MK.rows||[]).filter(r=>r.mine);
+function mkInner(){
+  if(MK.err==='setup'&&!MK.rows)return setupNote();
+  if(!MK.rows)return `<p class="mut" style="margin:6px 2px">${MK.err==='net'?'Impossible de charger le marché pour l’instant.':'Chargement…'}</p>`;
+  const mine=mkMine(),free=state.slots-mine.length;
+  let h=`<section class="panel"><div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between"><div><h2>Mes ventes</h2><div class="mut small">${mine.length}/${state.slots} emplacements utilisés · taxe de ${TAX*100} % sur chaque vente</div></div>${state.slots<BASE_SLOTS+SLOT_COSTS.length?`<button class="btn sm" data-act="upgrade"${state.coins<SLOT_COSTS[state.slots-BASE_SLOTS]?' disabled':''}>Agrandir l'étal · ${fmt(SLOT_COSTS[state.slots-BASE_SLOTS])} <i class="coin"></i></button>`:'<span class="mut small">Étal au maximum</span>'}</div><div class="stall">`;
+  for(const L of mine){const c=CARDS[L.card];h+=`<div class="lst"><div class="cw">${cardHTML(c,{})}</div><div class="lbody"><b>${esc(c.name)}</b><div class="mut small">${RAR[c.r].name}</div><div class="prow"><span class="mono" style="font-size:18px">${fmt(L.price)}</span><i class="coin"></i></div><div class="mut small">Tu recevras ${fmt(Math.floor(L.price*(1-TAX)))} · cote ${fmt(value(L.card))}</div><div><button class="btn sm" data-act="mkcancel" data-id="${L.id}">Retirer de la vente</button></div></div></div>`}
+  for(let i=0;i<Math.max(0,free);i++)h+=`<button class="emptyslot" data-act="picker">+ Mettre une carte en vente</button>`;
+  h+='</div></section>';
+  let list=MK.rows.filter(r=>!r.mine);
+  if(MK.r!=='all')list=list.filter(r=>CARDS[r.card].r===MK.r);
+  if(MK.miss)list=list.filter(r=>!have(r.card));
+  const tk=gnorm(MK.q).split(/\s+/).filter(Boolean);
+  if(tk.length)list=list.filter(r=>{const n=gnorm(CARDS[r.card].name);return tk.every(t=>n.includes(t))});
+  list=list.slice().sort(MK.sort==='asc'?(a,b)=>a.price-b.price:MK.sort==='desc'?(a,b)=>b.price-a.price:(a,b)=>new Date(b.at)-new Date(a.at)).slice(0,120);
+  h+=`<section class="panel"><h2>Cartes en vente</h2><div class="mut small" style="margin-bottom:8px">Les annonces des autres joueurs. Ta collection : ${uniqueOwned()}/${ALLIDS.length} cartes différentes.</div><div class="filters"><div class="chips">${['all',...ORDER].map(k=>`<button class="chip" data-act="mkf" data-k="r" data-v="${k}" aria-pressed="${MK.r===k}">${k==='all'?'Toutes raretés':RAR[k].name}</button>`).join('')}</div><div class="chips"><button class="chip" data-act="mkf" data-k="miss" data-v="${MK.miss?'':'1'}" aria-pressed="${MK.miss}">Seulement mes manquantes</button>${[['new','Récentes'],['asc','Prix croissant'],['desc','Prix décroissant']].map(([k,t])=>`<button class="chip" data-act="mkf" data-k="sort" data-v="${k}" aria-pressed="${MK.sort===k}">${t}</button>`).join('')}</div></div>`;
+  h+=list.length?`<div class="stall" style="margin-top:12px">${list.map(L=>{const c=CARDS[L.card],mis=!have(L.card),can=state.coins>=L.price;return `<div class="lst"><div class="cw">${cardHTML(c,{})}</div><div class="lbody"><b>${esc(c.name)}</b><div class="mut small">${RAR[c.r].name}${mis?' · <b class="up">Te manque</b>':' · tu en as '+qty(L.card)}</div><div class="prow"><span class="mono" style="font-size:18px">${fmt(L.price)}</span><i class="coin"></i></div><div class="mut small">Cote ${fmt(value(L.card))} · vendeur ${esc2(L.seller)}</div><div><button class="btn sm pri" data-act="mkbuy" data-id="${L.id}"${can?'':' disabled'}>${can?'Acheter':'Pas assez de pièces'}</button></div></div></div>`}).join('')}</div>`:'<div class="empty-note">Aucune annonce ne correspond pour l’instant.</div>';
+  return h+'</section>';
+}
+function viewMkt(){
+  if(!frOk())return needLogin('Le marché');
+  mkLoad();
+  return `<div id="mkbox" class="stack">${mkInner()}</div><div class="btns row"><button class="btn sm" data-act="mkrefresh">Actualiser</button></div>`;
+}
+const mkActions={
+  mkf(d){MK[d.k]=d.k==='miss'?!!d.v:d.v;paintMk()},
+  mkrefresh(){mkLoad(true);inboxSync()},
+  async mkbuy(d,el){
+    const L=(MK.rows||[]).find(r=>r.id===+d.id);if(!L||MK.bz)return;
+    if(state.coins<L.price){toast('Pas assez de pièces.');return}
+    armed(el,'Confirmer ?',async()=>{
+      MK.bz=true;state.coins-=L.price;save(true);updateHud();
+      try{const{error}=await sb.rpc('mk_buy',{p_id:L.id});if(error)throw error;
+        MK.rows=MK.rows.filter(r=>r.id!==L.id);toast(`${esc(CARDS[L.card].name)} achetée · <b>−${fmt(L.price)}</b> <i class="coin"></i>`,'gold');
+        MK.bz=false;paintMk();await inboxSync();
+      }catch(e){state.coins+=L.price;save(true);updateHud();toast(mkReason(e&&e.message));MK.bz=false;mkLoad(true)}
+    });
+  },
+  async mkcancel(d){
+    if(MK.bz)return;MK.bz=true;
+    try{const{error}=await sb.rpc('mk_cancel',{p_id:+d.id});if(error)throw error;MK.rows=(MK.rows||[]).filter(r=>r.id!==+d.id);toast('Annonce retirée.');MK.bz=false;paintMk();await inboxSync()}
+    catch(e){toast(mkReason(e&&e.message));MK.bz=false;mkLoad(true)}
+  },
+  async dolist(d){
+    const id=d.id,inp=$('#price'),price=Math.floor(+(inp&&inp.value)||0);
+    if(MK.lz||qty(id)<1)return;
+    if(!frOk()){toast('Connecte-toi avec un pseudo pour vendre.');return}
+    if(price<1||price>999999){toast('Prix invalide.');return}
+    MK.lz=true;
+    try{
+      if(!MK.rows)await mkLoad(true);
+      if(!MK.rows){toast('Marché indisponible pour l’instant.');return}
+      if(mkMine().length>=state.slots){toast('Aucun emplacement libre.');return}
+      state.cards[id]=qty(id)-1;save(true);
+      const{error}=await sb.rpc('mk_list',{p_card:id,p_price:price});
+      if(error){state.cards[id]=qty(id)+1;save(true);toast(mkReason(error.message));return}
+      closeModal();toast(`${esc(CARDS[id].name)} en vente à <b>${fmt(price)}</b> <i class="coin"></i>`);
+      MK.t=0;await mkLoad(true);if(ui.tab==='tcg')render();
+    }finally{MK.lz=false}
+  }
+};
+
+/* --- échanges --- */
+const TRP=()=>(TRD.rows||[]).filter(r=>r.status==='pending');
+async function loadTrades(force){
+  if(!frOk()){TRD.rows=null;TRD.first=true;bellPaint();return}
+  if(TRD.busy||(!force&&Date.now()-TRD.t<8000))return;
+  TRD.busy=true;
+  try{const{data,error}=await sb.rpc('trade_list');if(error)throw error;
+    TRD.rows=(data||[]).map(r=>({id:+r.id,dir:String(r.dir),pseudo:String(r.pseudo),avatar:r.avatar==null?null:+r.avatar,give:r.give_cards||{},gc:+r.give_coins||0,get:r.get_cards||{},tc:+r.get_coins||0,status:String(r.status),at:r.at}));TRD.err='';TRD.t=Date.now();
+    const inc=TRD.rows.filter(r=>r.dir==='in'&&r.status==='pending');
+    if(!TRD.first)inc.forEach(r=>{if(!TRD.seenIn.includes(r.id))toast(`<b>${esc2(r.pseudo)}</b> te propose un échange`,'gold')});
+    TRD.seenIn=inc.map(r=>r.id);TRD.first=false;
+  }catch(e){TRD.err=setupErr(e)}
+  TRD.busy=false;bellPaint();paintTrade();
+}
+function paintTrade(){if(ui.tab!=='tcg'||ui.ts!=='trade')return;const b=document.getElementById('trbox');if(b)b.innerHTML=trInner();else if(!editing()&&modal.hidden)render()}
+function sideHTML(cards,coins){
+  const ks=Object.keys(cards||{}),p=ks.map(k=>`<span class="tchip"><i style="background:var(--r${CARDS[k]?CARDS[k].r:'C'})"></i>${esc(cname(k))}${cards[k]>1?' ×'+cards[k]:''}</span>`);
+  if(coins>0)p.push(`<span class="tchip"><b class="mono">${fmt(coins)}</b> <i class="coin"></i></span>`);
+  return p.length?p.join(''):'<span class="mut small">rien</span>';
+}
+function canGive(r){return state.coins>=r.gc&&Object.keys(r.give).every(k=>qty(k)>=r.give[k])}
+function trRow(r,btns){return `<div class="trr">${avTag(r.avatar,'md')||'<span class="av md empty">?</span>'}<div class="trb"><b>${esc2(r.pseudo)}</b><div class="trs"><span class="mut small">Tu donnes</span><div class="tcs">${sideHTML(r.give,r.gc)}</div></div><div class="trs"><span class="mut small">Tu reçois</span><div class="tcs">${sideHTML(r.get,r.tc)}</div></div></div><div class="frb">${btns||''}</div></div>`}
+function trInner(){
+  if(TRD.err==='setup'&&!TRD.rows)return setupNote();
+  if(!TRD.rows)return `<p class="mut" style="margin:6px 2px">${TRD.err==='net'?'Impossible de charger tes échanges pour l’instant.':'Chargement…'}</p>`;
+  const inc=TRD.rows.filter(r=>r.dir==='in'&&r.status==='pending'),out=TRD.rows.filter(r=>r.dir==='out'&&r.status==='pending'),old=TRD.rows.filter(r=>r.status!=='pending');
+  const sec=(t,n,b)=>`<h3 class="frh">${t} <span class="mut small">${n}</span></h3>${b}`;
+  let h='';
+  if(inc.length)h+=sec('Propositions reçues',inc.length,inc.map(r=>trRow(r,`<button class="btn sm pri" data-act="tracc" data-id="${r.id}"${canGive(r)?'':' disabled'}>${canGive(r)?'Accepter':'Il te manque des cartes'}</button><button class="btn sm" data-act="trdec" data-id="${r.id}">Refuser</button>`)).join(''));
+  if(out.length)h+=sec('Propositions envoyées',out.length,out.map(r=>trRow(r,`<button class="btn sm" data-act="trcan" data-id="${r.id}">Annuler</button>`)).join(''));
+  if(!inc.length&&!out.length)h+='<p class="mut small" style="margin:6px 2px">Aucun échange en cours. Propose une carte à un ami avec le bouton ci-dessus.</p>';
+  if(old.length)h+=sec('Derniers échanges',old.length,old.map(r=>`<div class="trh"><span>${esc2(r.pseudo)}</span><span class="mut small">${r.status==='accepted'?'accepté':r.status==='declined'?'refusé':'annulé'}${r.dir==='out'?' · envoyé par toi':''}</span></div>`).join(''));
+  return h;
+}
+function viewTrade(){
+  if(!frOk())return needLogin('Les échanges');
+  loadFriends();loadTrades();
+  const fr=(FR.rows||[]).filter(r=>r.kind==='friend');
+  return `<section class="panel"><div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between"><div><h2>Échanges entre amis</h2><div class="mut small">Propose des cartes et des pièces à un ami contre ses cartes. Ce que tu offres est mis de côté jusqu’à sa réponse.</div></div><button class="btn pri" data-act="trnew"${fr.length?'':' disabled'}>Nouvel échange</button></div>${fr.length?'':'<p class="mut small" style="margin:10px 0 0">Ajoute d’abord un ami dans l’onglet Amis.</p>'}<div id="trbox" style="margin-top:6px">${trInner()}</div></section>`;
+}
+/* composeur */
+function tdRows(){
+  const d=TRD.draft,give=d.tab==='give',tk=gnorm(d.q).split(/\s+/).filter(Boolean),box=give?d.give:d.want;
+  let ids=ALLIDS.filter(id=>give?qty(id)>0||box[id]:true);
+  if(d.r!=='all')ids=ids.filter(id=>CARDS[id].r===d.r);
+  if(tk.length)ids=ids.filter(id=>{const n=gnorm(CARDS[id].name);return tk.every(t=>n.includes(t))});
+  const tot=ids.length;ids=ids.slice(0,60);
+  if(!ids.length)return '<div class="empty-note" style="padding:20px">Aucune carte.</div>';
+  return ids.map(id=>{const c=CARDS[id],n=box[id]||0;return `<div class="tdr"><span class="rg" style="background:var(--r${c.r})"></span><span class="tdn">${esc(c.name)}<small class="mut"> ${esc(SET[c.set].name)} · ${RAR[c.r].name}${give?' · tu en as '+qty(id):(have(id)?' · tu en as '+qty(id):' · <b class="up">te manque</b>')}</small></span><span class="tdq"><button type="button" class="btn sm" data-act="tdm" data-id="${id}" data-d="-1"${n?'':' disabled'}>−</button><b class="mono">${n}</b><button type="button" class="btn sm" data-act="tdm" data-id="${id}" data-d="1"${give&&n>=qty(id)?' disabled':''}>+</button></span></div>`}).join('')+(tot>60?`<div class="mut small" style="padding:8px">${tot-60} autres : affine avec la recherche.</div>`:'');
+}
+function tdSum(){const d=TRD.draft,n=o=>Object.values(o).reduce((a,b)=>a+b,0);return `<div class="trs"><span class="mut small">Tu donnes (${n(d.give)} carte${n(d.give)>1?'s':''})</span><div class="tcs">${sideHTML(d.give,0)}</div></div><div class="trs"><span class="mut small">Tu demandes (${n(d.want)} carte${n(d.want)>1?'s':''})</span><div class="tcs">${sideHTML(d.want,0)}</div></div>`}
+function tdSave(){const d=TRD.draft;if(!d)return;const g=$('#tdgc'),w=$('#tdwc'),f=$('#tdf');if(g)d.gc=Math.max(0,Math.floor(+g.value||0));if(w)d.wc=Math.max(0,Math.floor(+w.value||0));if(f)d.to=f.value}
+function tdModal(){
+  const d=TRD.draft,fr=(FR.rows||[]).filter(r=>r.kind==='friend');
+  showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:560px" role="dialog" aria-modal="true" aria-label="Nouvel échange"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">Nouvel échange</h2><label class="mut small" for="tdf">Avec quel ami ?</label><select id="tdf" class="tdsel">${fr.map(r=>`<option value="${esc2(r.pseudo)}"${r.pseudo===d.to?' selected':''}>${esc2(r.pseudo)}</option>`).join('')}</select><div class="tdcoins"><label>Pièces que tu donnes<input id="tdgc" type="number" min="0" step="1" inputmode="numeric" value="${d.gc||0}"></label><label>Pièces que tu demandes<input id="tdwc" type="number" min="0" step="1" inputmode="numeric" value="${d.wc||0}"></label></div><div class="chips" style="margin:10px 0 6px"><button type="button" class="chip" data-act="tdtab" data-v="give" aria-pressed="${d.tab==='give'}">Mes cartes à donner</button><button type="button" class="chip" data-act="tdtab" data-v="want" aria-pressed="${d.tab==='want'}">Cartes que je demande</button></div><input id="tdq" class="tdsel" type="search" placeholder="Rechercher une carte…" value="${esc(d.q)}" autocomplete="off"><div class="chips" style="margin:8px 0">${['all',...ORDER].map(k=>`<button type="button" class="chip" data-act="tdr" data-v="${k}" aria-pressed="${d.r===k}">${k==='all'?'Toutes':RAR[k].name}</button>`).join('')}</div><div id="tdlist" class="tdlist">${tdRows()}</div><div id="tdsum" class="tdsum">${tdSum()}</div><div class="mut small" id="tdmsg" style="min-height:18px"></div><div class="acts"><button class="btn pri" data-act="tdsend">Envoyer la proposition</button><button class="btn" data-act="closemodal">Annuler</button></div></div></div>`);
+}
+const tdPaint=()=>{const l=$('#tdlist'),s=$('#tdsum');if(l)l.innerHTML=tdRows();if(s)s.innerHTML=tdSum()};
+const trActions={
+  ts(d){ui.ts=d.k;render()},
+  trnew(){const fr=(FR.rows||[]).filter(r=>r.kind==='friend');if(!fr.length)return;TRD.draft={to:fr[0].pseudo,give:{},want:{},gc:0,wc:0,tab:'give',q:'',r:'all'};tdModal()},
+  tdtab(d){tdSave();TRD.draft.tab=d.v;tdModal()},
+  tdr(d){tdSave();TRD.draft.r=d.v;tdModal()},
+  tdm(d){const o=TRD.draft;if(!o)return;const box=o.tab==='give'?o.give:o.want,id=d.id,tot=Object.values(box).reduce((a,b)=>a+b,0);let n=(box[id]||0)+(+d.d);if(+d.d>0&&tot>=50){const m=$('#tdmsg');if(m)m.textContent='50 cartes maximum par côté.';return}if(o.tab==='give')n=Math.min(n,qty(id));if(n<=0)delete box[id];else box[id]=n;tdPaint()},
+  async tdsend(){
+    tdSave();const d=TRD.draft,m=$('#tdmsg');if(!d||TRD.bz)return;
+    const nG=Object.keys(d.give).length,nW=Object.keys(d.want).length;
+    const say=t=>{if(m)m.textContent=t};
+    if(!d.to){say('Choisis un ami.');return}
+    if(!nG&&!d.gc&&!nW&&!d.wc){say('Choisis au moins une carte ou des pièces.');return}
+    if(d.gc>state.coins){say('Tu n’as pas assez de pièces.');return}
+    for(const k of Object.keys(d.give))if(qty(k)<d.give[k]){say('Tu n’as plus assez d’exemplaires.');return}
+    TRD.bz=true;
+    for(const k of Object.keys(d.give))state.cards[k]=qty(k)-d.give[k];state.coins-=d.gc;save(true);updateHud();
+    try{const{error}=await sb.rpc('trade_create',{p_pseudo:d.to,p_a_cards:d.give,p_a_coins:d.gc,p_b_cards:d.want,p_b_coins:d.wc});if(error)throw error;
+      closeModal();toast(`Proposition envoyée à <b>${esc2(d.to)}</b>`,'gold');TRD.draft=null;TRD.bz=false;await loadTrades(true);if(ui.tab==='tcg')render();
+    }catch(e){for(const k of Object.keys(d.give))state.cards[k]=qty(k)+d.give[k];state.coins+=d.gc;save(true);updateHud();say(mkReason(e&&e.message));TRD.bz=false}
+  },
+  async tracc(d,el){
+    const r=(TRD.rows||[]).find(x=>x.id===+d.id);if(!r||TRD.bz||!canGive(r))return;
+    armed(el,'Confirmer ?',async()=>{
+      TRD.bz=true;for(const k of Object.keys(r.give))state.cards[k]=qty(k)-r.give[k];state.coins-=r.gc;save(true);updateHud();
+      try{const{error}=await sb.rpc('trade_accept',{p_id:r.id});if(error)throw error;toast('Échange accepté !','gold');TRD.bz=false;await inboxSync();await loadTrades(true)}
+      catch(e){for(const k of Object.keys(r.give))state.cards[k]=qty(k)+r.give[k];state.coins+=r.gc;save(true);updateHud();toast(/gone/.test(String(e&&e.message))?'Cette proposition n’existe plus.':mkReason(e&&e.message));TRD.bz=false;loadTrades(true)}
+    });
+  },
+  async trdec(d){if(TRD.bz)return;TRD.bz=true;try{const{error}=await sb.rpc('trade_decline',{p_id:+d.id});if(error)throw error;toast('Proposition refusée.')}catch(e){toast(mkReason(e&&e.message))}TRD.bz=false;loadTrades(true)},
+  async trcan(d){if(TRD.bz)return;TRD.bz=true;try{const{error}=await sb.rpc('trade_cancel',{p_id:+d.id});if(error)throw error;toast('Proposition annulée.');TRD.bz=false;await inboxSync()}catch(e){toast(mkReason(e&&e.message));TRD.bz=false}loadTrades(true)},
+  nottrade(){closeModal();ui._keep=null;ui.tab='tcg';ui.ts='trade';stopArcade();ui.game=null;render()}
+};
+Object.assign(actions,mkActions,trActions);
+document.addEventListener('input',e=>{
+  if(e.target.id==='tdq'&&TRD.draft){TRD.draft.q=e.target.value;tdPaint()}
+});
+function viewTcg(){
+  if(!ui.ts)ui.ts='shop';
+  const inT=(TRD.rows||[]).filter(r=>r.dir==='in'&&r.status==='pending').length;
+  const nav=`<div class="chips tcgnav">${TS.map(([k,t])=>`<button class="chip" data-act="ts" data-k="${k}" aria-pressed="${ui.ts===k}">${t}${k==='trade'&&inT?` <span class="cn">● ${inT}</span>`:''}</button>`).join('')}</div>`;
+  const body=ui.ts==='col'?viewCol():ui.ts==='market'?viewMkt():ui.ts==='trade'?viewTrade():viewShop();
+  return `<div class="stack">${nav}${body}</div>`;
+}
 /* ---------- Amis ---------- */
 const FR={rows:null,busy:false,t:0,err:'',msg:'',kind:''};
 const frOk=()=>!!(sb&&cloudUser&&hasPseudo());
@@ -7734,7 +7950,7 @@ async function loadFriends(force){
   FR.busy=true;
   try{const{data,error}=await sb.rpc('friends_list');if(error)throw error;FR.rows=(data||[]).map(r=>({pseudo:String(r.pseudo),avatar:r.avatar==null?null:+r.avatar,kind:String(r.kind)}));FR.err='';FR.t=Date.now();try{const c=await sb.rpc('my_fcode');if(!c.error&&c.data)FR.code=String(c.data)}catch(_){}}
   catch(e){FR.err=/function|schema cache|find/i.test(String(e&&e.message||''))?'setup':'net'}
-  FR.busy=false;frBadge();if(ui.tab==='friends')paintFriends();
+  FR.busy=false;frBadge();if(ui.tab==='friends')paintFriends();else if(ui.tab==='tcg'&&ui.ts==='trade'&&modal.hidden&&!editing())render();
   if(!FR.restored&&FR.rows){FR.restored=true;const p=lsGet('kartopia.chat');if(p&&!chatP&&!modalBusy()&&FR.rows.some(r=>r.kind==='friend'&&r.pseudo===p))openChat(p);else if(p&&!chatP)lsSet('kartopia.chat',null)}
 }
 function frRow(r,btns){return `<div class="frr">${avTag(r.avatar,'md')||'<span class="av md empty">?</span>'}<span class="frn">${esc2(r.pseudo)}</span><span class="frb">${btns}</span></div>`}
@@ -7853,7 +8069,8 @@ function bellPaint(){
   const b=document.getElementById('bell'),n=document.getElementById('bn');if(!b)return;
   b.hidden=!frOk();if(!frOk()){NT.rows=[];NT.first=true}
   const inc=(FR.rows||[]).filter(r=>r.kind==='incoming').length;
-  NT.total=NT.rows.reduce((a,r)=>a+r.n,0)+inc;
+  const trIn=(typeof TRD!=='undefined'&&TRD.rows)?TRD.rows.filter(r=>r.dir==='in'&&r.status==='pending').length:0;
+  NT.total=NT.rows.reduce((a,r)=>a+r.n,0)+inc+trIn;
   if(n){n.hidden=!NT.total;n.textContent=NT.total>99?'99+':String(NT.total)}
   b.setAttribute('aria-label',NT.total?'Notifications : '+NT.total+' nouvelle(s)':'Notifications');
 }
@@ -7871,7 +8088,7 @@ async function loadNotifs(force){
 function bellModal(){
   const inc=(FR.rows||[]).filter(r=>r.kind==='incoming');
   const item=(p,av,title,sub,n,act)=>`<button type="button" class="ntr" data-act="${act}" data-p="${esc2(p)}">${avTag(av,'md')||'<span class="av md empty">?</span>'}<span class="ntt"><b>${esc2(title)}</b><small class="mut">${esc2(sub)}</small></span>${n?`<span class="bn inl">${n>99?'99+':n}</span>`:''}</button>`;
-  const list=NT.rows.map(r=>item(r.pseudo,r.avatar,r.pseudo,r.body.length>48?r.body.slice(0,48)+'…':r.body,r.n,'notchat')).join('')+inc.map(r=>item(r.pseudo,r.avatar,r.pseudo,'veut devenir ton ami',0,'notreq')).join('');
+  const list=NT.rows.map(r=>item(r.pseudo,r.avatar,r.pseudo,r.body.length>48?r.body.slice(0,48)+'…':r.body,r.n,'notchat')).join('')+inc.map(r=>item(r.pseudo,r.avatar,r.pseudo,'veut devenir ton ami',0,'notreq')).join('')+((TRD.rows||[]).filter(r=>r.dir==='in'&&r.status==='pending').map(r=>item(r.pseudo,r.avatar,r.pseudo,'te propose un échange',0,'nottrade')).join(''));
   showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:440px" role="dialog" aria-modal="true" aria-label="Notifications"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 22px var(--fd);padding-right:40px">Notifications</h2><div class="ntl">${list||'<p class="mut small" style="margin:14px 2px">Aucune nouvelle notification.</p>'}</div></div></div>`);
 }
 function paintFriends(){bellPaint();if(ui.tab==='friends'&&document.getElementById('frbox')&&!!document.getElementById('fradd')!==frOk()){render();return}const b=document.getElementById('frbox');if(b)b.innerHTML=friendsInner();const c=document.getElementById('frcode');if(c)c.innerHTML=frCodeHtml()}
@@ -8086,6 +8303,7 @@ if(cloudOn()){
     setInterval(()=>{if(avDirty&&document.visibilityState==='visible')pushAvatar()},20000);
     setInterval(()=>{if(frOk()&&document.visibilityState==='visible')loadFriends()},30000);
     setInterval(()=>{if(frOk()&&document.visibilityState==='visible')loadNotifs()},8000);
+    setInterval(()=>{if(frOk()&&document.visibilityState==='visible'){inboxSync();loadTrades();if(ui.tab==='tcg'&&ui.ts==='market')mkLoad(true)}},15000);setTimeout(()=>{inboxSync();loadTrades()},4000);
   }catch(e){sb=null}
 }
 acctBtn();
@@ -8094,7 +8312,7 @@ acctBtn();
 
 /* ---------- Démarrage ---------- */
 const coinsBefore=state.coins;
-if(!CARDS_ON){document.querySelectorAll('.tab[data-t=shop],.tab[data-t=col],.tab[data-t=market]').forEach(b=>{b.hidden=true});const f=document.getElementById('free');if(f)f.hidden=true}
+if(!CARDS_ON){document.querySelectorAll('.tab[data-t=shop],.tab[data-t=col],.tab[data-t=market]').forEach(b=>{b.hidden=true});}
 tick();
 dailyLogin();
 render();
