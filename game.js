@@ -6988,10 +6988,12 @@ function viewGames(){
   if(ui.game==='dice')return diceView();
   if(ARCADE[ui.game])return arcadeView(ui.game);
   const ids=gsort(Object.keys(ARCADE).filter(k=>ARCADE[k].cat!=='mots'&&ARCADE[k].cat!=='board'&&ARCADE[k].cat!=='cards'&&ARCADE[k].cat!=='casino'&&ARCADE[k].cat!=='farming').concat(['dice']));
-  const used=new Set(),sec=GSUB.map(([t,l])=>{const a=ids.filter(k=>l.includes(k));a.forEach(k=>used.add(k));return[t,a]});
+  const used=new Set(),sec=GSUB.map(([t,l])=>{const a=ids.filter(k=>l.includes(k));a.forEach(k=>used.add(k));return[t,a]}).filter(s=>s[1].length);
   const rest=ids.filter(k=>!used.has(k));if(rest.length)sec.push(['Autres jeux',rest]);
   const card=k=>`<article class="pk" style="--a:${GG(k).a}"><div class="gico" aria-hidden="true">${icoOf(k)}</div><div><h3>${GG(k).name}</h3><p>${GG(k).short}</p></div><div class="btns"><button class="btn pri" data-act="game" data-g="${k}">Jouer</button></div></article>`;
-  return `<div class="stack">${sec.filter(s=>s[1].length).map(([t,a])=>`<section class="gsub"><h2 class="gcat">${t} <span class="mut small">${a.length}</span></h2><div class="packs gm">${a.map(card).join('')}</div></section>`).join('')}<div class="packs gm"><article class="pk soon"><div class="gico" aria-hidden="true">?</div><div><h3>Prochain jeu</h3><p>Dites-moi quel mini-jeu vous voulez ajouter ici.</p></div></article></div></div>`;
+  const sub=ui.sub!=null?sec[ui.sub]:null;
+  if(sub)return `<div class="stack"><div class="gsubhd"><button class="btn" data-act="gsub" data-i="">← Tous les jeux</button><h2 class="gcat">${sub[0]} <span class="mut small">${sub[1].length}</span></h2></div><div class="packs gm">${sub[1].map(card).join('')}</div></div>`;
+  return `<div class="stack"><div class="packs gm gcats">${sec.map(([t,a],n)=>`<article class="pk gcard" style="--a:${GG(a[0]).a}"><div class="gcgrid" aria-hidden="true">${a.slice(0,4).map(k=>`<div class="gico">${icoOf(k)}</div>`).join('')}</div><div><h3>${t}</h3><p>${a.length} jeux : ${a.slice(0,4).map(k=>GG(k).name).join(', ')}${a.length>4?'…':''}</p></div><div class="btns"><button class="btn pri" data-act="gsub" data-i="${n}">Voir les jeux</button></div></article>`).join('')}<article class="pk soon"><div class="gico" aria-hidden="true">?</div><div><h3>Prochain jeu</h3><p>Dites-moi quel mini-jeu vous voulez ajouter ici.</p></div></article></div></div>`;
 }
 function diceWin(g){g.goals=randGoals();g.dice=newDice().dice;g.rolls=0;g.danger=0;g.msg='Bravo ! Nouveaux objectifs : la partie continue tant que tu n’es pas à 5 dangers.'}
 const gameActions={
@@ -7003,8 +7005,9 @@ const gameActions={
   enth(d){state.enTh=+d.s;save(true);document.querySelectorAll('[data-act="enth"]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===state.enTh)))},
   sqth(d){state.sqTh=+d.s;save(true);document.querySelectorAll('[data-act="sqth"]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===state.sqTh)))},
   stth(d){state.stTh=+d.s;save(true);document.querySelectorAll('[data-act="stth"]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===state.stTh)))},
-  gohome(){stopArcade();ui.game=null;ui.tab='games';gsClear();render()},
-  sgame(d){const c=(ARCADE[d.g]||{}).cat;ui.tab=c==='mots'?'words':(c==='board'||c==='cards'||c==='casino'||c==='farming')?c:'games';gsClear();gameActions.game(d)},
+  gsub(d){ui.sub=d.i===''||d.i==null?null:+d.i;window.scrollTo(0,0);render()},
+  gohome(){stopArcade();ui.sub=null;ui.game=null;ui.tab='games';gsClear();render()},
+  sgame(d){ui.sub=null;const c=(ARCADE[d.g]||{}).cat;ui.tab=c==='mots'?'words':(c==='board'||c==='cards'||c==='casino'||c==='farming')?c:'games';gsClear();gameActions.game(d)},
   game(d){ui.game=d.g;ui.wheelRot=0;ui.wheelWin=0;if(d.g==='dice'){ui.dice=diceLoad();SFX.ensureDice()}render()},
   wspin(){
     const free=wheelReady();
@@ -7184,7 +7187,7 @@ function armed(el,label,fn){
   setTimeout(()=>{if(el.isConnected&&el.dataset.armed){delete el.dataset.armed;el.innerHTML=el.dataset.old}},3000);
 }
 const actions={
-  tab(d){gsClear();ui._keep=null;ui.tab=d.t;if(d.t==='bonus'||d.t==='rank'||d.t==='friends'||d.t==='shop'||d.t==='col'||d.t==='market'){stopArcade();ui.game=null;ui._g=null}if(d.t==='games'||d.t==='words'||d.t==='board'||d.t==='cards'||d.t==='casino'||d.t==='farming')ui.game=null;if(d.t==='bonus'){ui.wheelRot=0;ui.wheelWin=0}render()},
+  tab(d){gsClear();ui._keep=null;ui.tab=d.t;if(d.t==='games')ui.sub=null;if(d.t==='bonus'||d.t==='rank'||d.t==='friends'||d.t==='shop'||d.t==='col'||d.t==='market'){stopArcade();ui.game=null;ui._g=null}if(d.t==='games'||d.t==='words'||d.t==='board'||d.t==='cards'||d.t==='casino'||d.t==='farming')ui.game=null;if(d.t==='bonus'){ui.wheelRot=0;ui.wheelWin=0}render()},
   open(d){openPack(d.set,d.free==='1')},
   tear(){
     const sg=SG;if(!sg||sg.torn)return;sg.torn=true;
