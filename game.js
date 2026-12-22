@@ -7465,7 +7465,7 @@ function frMsg(t,kind){FR.msg=t;FR.kind=kind||'';const e=document.getElementById
 function viewFriends(){
   loadFriends();
   const can=frOk();
-  return `<div class="stack"><section class="panel"><h2>Amis</h2><p class="mut small" style="margin:4px 0 0">Ajoute des joueurs avec leur pseudo exact ou leur code ami, accepte les demandes ou bloque ceux que tu ne veux pas voir.</p>${can?`<div id="frcode">${frCodeHtml()}</div><div class="fradd"><input id="fradd" type="text" maxlength="16" placeholder="Pseudo ou code (#123456)" autocomplete="off" spellcheck="false" aria-label="Pseudo ou code ami"><button class="btn pri" data-act="fradd">Ajouter</button></div><p id="frmsg" class="small" style="margin:8px 2px 0;font-weight:600;min-height:1.2em;color:${FR.kind==='ok'?'#4be07a':'#ff9a8a'}">${esc2(FR.msg)}</p>`:''}<div id="frbox">${friendsInner()}</div></section></div>`;
+  return `<div class="stack"><section class="panel"><h2>Amis</h2>${can?`<div id="frcode">${frCodeHtml()}</div><div class="fradd"><input id="fradd" type="text" maxlength="16" placeholder="Pseudo ou code (#123456)" autocomplete="off" spellcheck="false" aria-label="Pseudo ou code ami"><button class="btn pri" data-act="fradd">Ajouter</button></div><p id="frmsg" class="small" style="margin:8px 2px 0;font-weight:600;min-height:1.2em;color:${FR.kind==='ok'?'#4be07a':'#ff9a8a'}">${esc2(FR.msg)}</p>`:''}<div id="frbox">${friendsInner()}</div></section></div>`;
 }
 function ensurePseudo(){if(cloudUser&&cloudProfile===null&&!modalBusy()&&!recovering)pseudoModal()}
 function pseudoModal(msg,kind){
