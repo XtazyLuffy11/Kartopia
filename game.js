@@ -7300,7 +7300,7 @@ async function cloudPull(){
   if(linked&&linked!==cloudUser.id){applyRemote(r);setLink();return 'pulled'}
   if(linked!==cloudUser.id){
     if((+data.mt||0)===(state.mt||0)){setLink();return 'same'}
-    cloudChoice=r;return 'choose';
+    applyRemote(r);setLink();return 'pulled';
   }
   if((+data.mt||0)>(state.mt||0)){applyRemote(r);return 'pulled'}
   return 'same';
