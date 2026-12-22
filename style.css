@@ -534,3 +534,9 @@ h2,h3{margin:0}
 .avb:hover{border-color:#8fa0ff}
 .avb[aria-pressed=true]{border-color:#4be07a;box-shadow:0 0 0 2px rgba(75,224,122,.35)}
 @media(max-width:420px){.avg{grid-template-columns:repeat(5,1fr)}}
+
+.avrow{display:flex;align-items:center;gap:14px;margin-top:12px}
+.av.big{width:64px;height:64px;margin:0;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.av.empty{align-items:center;justify-content:center;font:800 26px var(--fd);color:var(--mut)}
+.avg.big{grid-template-columns:repeat(8,1fr);max-height:58vh;overflow:auto;padding:3px;gap:6px}
+@media(max-width:560px){.avg.big{grid-template-columns:repeat(5,1fr)}}
