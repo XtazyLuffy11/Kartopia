@@ -581,3 +581,4 @@ h2,h3{margin:0}
 .chec{flex:none;border:0;background:transparent;font-size:20px;padding:4px 8px;border-radius:8px;cursor:pointer}.chec[aria-pressed=true]{background:rgba(246,196,69,.2)}
 .chg,.cheg{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:2px;padding:6px;max-height:170px;overflow-y:auto}
 .che{border:0;background:transparent;font-size:22px;line-height:1;padding:6px 0;border-radius:8px;cursor:pointer}.che:hover,.che:focus-visible{background:rgba(255,255,255,.1)}
+.gsub{margin-bottom:26px}.gcat{font:800 18px var(--fd);margin:6px 2px 12px;display:flex;align-items:baseline;gap:8px;letter-spacing:.01em}.gcat span{font:600 13px var(--fm)}

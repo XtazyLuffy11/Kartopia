@@ -6977,10 +6977,21 @@ function viewBoard(){
   if(ARCADE[ui.game])return arcadeView(ui.game);
   return `<div class="stack"><div class="packs gm">${gsort(Object.keys(ARCADE).filter(k=>ARCADE[k].cat==='board')).map(k=>`<article class="pk" style="--a:${ARCADE[k].a}"><div class="gico" aria-hidden="true">${icoOf(k)}</div><div><h3>${ARCADE[k].name}</h3><p>${ARCADE[k].short}</p></div><div class="btns"><button class="btn pri" data-act="game" data-g="${k}">Jouer</button></div></article>`).join('')}</div></div>`;
 }
+const GSUB=[
+['Arcade',['blocks','brick','pong','snake','pin','orb','glide','run','cross','bomb','maze']],
+['Tir et défense',['inv','rocks','def','shoot','mole','garden']],
+['Puzzles',['sudoku','slide','sok','link','pipe','lights','cats','mine']],
+['Logique et réflexion',['lock','seq','riddle','memo']],
+['Duels contre l’ordinateur',['navy','ttt','c4','dom']],
+['Adresse, rythme et chance',['riff','stp','chef','dice']]];
 function viewGames(){
   if(ui.game==='dice')return diceView();
   if(ARCADE[ui.game])return arcadeView(ui.game);
-  return `<div class="stack"><div class="packs gm">${gsort(Object.keys(ARCADE).filter(k=>ARCADE[k].cat!=='mots'&&ARCADE[k].cat!=='board'&&ARCADE[k].cat!=='cards'&&ARCADE[k].cat!=='casino'&&ARCADE[k].cat!=='farming').concat(['dice'])).map(k=>`<article class="pk" style="--a:${GG(k).a}"><div class="gico" aria-hidden="true">${icoOf(k)}</div><div><h3>${GG(k).name}</h3><p>${GG(k).short}</p></div><div class="btns"><button class="btn pri" data-act="game" data-g="${k}">Jouer</button></div></article>`).join('')}<article class="pk soon"><div class="gico" aria-hidden="true">?</div><div><h3>Prochain jeu</h3><p>Dites-moi quel mini-jeu vous voulez ajouter ici.</p></div></article></div></div>`;
+  const ids=gsort(Object.keys(ARCADE).filter(k=>ARCADE[k].cat!=='mots'&&ARCADE[k].cat!=='board'&&ARCADE[k].cat!=='cards'&&ARCADE[k].cat!=='casino'&&ARCADE[k].cat!=='farming').concat(['dice']));
+  const used=new Set(),sec=GSUB.map(([t,l])=>{const a=ids.filter(k=>l.includes(k));a.forEach(k=>used.add(k));return[t,a]});
+  const rest=ids.filter(k=>!used.has(k));if(rest.length)sec.push(['Autres jeux',rest]);
+  const card=k=>`<article class="pk" style="--a:${GG(k).a}"><div class="gico" aria-hidden="true">${icoOf(k)}</div><div><h3>${GG(k).name}</h3><p>${GG(k).short}</p></div><div class="btns"><button class="btn pri" data-act="game" data-g="${k}">Jouer</button></div></article>`;
+  return `<div class="stack">${sec.filter(s=>s[1].length).map(([t,a])=>`<section class="gsub"><h2 class="gcat">${t} <span class="mut small">${a.length}</span></h2><div class="packs gm">${a.map(card).join('')}</div></section>`).join('')}<div class="packs gm"><article class="pk soon"><div class="gico" aria-hidden="true">?</div><div><h3>Prochain jeu</h3><p>Dites-moi quel mini-jeu vous voulez ajouter ici.</p></div></article></div></div>`;
 }
 function diceWin(g){g.goals=randGoals();g.dice=newDice().dice;g.rolls=0;g.danger=0;g.msg='Bravo ! Nouveaux objectifs : la partie continue tant que tu n’es pas à 5 dangers.'}
 const gameActions={
