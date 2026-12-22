@@ -7441,9 +7441,11 @@ function friendsInner(){
 }
 function frCodeHtml(){return FR.code?`<div class="frcode"><span class="mut small">Ton code ami</span><b>#${esc2(FR.code)}</b><button type="button" class="btn sm" data-act="frcopy">Copier</button></div>`:''}
 var chatP='',chatLast=0,chatT=0,chatBusy=false,chatBusyAt=0,chatN=0,chatTh='classic',chatThSet=0;
-const CHT=[['classic','Classique','#0e1022','rgba(246,196,69,.18)','#1c1f3d','#2a2e5a'],['ocean','Océan','#06232e','rgba(34,170,200,.28)','#0f3a4a','#1b6a80'],['foret','Forêt','#0b2016','rgba(80,190,110,.26)','#143824','#2a6a43'],['sunset','Coucher de soleil','#2a1020','rgba(255,120,70,.28)','#43203a','#8a3f55'],['nuit','Nuit étoilée','#070716','rgba(130,110,255,.30)','#17163a','#34307a'],['rose','Rose','#2a1024','rgba(255,110,170,.28)','#3f1c3a','#80345f'],['neon','Néon','#05060f','rgba(0,255,190,.20)','#101830','#00b894'],['charbon','Charbon','#111111','rgba(200,200,200,.20)','#222222','#444444']];
-function chatApplyTheme(id){
-  const t=CHT.find(x=>x[0]===id)||CHT[0];chatTh=t[0];
+const CHT=[['classic','Classique','#0e1022','rgba(246,196,69,.18)','#1c1f3d','#2a2e5a'],['ocean','Océan','#06232e','rgba(34,170,200,.28)','#0f3a4a','#1b6a80'],['foret','Forêt','#0b2016','rgba(80,190,110,.26)','#143824','#2a6a43'],['sunset','Coucher de soleil','#2a1020','rgba(255,120,70,.28)','#43203a','#8a3f55'],['nuit','Nuit étoilée','#070716','rgba(130,110,255,.30)','#17163a','#34307a'],['rose','Rose','#2a1024','rgba(255,110,170,.28)','#3f1c3a','#80345f'],['neon','Néon','#05060f','rgba(0,255,190,.20)','#101830','#00b894'],['charbon','Charbon','#111111','rgba(200,200,200,.20)','#222222','#444444'],['noel','Noël','#0c2b1b','rgba(215,45,55,.38)','#1c4a2f','#d23a3a'],['halloween','Halloween','#150a1f','rgba(255,125,0,.34)','#2c1642','#ff7a00'],['valentin','Saint-Valentin','#2d0f1f','rgba(255,60,115,.38)','#4a1830','#ff4d8d'],['paques','Pâques','#1f2c44','rgba(255,225,110,.30)','#2d4a55','#9be3b4']];
+var chPend=null;
+function chatOkPaint(){const b=document.getElementById('chok');if(b)b.hidden=!chPend}
+function chatApplyTheme(id,preview){
+  const t=CHT.find(x=>x[0]===id)||CHT[0];if(!preview){chatTh=t[0];chPend=null}
   const sh=document.querySelector('.sheet.chat');if(!sh)return;
   sh.style.setProperty('--cl-bg',t[2]);sh.style.setProperty('--cl-me',t[3]);sh.style.setProperty('--cl-th',t[4]);sh.style.setProperty('--cl-ln',t[5]);
   document.querySelectorAll('[data-act="chtheme"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===t[0])));
@@ -7472,13 +7474,13 @@ async function chatPoll(){
   try{const{data,error}=await sb.rpc('msg_list',{p_pseudo:chatP,p_after:chatLast});if(error)throw error;chatAdd(data||[]);if((data||[]).some(r=>!r.mine&&!r.sys)){try{const x=await sb.rpc('msg_read',{p_pseudo:chatP});if(x.error)throw x.error;NT.rows=NT.rows.filter(r=>r.pseudo!==chatP);bellPaint()}catch(_){}loadNotifs(true)}}
   catch(e){const st=document.getElementById('chatst');if(st)st.textContent=/function|schema cache|find/i.test(String(e&&e.message||''))?'La discussion n’est pas installée (relance amis.sql dans Supabase).':'Connexion perdue…'}
   chatBusy=false;
-  if(chatN++%3===0&&Date.now()-chatThSet>6000){try{const{data}=await sb.rpc('chat_theme_get',{p_pseudo:chatP});if(data&&data!==chatTh)chatApplyTheme(String(data))}catch(_){}}
+  if(chatN++%3===0&&Date.now()-chatThSet>6000){try{const{data}=await sb.rpc('chat_theme_get',{p_pseudo:chatP});if(data&&data!==chatTh&&!chPend)chatApplyTheme(String(data))}catch(_){}}
 }
 function openChat(p){
   chatP=p;chatLast=0;lsSet('kartopia.chat',p);
-  showModal(`<div class="sheet chat" style="grid-template-columns:1fr;max-width:480px" role="dialog" aria-modal="true" aria-label="Discussion avec ${esc2(p)}"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 22px var(--fd);padding-right:40px">Discussion avec ${esc2(p)}</h2><div class="chtb"><button type="button" class="btn sm" data-act="chtoggle" aria-expanded="false">Thème : <span id="chthn">Classique</span></button></div><div id="chthemes" class="chths" hidden>${CHT.map(t=>`<button type="button" class="chsw" data-act="chtheme" data-id="${t[0]}" title="${esc2(t[1])}" aria-label="${esc2(t[1])}" aria-pressed="false" style="background:linear-gradient(135deg,${t[2]} 50%,${t[5]} 50%)"></button>`).join('')}</div><div id="chatlog" class="chlog" aria-live="polite"><p class="mut small chempty">Aucun message. Écris le premier !</p></div><p id="chatst" class="small" style="margin:6px 2px 0;color:#ff9a8a;min-height:1.2em"></p><div class="fradd"><input id="chatin" type="text" maxlength="500" placeholder="Ton message…" autocomplete="off" aria-label="Ton message"><button class="btn pri" data-act="chatsend">Envoyer</button></div></div></div>`);
+  showModal(`<div class="sheet chat" style="grid-template-columns:1fr;max-width:480px" role="dialog" aria-modal="true" aria-label="Discussion avec ${esc2(p)}"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 22px var(--fd);padding-right:40px">Discussion avec ${esc2(p)}</h2><div class="chtb"><button type="button" class="btn sm" data-act="chtoggle" aria-expanded="false">Thème : <span id="chthn">Classique</span></button></div><div id="chthemes" class="chths" hidden>${CHT.map(t=>`<button type="button" class="chsw" data-act="chtheme" data-id="${t[0]}" title="${esc2(t[1])}" aria-label="${esc2(t[1])}" aria-pressed="false" style="background:linear-gradient(135deg,${t[2]} 50%,${t[5]} 50%)"></button>`).join('')}<button type="button" class="btn sm pri" id="chok" data-act="chok" hidden>Ok</button></div><div id="chatlog" class="chlog" aria-live="polite"><p class="mut small chempty">Aucun message. Écris le premier !</p></div><p id="chatst" class="small" style="margin:6px 2px 0;color:#ff9a8a;min-height:1.2em"></p><div class="fradd"><input id="chatin" type="text" maxlength="500" placeholder="Ton message…" autocomplete="off" aria-label="Ton message"><button class="btn pri" data-act="chatsend">Envoyer</button></div></div></div>`);
   const i=document.getElementById('chatin');if(i)i.focus();
-  chatN=0;chatThSet=0;chatApplyTheme('classic');
+  chatN=0;chatThSet=0;chPend=null;chatApplyTheme('classic');
   chatPoll();clearInterval(chatT);chatT=setInterval(chatPoll,2000);
 }
 const NT={rows:[],n:0,first:true,busy:false};
@@ -7576,9 +7578,19 @@ Object.assign(actions,{
   bell(){if(frOk()){bellModal();loadNotifs()}},
   notchat(d){closeModal();openChat(d.p)},
   notreq(){closeModal();const t=document.getElementById('tab-friends');if(t)t.click()},
-  chtoggle(){const p=document.getElementById('chthemes');if(!p)return;p.hidden=!p.hidden;const b=document.querySelector('[data-act=chtoggle]');if(b)b.setAttribute('aria-expanded',String(!p.hidden))},
-  async chtheme(d){
-    if(!chatP)return;const id=d.id;chatApplyTheme(id);chatThSet=Date.now();
+  chtoggle(){
+    const p=document.getElementById('chthemes');if(!p)return;p.hidden=!p.hidden;
+    const b=document.querySelector('[data-act=chtoggle]');if(b)b.setAttribute('aria-expanded',String(!p.hidden));
+    if(p.hidden&&chPend){chatApplyTheme(chatTh);chatOkPaint()}
+  },
+  chtheme(d){
+    if(!chatP)return;const id=d.id;
+    chPend=id===chatTh?null:id;chatApplyTheme(id,true);chatOkPaint();
+  },
+  async chok(){
+    if(!chatP||!chPend)return;const id=chPend;
+    chatApplyTheme(id);chatThSet=Date.now();chatOkPaint();
+    const p=document.getElementById('chthemes');if(p)p.hidden=true;
     try{const{error}=await sb.rpc('chat_theme_set',{p_pseudo:chatP,p_theme:id,p_label:(CHT.find(x=>x[0]===id)||[0,id])[1]});if(error)throw error;chatPoll()}
     catch(e){const st=document.getElementById('chatst');if(st)st.textContent=/function|schema cache|find/i.test(String(e&&e.message||''))?'Thèmes non installés (relance amis.sql dans Supabase).':'Thème non enregistré, réessaie.'}
   },

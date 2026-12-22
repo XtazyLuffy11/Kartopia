@@ -574,3 +574,4 @@ h2,h3{margin:0}
 .chr .chm{max-width:100%;align-self:auto}
 .chtb{margin-top:8px}.chths{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chsw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}.chsw[aria-pressed=true]{border-color:var(--gold,#f6c445);box-shadow:0 0 0 2px rgba(246,196,69,.35)}
 .chsys{align-self:center;max-width:90%;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--mut,#9aa0c8);font:600 11.5px var(--fm);text-align:center;overflow-wrap:anywhere}
+#chok{margin-left:auto}
