@@ -392,7 +392,7 @@ function updateHud(){
   $('#free').textContent=state.free.n>=FREE_MAX?`Boosters offerts ×${state.free.n} (max)`:`Boosters offerts ×${state.free.n} · prochain dans ${clock(Math.max(0,state.free.at-Date.now()))}`;
 }
 function updateTabs(){
-  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===ui.tab)));
+  {const TT=GEXTRA.some(x=>x[1]===ui.tab)?'games':ui.tab;document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===TT)))}
   $('#n-col').textContent=`${uniqueOwned()}/${ALLIDS.length}`;
   $('#n-bonus').textContent=wheelReady()?'●':'';$('#n-bonus').style.color='var(--gold)';
   $('#n-mkt').textContent=`${state.listings.length}/${state.slots}`;
@@ -5323,6 +5323,143 @@ function icoOf(k){
     const lc=(a,b,t)=>{const A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16);const f=s=>Math.round((A>>s&255)+((B>>s&255)-(A>>s&255))*t);return '#'+((1<<24)+(f(16)<<16)+(f(8)<<8)+f(0)).toString(16).slice(1)};
     const bgv=(a,b)=>{for(let y=0;y<H;y++){const c=lc(a,b,y/(H-1));for(let x=0;x<W;x++)P(x,y,c)}};
     const ring=(cx,cy,r,c)=>{for(let a=0;a<64;a++){const t=a*Math.PI/32;P(cx+Math.cos(t)*r,cy+Math.sin(t)*r,c)}};
+    if(k==='cat_board'){
+      bgv('#2a1a10','#4a2e1a');
+      for(let y=0;y<H;y+=3)for(let x=0;x<W;x+=3)if((x/3+y/3)%2===0)P(x,y,'#3a2414');
+      /* plateau */
+      R(2,2,34,35,'#2a1408');R(3,3,32,33,'#7a4a24');R(4,4,30,31,'#5a3416');
+      for(let r=0;r<6;r++)for(let c=0;c<6;c++){const lt=(r+c)%2===0;const x=5+c*4.7|0,y=5+r*4.8|0;R(x,y,5,5,lt?'#f4dcae':'#9a6a42');if(lt){R(x,y,5,1,'#fff0cc');}else R(x,y+4,5,1,'#7a4a28')}
+      /* pions de dames */
+      const dsk=(cx,cy,h,b,d)=>{E(cx,cy+1,2.6,1.6,'#2a1408');E(cx,cy,2.6,1.9,d);E(cx,cy-.6,2.4,1.5,b);E(cx-.6,cy-1,1.1,.6,h)};
+      dsk(10,12,'#ff9a9a','#e0313f','#8a1a28');dsk(24,29,'#8a8aa0','#2a2a3a','#14141c');dsk(10,22,'#8a8aa0','#2a2a3a','#14141c');dsk(29,10,'#ff9a9a','#e0313f','#8a1a28');
+      /* cavalier d'échecs */
+      const kn=[[17,31],[27,31],[26,28],[22,27],[24,21],[22,16],[18,12],[17,9],[15,11],[12,15],[10,18],[13,19],[15,18],[16,20],[13,25],[14,28],[17,28]];
+      PG(kn.map(([x,y])=>[x+1,y+1]),()=>'#2a1408');
+      PG(kn,(x,y)=>x<16?'#ffffff':x<20?'#e6e8f4':'#b8bcd4');
+      R(14,31,14,3,'#e6e8f4');R(14,31,14,1,'#ffffff');R(14,33,14,1,'#8a8eb0');R(13,34,16,2,'#c4c8e0');R(13,35,16,1,'#6a6e90');
+      P(16,14,'#2a1408');P(17,14,'#2a1408');L(13,17,11,19,'#8a8eb0');L(19,13,23,17,'#ffffff');L(21,12,24,16,'#c8ccdf');
+      /* mah-jong */
+      const tile=(x,y,pat)=>{R(x+2,y+2,15,21,'#0f5a34');R(x+1,y+1,15,21,'#18864f');R(x,y,15,21,'#f6f0d8');R(x,y,15,1,'#ffffff');R(x,y,1,21,'#ffffff');R(x+14,y,1,21,'#c8c0a0');R(x,y+20,15,1,'#c8c0a0');pat(x,y)};
+      tile(41,4,(x,y)=>{[[4,4],[8,4],[4,10],[8,10]].forEach(([dx,dy])=>{R(x+dx,y+dy,2,5,'#1a9a50');R(x+dx,y+dy,1,5,'#5adf90');R(x+dx,y+dy+2,2,1,'#0a5a2a')});R(x+6,y+16,3,3,'#e0313f')});
+      tile(44,19,(x,y)=>{[[4,4],[10,4],[7,9],[4,14],[10,14]].forEach(([dx,dy],i)=>{E(x+dx+.5,y+dy+.5,2.4,2.4,i%2?'#2a5ad0':'#e0313f');E(x+dx+.5,y+dy+.5,1.2,1.2,'#f6f0d8')})});
+      K(38,2,'#ffe9a8');K(58,37,'#ffe9a8');
+      return pxSvg(out(),W,H,2)}
+    if(k==='cat_cards'){
+      bgv('#0c5a36','#08301e');
+      for(let y=0;y<H;y+=2)for(let x=((y/2)%2)*2;x<W;x+=4)P(x,y,'#0e6a40');
+      const heart=(x,y)=>{const a=x*x+y*y-1;return a*a*a-x*x*y*y*y<=0};
+      const suit=(s,x,y)=>{ /* x,y in -1..1 */
+        if(s==='h')return heart(x*1.15,-y*1.15+.15);
+        if(s==='s')return heart(x*1.15,y*1.15-.15)||(Math.abs(x)<.14&&y>.35&&y<.95)||(y>.82&&y<.98&&Math.abs(x)<.45);
+        if(s==='d')return Math.abs(x)*1.15+Math.abs(y)*.85<=1;
+        const c=(cx,cy,r)=>(x-cx)*(x-cx)+(y-cy)*(y-cy)<=r*r;return c(0,-.42,.38)||c(-.42,.2,.38)||c(.42,.2,.38)||(Math.abs(x)<.14&&y>.2&&y<.95)||(y>.82&&y<.98&&Math.abs(x)<.45)};
+      const card=(ang,s,col,rank)=>{
+        const w=20,h=28,px=30,py=40,ca=Math.cos(ang),sa=Math.sin(ang);
+        const at=(u,v)=>[px+(u-w/2)*ca-(v-h)*sa,py+(u-w/2)*sa+(v-h)*ca];
+        for(let v=-1;v<=h+1;v+=.5)for(let u=-1;u<=w+1;u+=.5){
+          const [x,y]=at(u,v);
+          const ins=u>=0&&u<w&&v>=0&&v<h;
+          const corner=(u<1.2&&v<1.2)||(u>w-1.2&&v<1.2)||(u<1.2&&v>h-1.2)||(u>w-1.2&&v>h-1.2);
+          if(!ins||corner){if(u>=-1&&u<=w&&v>=-1&&v<=h&&!corner)P(x,y,'#0a1a2a');continue}
+          let c='#fbfbff';
+          if(u<1||v<1||u>=w-1||v>=h-1)c=(u<1||v<1)?'#ffffff':'#c4c8dc';
+          const cx=(u-w/2)/(w*.27),cy=(v-h/2)/(h*.2);
+          if(suit(s,cx,cy))c=col;
+          const ix=(u-4)/2.4,iy=(v-10.5)/2.4;
+          if(u>2&&u<7&&v>9&&v<13.5&&suit(s,ix,iy))c=col;
+          if(u>2.2&&u<6.4&&v>2&&v<8.4){const gx=Math.floor((u-2.2)/1.05),gy=Math.floor((v-2)/1.05);const pat={A:['.##.','#..#','####','#..#','#..#','#..#'],K:['#..#','#.#.','##..','##..','#.#.','#..#'],Q:['.##.','#..#','#..#','#.##','#.#.','.#.#'],J:['..##','...#','...#','#..#','#..#','.##.']}[rank];if(pat&&pat[gy]&&pat[gy][gx]==='#')c=col}
+          P(x,y,c)}};
+      card(-.5,'s','#1a1a2e','A');
+      card(.5,'d','#e0313f','Q');
+      card(0,'h','#e0313f','K');
+      /* jetons */
+      const chip=(cx,cy,c,h)=>{E(cx,cy+1.4,5.4,2.5,'#0a1a14');E(cx,cy+.4,5.4,2.5,lc(c,'#000000',.4));E(cx,cy-.6,5.4,2.5,c);E(cx,cy-.6,3.6,1.6,lc(c,'#ffffff',.55));E(cx,cy-.6,2.6,1.1,c);for(let a=0;a<8;a++){const t=a*Math.PI/4;P(cx+Math.cos(t)*4.6,cy-.6+Math.sin(t)*2,'#ffffff')}};
+      chip(7,35,'#2a5ad0');chip(7,32.5,'#2a5ad0');chip(53,35,'#e0313f');chip(53,32.5,'#e0313f');chip(53,30,'#e0313f');
+      K(4,4,'#fff3a8');K(56,6,'#fff3a8');K(2,22,'#bfffdc');
+      return pxSvg(out(),W,H,2)}
+    if(k==='cat_casino'){
+      bgv('#3a0a1e','#12061a');
+      for(let i=0;i<18;i++){const x=(i*23+4)%58,y=(i*11+2)%36;P(x,y,i%2?'#ffd34d':'#ff7aa8')}
+      /* machine à sous */
+      R(3,3,38,34,'#5a3a00');R(4,2,38,34,'#ffcf3a');R(4,2,38,1,'#fff3a8');R(4,2,1,34,'#fff3a8');R(41,2,1,34,'#a87a00');R(4,35,38,1,'#a87a00');
+      R(7,5,32,7,'#8a1020');for(let i=0;i<8;i++){E(9+i*4,8.5,1.5,1.5,i%2?'#fff3a8':'#ff5a6e')}
+      R(7,14,32,17,'#2a1000');R(8,15,30,15,'#fffbe8');
+      for(let i=0;i<3;i++){const x=9+i*10;R(x,16,8,13,'#fff');R(x+7,16,1,13,'#c8c0a0');R(x,16,1,13,'#d8d0b0')}
+      /* 7 rouge */
+      const seven=(x,y)=>{L(x+1,y+1,x+6,y+1,'#6a0a14',2);L(x+6,y+1,x+3,y+10,'#6a0a14',2);L(x,y,x+5,y,'#ff3a4a',2);L(x+5,y,x+2,y+9,'#ff3a4a',2);L(x+1,y,x+4,y,'#ffb0b8')};
+      seven(10,17);seven(20,17);seven(30,17);
+      R(8,22,30,1,'#e0313f33'.slice(0,7));
+      R(6,13,34,1,'#a87a00');R(6,31,34,1,'#a87a00');
+      R(7,33,32,2,'#a87a00');R(10,33,26,1,'#ffe066');
+      /* levier */
+      R(43,10,2,16,'#c0c6e0');R(43,10,1,16,'#ffffff');E(44,8,3.2,3.2,'#e0313f');S(44,8,3.4,3.4,'#ffb0b8','#e0313f','#8a1020','#5a0a14');
+      /* jetons en pile */
+      const chip=(cx,cy,c)=>{E(cx,cy+1.4,5.6,2.5,'#10061a');E(cx,cy+.4,5.6,2.5,lc(c,'#000000',.45));E(cx,cy-.6,5.6,2.5,c);E(cx,cy-.6,3.8,1.6,lc(c,'#ffffff',.6));E(cx,cy-.6,2.8,1.1,c);for(let a=0;a<8;a++){const t=a*Math.PI/4;P(cx+Math.cos(t)*4.8,cy-.6+Math.sin(t)*2,'#ffffff')}};
+      chip(52,35,'#2a5ad0');chip(52,32.4,'#2a5ad0');chip(52,29.8,'#2a5ad0');chip(52,27.2,'#2a5ad0');
+      chip(54,22,'#e0313f');
+      /* dé */
+      R(47,13,9,9,'#10061a');R(46,12,9,9,'#f6f6ff');R(46,12,9,1,'#fff');R(54,13,1,8,'#c0c0e0');R(47,20,8,1,'#c0c0e0');
+      [[48,14],[52,14],[50,16.5],[48,19],[52,19]].forEach(([x,y])=>E(x,y,.9,.9,'#e0313f'));
+      K(56,3,'#fff3a8');K(2,37,'#ffd34d');K(45,2,'#ffd1ff');
+      return pxSvg(out(),W,H,2)}
+    if(k==='cat_words'){
+      bgv('#0c2a4a','#1a5a7a');
+      /* grille de mots croisés en bas */
+      const gridY=28;
+      for(let c=0;c<15;c++)for(let r=0;r<3;r++){const blk=((c*7+r*5)%4===0);R(c*4,gridY+r*4,4,4,blk?'#10203a':'#eaf4ff');if(!blk){R(c*4,gridY+r*4,4,1,'#ffffff');R(c*4,gridY+r*4+3,4,1,'#9ab4d0');R(c*4+3,gridY+r*4,1,4,'#9ab4d0')}}
+      for(let c=0;c<=15;c++)R(c*4,gridY,1,12,'#5a7a9a');for(let r=0;r<=3;r++)R(0,gridY+r*4,60,1,'#5a7a9a');
+      /* tuiles façon scrabble */
+      const FN={M:['#.#','###','###','#.#','#.#'],O:['###','#.#','#.#','#.#','###'],T:['###','.#.','.#.','.#.','.#.'],S:['.##','#..','.#.','..#','##.']};
+      const pts={M:'3',O:'1',T:'1',S:'1'};
+      const ty=[7,3,8,4];
+      'MOTS'.split('').forEach((ch,i)=>{
+        const x=3+i*14,y=ty[i];
+        R(x+1,y+2,12,15,'#2a1a08');
+        R(x,y,12,15,'#e8c47a');R(x,y,12,1,'#fff0c0');R(x,y,1,15,'#fff0c0');R(x+11,y,1,15,'#a87a2a');R(x,y+14,12,1,'#a87a2a');
+        R(x+1,y+1,10,13,'#f4dc9a');
+        FN[ch].forEach((row,r)=>{for(let c=0;c<3;c++)if(row[c]==='#')R(x+2+c*2,y+2+r*2,2,2,'#3a2208')});
+        R(x+9,y+12,2,1,'#3a2208');P(x+10,y+11,'#3a2208')});
+      /* crayon */
+      PG([[40,24],[58,10],[60,12],[42,26]],(x,y)=>'#ffcf3a');
+      L(40,24,58,10,'#fff3a8');L(42,26,60,12,'#b8860a');
+      PG([[56,9],[58,8],[60,10],[59,12]],()=>'#e0313f');
+      PG([[40,24],[42,26],[38,28]],()=>'#e8c47a');P(38,28,'#2a2a3a');
+      K(55,2,'#bfe8ff');K(2,2,'#bfe8ff');K(30,25,'#fff3a8');
+      return pxSvg(out(),W,H,2)}
+    if(k==='cat_farming'){
+      bgv('#6ac4ff','#d8f0ff');
+      /* soleil */
+      for(let a=0;a<12;a++){const t=a*Math.PI/6;L(50+Math.cos(t)*8,8+Math.sin(t)*8,50+Math.cos(t)*11,8+Math.sin(t)*11,'#ffe066')}
+      S(50,8,6,6,'#fffbd0','#ffd23f','#ffb020','#e89010');
+      /* nuages */
+      [[8,5],[30,9]].forEach(([x,y])=>{E(x+4,y+2,5,2.4,'#fff');E(x+8,y+1,4,2.8,'#fff');E(x+2,y+3,3,1.6,'#eef6ff')});
+      /* collines */
+      for(let x=0;x<W;x++){const h=24+Math.sin(x/9)*2.5+Math.sin(x/4+1)*1;for(let y=Math.floor(h);y<33;y++)P(x,y,y<h+2?'#7ad66a':'#4cab4a')}
+      /* champs */
+      for(let y=30;y<H;y++)for(let x=0;x<W;x++){const row=Math.floor((y-30)/3);P(x,y,row%2?'#6a4a2a':'#8a5e36')}
+      for(let y=30;y<H;y++)P(0,y,'#6a4a2a');
+      for(let x=2;x<W;x+=5){for(let r=0;r<3;r++){const y=31+r*3;if(x%2||r%2){R(x,y-1,1,2,'#4cc04a');P(x-1,y-1,'#7ae06a');P(x+1,y-2,'#7ae06a')}}}
+      /* grange */
+      R(3,14,22,17,'#8a1a22');R(3,14,22,1,'#ff5a64');R(3,14,1,17,'#c0303a');R(24,14,1,17,'#5a0a12');
+      for(let x=4;x<24;x+=3)R(x,15,1,16,'#6a1018');
+      PG([[1,15],[14,5],[27,15],[27,17],[14,8],[1,17]],(x,y)=>'#5a3a2a');
+      PG([[3,14],[14,6],[25,14]],(x,y)=>'#a02a32');L(3,14,14,6,'#ff7a84');L(14,6,25,14,'#5a0a12');
+      R(9,18,10,13,'#f6ead0');R(9,18,10,1,'#fff');R(9,18,1,13,'#fff');R(18,18,1,13,'#b8a880');L(9,18,18,30,'#8a1a22',1);L(18,18,9,30,'#8a1a22',1);R(13,18,2,13,'#6a1018');R(9,24,10,1,'#8a1a22');
+      E(14,11,2,2,'#f6ead0');P(14,11,'#8a1a22');
+      /* usine */
+      R(36,18,22,13,'#8a96b8');R(36,18,22,1,'#d6defa');R(36,18,1,13,'#b4bfdc');R(57,18,1,13,'#4a5478');
+      PG([[36,18],[40,14],[44,18],[48,14],[52,18],[56,14],[58,18]],()=>'#6a7698');
+      for(let i=0;i<3;i++){R(39+i*6,21,4,3,'#ffe066');R(39+i*6,21,4,1,'#fff6b0');R(39+i*6,23,4,1,'#c9930f')}
+      R(44,26,7,5,'#3a4260');R(44,26,7,1,'#6a7698');
+      R(40,5,5,13,'#a05a3a');R(40,5,5,1,'#d08a6a');R(44,5,1,13,'#5a2a1a');R(40,5,5,2,'#2a2030');
+      [[43,3,2.6],[46,0,3.2],[49,-2,3.6]].forEach(([x,y,r],i)=>{E(x,y+1,r,r*.8,i?'#e8ecf8':'#fff')});
+      E(44,2.5,2.2,1.8,'#e0e6f4');
+      /* pioche + pépite */
+      L(30,36,34,22,'#8a5a2a',2);L(30,36,32,30,'#b8843a');
+      L(29,22,40,20,'#c0c6e0',2);L(29,22,27,25,'#c0c6e0');L(39,20,41,23,'#c0c6e0');L(30,21,38,19,'#ffffff');
+      E(26,36,3.2,2.4,'#ffd23f');E(25,35.4,1.4,1,'#fff6b0');E(29,37,2,1.4,'#e8a010');
+      K(56,26,'#fff3a8');
+      return pxSvg(out(),W,H,2)}
     if(k==='cat_arcade'){
       bgv('#1b1040','#2f1a6e');
       [[3,30],[57,28],[2,12],[58,10],[30,1]].forEach(([x,y],i)=>K(x,y,i%2?'#9ad8ff':'#ffd1ff'));
@@ -7117,24 +7254,26 @@ function icoOf(k){
   return ARCADE[k].ico}
 function viewWords(){
   if(ARCADE[ui.game])return arcadeView(ui.game);
-  return `<div class="stack"><div class="packs gm">${gsort(Object.keys(ARCADE).filter(k=>ARCADE[k].cat==='mots')).map(k=>`<article class="pk" style="--a:${ARCADE[k].a}"><div class="gico" aria-hidden="true">${icoOf(k)}</div><div><h3>${ARCADE[k].name}</h3><p>${ARCADE[k].short}</p></div><div class="btns"><button class="btn pri" data-act="game" data-g="${k}">Jouer</button></div></article>`).join('')}</div></div>`;
+  return `<div class="stack">${gbk('Mots','mots')}<div class="packs gm">${gsort(Object.keys(ARCADE).filter(k=>ARCADE[k].cat==='mots')).map(k=>`<article class="pk" style="--a:${ARCADE[k].a}"><div class="gico" aria-hidden="true">${icoOf(k)}</div><div><h3>${ARCADE[k].name}</h3><p>${ARCADE[k].short}</p></div><div class="btns"><button class="btn pri" data-act="game" data-g="${k}">Jouer</button></div></article>`).join('')}</div></div>`;
 }
 function viewCasino(){
   if(ARCADE[ui.game])return arcadeView(ui.game);
-  return `<div class="stack"><p class="mut small" style="margin:0 0 4px">Ici, tu mises tes pièces : la banque bouge en direct. Joue avec modération !</p><div class="packs gm">${gsort(Object.keys(ARCADE).filter(k=>ARCADE[k].cat==='casino')).map(k=>`<article class="pk" style="--a:${ARCADE[k].a}"><div class="gico" aria-hidden="true">${icoOf(k)}</div><div><h3>${ARCADE[k].name}</h3><p>${ARCADE[k].short}</p></div><div class="btns"><button class="btn pri" data-act="game" data-g="${k}">Jouer</button></div></article>`).join('')}</div></div>`;
+  return `<div class="stack">${gbk('Casino','casino')}<p class="mut small" style="margin:0 0 4px">Ici, tu mises tes pièces : la banque bouge en direct. Joue avec modération !</p><div class="packs gm">${gsort(Object.keys(ARCADE).filter(k=>ARCADE[k].cat==='casino')).map(k=>`<article class="pk" style="--a:${ARCADE[k].a}"><div class="gico" aria-hidden="true">${icoOf(k)}</div><div><h3>${ARCADE[k].name}</h3><p>${ARCADE[k].short}</p></div><div class="btns"><button class="btn pri" data-act="game" data-g="${k}">Jouer</button></div></article>`).join('')}</div></div>`;
 }
 function viewFarming(){
   if(ARCADE[ui.game])return arcadeView(ui.game);
-  return `<div class="stack"><div class="packs gm">${gsort(Object.keys(ARCADE).filter(k=>ARCADE[k].cat==='farming')).map(k=>`<article class="pk" style="--a:${ARCADE[k].a}"><div class="gico" aria-hidden="true">${icoOf(k)}</div><div><h3>${ARCADE[k].name}</h3><p>${ARCADE[k].short}</p></div><div class="btns"><button class="btn pri" data-act="game" data-g="${k}">Jouer</button></div></article>`).join('')}</div></div>`;
+  return `<div class="stack">${gbk('Farming','farming')}<div class="packs gm">${gsort(Object.keys(ARCADE).filter(k=>ARCADE[k].cat==='farming')).map(k=>`<article class="pk" style="--a:${ARCADE[k].a}"><div class="gico" aria-hidden="true">${icoOf(k)}</div><div><h3>${ARCADE[k].name}</h3><p>${ARCADE[k].short}</p></div><div class="btns"><button class="btn pri" data-act="game" data-g="${k}">Jouer</button></div></article>`).join('')}</div></div>`;
 }
 function viewCards(){
   if(ARCADE[ui.game])return arcadeView(ui.game);
-  return `<div class="stack"><div class="packs gm">${gsort(Object.keys(ARCADE).filter(k=>ARCADE[k].cat==='cards')).map(k=>`<article class="pk" style="--a:${ARCADE[k].a}"><div class="gico" aria-hidden="true">${icoOf(k)}</div><div><h3>${ARCADE[k].name}</h3><p>${ARCADE[k].short}</p></div><div class="btns"><button class="btn pri" data-act="game" data-g="${k}">Jouer</button></div></article>`).join('')}</div></div>`;
+  return `<div class="stack">${gbk('Cartes','cards')}<div class="packs gm">${gsort(Object.keys(ARCADE).filter(k=>ARCADE[k].cat==='cards')).map(k=>`<article class="pk" style="--a:${ARCADE[k].a}"><div class="gico" aria-hidden="true">${icoOf(k)}</div><div><h3>${ARCADE[k].name}</h3><p>${ARCADE[k].short}</p></div><div class="btns"><button class="btn pri" data-act="game" data-g="${k}">Jouer</button></div></article>`).join('')}</div></div>`;
 }
 function viewBoard(){
   if(ARCADE[ui.game])return arcadeView(ui.game);
-  return `<div class="stack"><div class="packs gm">${gsort(Object.keys(ARCADE).filter(k=>ARCADE[k].cat==='board')).map(k=>`<article class="pk" style="--a:${ARCADE[k].a}"><div class="gico" aria-hidden="true">${icoOf(k)}</div><div><h3>${ARCADE[k].name}</h3><p>${ARCADE[k].short}</p></div><div class="btns"><button class="btn pri" data-act="game" data-g="${k}">Jouer</button></div></article>`).join('')}</div></div>`;
+  return `<div class="stack">${gbk('Plateau','board')}<div class="packs gm">${gsort(Object.keys(ARCADE).filter(k=>ARCADE[k].cat==='board')).map(k=>`<article class="pk" style="--a:${ARCADE[k].a}"><div class="gico" aria-hidden="true">${icoOf(k)}</div><div><h3>${ARCADE[k].name}</h3><p>${ARCADE[k].short}</p></div><div class="btns"><button class="btn pri" data-act="game" data-g="${k}">Jouer</button></div></article>`).join('')}</div></div>`;
 }
+const GEXTRA=[['Plateau','board','board','cat_board'],['Cartes','cards','cards','cat_cards'],['Casino','casino','casino','cat_casino'],['Mots','words','mots','cat_words'],['Farming','farming','farming','cat_farming']];
+function gbk(title,cat){const n=Object.keys(ARCADE).filter(k=>ARCADE[k].cat===cat).length;return `<div class="gsubhd"><button class="btn" data-act="gcats">← Tous les jeux</button><h2 class="gcat">${title} <span class="mut small">${n}</span></h2></div>`}
 const GSUB=[
 ['Arcade',['blocks','brick','pong','snake','pin','orb','glide','run','cross','bomb','maze'],'cat_arcade'],
 ['Tir et défense',['inv','rocks','def','shoot','mole','garden'],'cat_tir'],
@@ -7151,7 +7290,7 @@ function viewGames(){
   const card=k=>`<article class="pk" style="--a:${GG(k).a}"><div class="gico" aria-hidden="true">${icoOf(k)}</div><div><h3>${GG(k).name}</h3><p>${GG(k).short}</p></div><div class="btns"><button class="btn pri" data-act="game" data-g="${k}">Jouer</button></div></article>`;
   const sub=ui.sub!=null?sec[ui.sub]:null;
   if(sub)return `<div class="stack"><div class="gsubhd"><button class="btn" data-act="gsub" data-i="">← Tous les jeux</button><h2 class="gcat">${sub[0]} <span class="mut small">${sub[1].length}</span></h2></div><div class="packs gm">${sub[1].map(card).join('')}</div></div>`;
-  return `<div class="stack"><div class="packs gm gcats">${sec.map(([t,a,ik],n)=>`<article class="pk gcard" style="--a:${GG(a[0]).a}"><div class="gico" aria-hidden="true">${icoOf(ik)}</div><div><h3>${t}</h3><p>${a.length} jeux : ${a.slice(0,4).map(k=>GG(k).name).join(', ')}${a.length>4?'…':''}</p></div><div class="btns"><button class="btn pri" data-act="gsub" data-i="${n}">Voir les jeux</button></div></article>`).join('')}<article class="pk soon"><div class="gico" aria-hidden="true">?</div><div><h3>Prochain jeu</h3><p>Dites-moi quel mini-jeu vous voulez ajouter ici.</p></div></article></div></div>`;
+  return `<div class="stack"><div class="packs gm gcats">${sec.map(([t,a,ik],n)=>`<article class="pk gcard" style="--a:${GG(a[0]).a}"><div class="gico" aria-hidden="true">${icoOf(ik)}</div><div><h3>${t}</h3><p>${a.length} jeux : ${a.slice(0,4).map(k=>GG(k).name).join(', ')}${a.length>4?'…':''}</p></div><div class="btns"><button class="btn pri" data-act="gsub" data-i="${n}">Voir les jeux</button></div></article>`).join('')}${GEXTRA.map(([t,tab,cat,ik])=>{const a=gsort(Object.keys(ARCADE).filter(k=>ARCADE[k].cat===cat));return `<article class="pk gcard" style="--a:${a.length?GG(a[0]).a:'#888'}"><div class="gico" aria-hidden="true">${icoOf(ik)}</div><div><h3>${t}</h3><p>${a.length} jeux : ${a.slice(0,4).map(k=>GG(k).name).join(', ')}${a.length>4?'…':''}</p></div><div class="btns"><button class="btn pri" data-act="gtab" data-t="${tab}">Voir les jeux</button></div></article>`}).join('')}<article class="pk soon"><div class="gico" aria-hidden="true">?</div><div><h3>Prochain jeu</h3><p>Dites-moi quel mini-jeu vous voulez ajouter ici.</p></div></article></div></div>`;
 }
 function diceWin(g){g.goals=randGoals();g.dice=newDice().dice;g.rolls=0;g.danger=0;g.msg='Bravo ! Nouveaux objectifs : la partie continue tant que tu n’es pas à 5 dangers.'}
 const gameActions={
@@ -7163,6 +7302,8 @@ const gameActions={
   enth(d){state.enTh=+d.s;save(true);document.querySelectorAll('[data-act="enth"]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===state.enTh)))},
   sqth(d){state.sqTh=+d.s;save(true);document.querySelectorAll('[data-act="sqth"]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===state.sqTh)))},
   stth(d){state.stTh=+d.s;save(true);document.querySelectorAll('[data-act="stth"]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===state.stTh)))},
+  gtab(d){gsClear();ui.sub=null;ui.game=null;ui.tab=d.t;window.scrollTo(0,0);render()},
+  gcats(){ui.tab='games';ui.sub=null;ui.game=null;window.scrollTo(0,0);render()},
   gsub(d){ui.sub=d.i===''||d.i==null?null:+d.i;window.scrollTo(0,0);render()},
   gohome(){stopArcade();ui.sub=null;ui.game=null;ui.tab='games';gsClear();render()},
   sgame(d){ui.sub=null;const c=(ARCADE[d.g]||{}).cat;ui.tab=c==='mots'?'words':(c==='board'||c==='cards'||c==='casino'||c==='farming')?c:'games';gsClear();gameActions.game(d)},
