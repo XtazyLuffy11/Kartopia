@@ -7354,7 +7354,11 @@ async function pushAvatar(){
   const was=avDirty;avDirty=true;
   try{
     const r=await sb.rpc('set_avatar',{p:myAv()});
-    if(!r.error){avDirty=false;avStatSet('✓ Avatar enregistré en ligne, visible par tous les joueurs');if(was)refreshAll()}
+    if(!r.error){
+      let got=null;try{const g=await sb.rpc('my_avatar');if(!g.error)got=g.data}catch(e2){}
+      if(got!==null&&+got!==myAv()){avStatSet('✗ Le serveur garde l’ancien avatar (n°'+(+got+1)+'). Relance avatar.sql dans Supabase.')}
+      else{avDirty=false;avStatSet('✓ Avatar enregistré en ligne, visible par tous les joueurs');if(was)refreshAll()}
+    }
     else{const m=String(r.error.message||r.error.code||'erreur');avStatSet(/function|schema cache|find/i.test(m)?'✗ Le serveur n’a pas encore avatar.sql (à lancer dans Supabase)':'✗ Serveur : '+m)}
   }catch(e){avStatSet('✗ Connexion au serveur impossible')}
 }
