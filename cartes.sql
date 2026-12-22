@@ -235,3 +235,35 @@ begin
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;
 end $$;
+
+-- ============ Cartes recherchées (visibles par les amis) ============
+create table if not exists public.wishes (
+  uid uuid not null references auth.users(id) on delete cascade,
+  card text not null,
+  primary key (uid, card)
+);
+alter table public.wishes enable row level security;
+revoke all on public.wishes from anon, authenticated;
+
+create or replace function public.wish_set(p_cards text[])
+returns void language plpgsql security definer set search_path = public as $$
+declare v_me uuid := auth.uid();
+begin
+  if v_me is null then raise exception 'not_authenticated'; end if;
+  delete from public.wishes where uid = v_me;
+  insert into public.wishes (uid, card)
+  select v_me, c from (select distinct c from unnest(coalesce(p_cards, '{}'::text[])) c where length(c) between 1 and 120 limit 100) x;
+end $$;
+
+create or replace function public.wish_get(p_pseudo text)
+returns table (card text) language sql stable security definer set search_path = public as $$
+  select w.card from public.wishes w
+   where w.uid = public._pid(p_pseudo)
+     and exists (select 1 from public.friend_links l where l.status = 'accepted'
+                 and ((l.a = auth.uid() and l.b = w.uid) or (l.b = auth.uid() and l.a = w.uid)))
+$$;
+
+revoke execute on function public.wish_set(text[]) from public, anon;
+grant execute on function public.wish_set(text[]) to authenticated;
+revoke execute on function public.wish_get(text) from public, anon;
+grant execute on function public.wish_get(text) to authenticated;

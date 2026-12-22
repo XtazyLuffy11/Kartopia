@@ -431,8 +431,9 @@ function viewCol(){
   if(ui.stF==='have')list=list.filter(c=>have(c.id));
   if(ui.stF==='miss')list=list.filter(c=>!have(c.id));
   if(ui.stF==='dup')list=list.filter(c=>qty(c.id)>1);
+  if(ui.stF==='wish')list=list.filter(c=>wished(c.id));
   let h=`<div class="sum panel"><div><div class="big">${tot}<small>/${all}</small></div><div class="mut">cartes différentes${done?' · Maître collectionneur, les '+all+' cartes sont à vous':''}</div></div><div class="bar"><i style="width:${tot/all*100}%;background:var(--gold)"></i></div><div class="mut small">Compléter un jeu rapporte ${BONUS_PER_CARD} pièces par carte du jeu.</div></div>`;
-  h+=`<div class="filters"><div class="chips">${chip('setF','all','Tous les jeux',ui.setF)}${SETS.map(s=>chip('setF',s.key,esc(s.name),ui.setF,` <span class="cn">${ownedIn(s)}/${s.total}${state.claimed[s.key]?' ✓':''}</span>`)).join('')}</div><div class="chips">${chip('stF','all','Toutes',ui.stF)}${chip('stF','have','Possédées',ui.stF)}${chip('stF','miss','Manquantes',ui.stF)}${chip('stF','dup','Doublons',ui.stF)}</div><div class="chips">${chip('rarF','all','Toutes raretés',ui.rarF)}${ORDER.map(k=>chip('rarF',k,`<span class="sw" style="background:var(--r${k})"></span>${RAR[k].name}`,ui.rarF)).join('')}</div></div>`;
+  h+=`<div class="filters"><div class="chips">${chip('setF','all','Tous les jeux',ui.setF)}${SETS.map(s=>chip('setF',s.key,esc(s.name),ui.setF,` <span class="cn">${ownedIn(s)}/${s.total}${state.claimed[s.key]?' ✓':''}</span>`)).join('')}</div><div class="chips">${chip('stF','all','Toutes',ui.stF)}${chip('stF','have','Possédées',ui.stF)}${chip('stF','miss','Manquantes',ui.stF)}${chip('stF','wish','Recherchées',ui.stF)}${chip('stF','dup','Doublons',ui.stF)}</div><div class="chips">${chip('rarF','all','Toutes raretés',ui.rarF)}${ORDER.map(k=>chip('rarF',k,`<span class="sw" style="background:var(--r${k})"></span>${RAR[k].name}`,ui.rarF)).join('')}</div></div>`;
   h+=list.length?`<div class="grid">${list.map(cardTile).join('')}</div>`:'<div class="empty-note">Aucune carte ne correspond à ces filtres.</div>';
   return h;
 }
@@ -7459,6 +7460,7 @@ function openCard(id,sell){
   const full=(MK.rows||[]).filter(r=>r.mine).length>=state.slots,off=!frOk();
   let h=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(has?c.name:'Carte non découverte')}"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div class="mcard">${cardHTML(c,{sil:!has,tilt:true})}</div><div class="minfo"><p class="eyebrow">${esc(s.name)} · ${String(c.i).padStart(2,'0')}/${s.total}</p><h2>${has?esc(c.name):'Carte non découverte'}</h2><p class="mut" style="margin:0">${has?esc(c.t):`Ouvrez des boosters « ${esc(s.name)} » pour la trouver.`}</p>`;
   h+=`<dl class="kv"><dt>Rareté</dt><dd><span class="rg" style="background:var(--r${c.r})"></span>${r.name}</dd><dt>Tirage</dt><dd>${pc(p.each*100,2)} % par carte tirée<br><span class="mut">≈ ${pc(p.any*100,1)} % de la trouver dans un booster</span></dd><dt>Exemplaires</dt><dd>${q}${l?` · ${l} en vente`:''}</dd><dt>Cote</dt><dd><span class="mono">${fmt(val)}</span> <i class="coin"></i> ${trendHTML(id)}</dd></dl>`;
+  if(!sell)h+=`<div class="acts"><button class="btn sm${wished(id)?' pri':''}" data-act="wishtog" data-id="${id}">${wished(id)?'Je la recherche ✓':'Je recherche cette carte'}</button></div>`;
   if(q>0&&!sell){
     h+=`<div class="acts"><button class="btn pri" data-act="sellform" data-id="${id}">Mettre en vente</button><button class="btn" data-act="quick" data-id="${id}">Vente rapide · ${fmt(Math.floor(val*.5))} <i class="coin"></i></button></div>`;
   }
@@ -7729,7 +7731,7 @@ function viewRank(){
 /* ---------- Cartes : boutique, collection, marché entre joueurs, échanges ---------- */
 const MK={rows:null,busy:false,t:0,err:'',q:'',r:'all',miss:false,sort:'new',bz:false,lz:false};
 const TRD={rows:null,busy:false,t:0,err:'',draft:null,first:true,seenIn:[],bz:false};
-const TS=[['shop','Boutique'],['col','Collection'],['market','Marché'],['trade','Échanges']];
+const TS=[['shop','Boutique'],['col','Collection'],['market','Marché']];
 const setupErr=e=>/function|schema cache|find|relation|does not exist/i.test(String(e&&e.message||''))?'setup':'net';
 const mkReason=m=>{m=String(m||'');return /gone/.test(m)?'Cette carte vient d’être vendue ou retirée.':/own/.test(m)?'C’est ta propre annonce.':/too_many/.test(m)?'Trop d’annonces ou de propositions en cours.':/no_profile|not_auth/.test(m)?'Connecte-toi avec un pseudo.':/not_friends/.test(m)?'Vous n’êtes plus amis.':/function|schema cache|find/i.test(m)?'Le serveur n’est pas prêt (script cartes.sql à lancer dans Supabase).':'Une erreur est survenue, réessaie.'};
 function needLogin(what){return `<section class="panel"><h2>${what}</h2><p class="mut" style="margin:6px 0 12px">${!cloudUser?'Connecte-toi (☁ en haut à droite) pour utiliser '+what.toLowerCase()+'.':'Choisis d’abord un pseudo pour utiliser '+what.toLowerCase()+'.'}</p><div class="btns row"><button class="btn pri" data-act="${!cloudUser?'acct':'acps'}">${!cloudUser?'Se connecter':'Choisir un pseudo'}</button></div></section>`}
@@ -7854,7 +7856,7 @@ async function loadTrades(force){
   }catch(e){TRD.err=setupErr(e)}
   TRD.busy=false;bellPaint();paintTrade();
 }
-function paintTrade(){if(ui.tab!=='tcg'||ui.ts!=='trade')return;const b=document.getElementById('trbox');if(b)b.innerHTML=trInner();else if(!editing()&&modal.hidden)render()}
+function paintTrade(){if(ui.tab==='friends')paintFriends()}
 function sideHTML(cards,coins){
   const ks=Object.keys(cards||{}),p=ks.map(k=>`<span class="tchip"><i style="background:var(--r${CARDS[k]?CARDS[k].r:'C'})"></i>${esc(cname(k))}${cards[k]>1?' ×'+cards[k]:''}</span>`);
   if(coins>0)p.push(`<span class="tchip"><b class="mono">${fmt(coins)}</b> <i class="coin"></i></span>`);
@@ -7870,15 +7872,12 @@ function trInner(){
   let h='';
   if(inc.length)h+=sec('Propositions reçues',inc.length,inc.map(r=>trRow(r,`<button class="btn sm pri" data-act="tracc" data-id="${r.id}"${canGive(r)?'':' disabled'}>${canGive(r)?'Accepter':'Il te manque des cartes'}</button><button class="btn sm" data-act="trdec" data-id="${r.id}">Refuser</button>`)).join(''));
   if(out.length)h+=sec('Propositions envoyées',out.length,out.map(r=>trRow(r,`<button class="btn sm" data-act="trcan" data-id="${r.id}">Annuler</button>`)).join(''));
-  if(!inc.length&&!out.length)h+='<p class="mut small" style="margin:6px 2px">Aucun échange en cours. Propose une carte à un ami avec le bouton ci-dessus.</p>';
   if(old.length)h+=sec('Derniers échanges',old.length,old.map(r=>`<div class="trh"><span>${esc2(r.pseudo)}</span><span class="mut small">${r.status==='accepted'?'accepté':r.status==='declined'?'refusé':'annulé'}${r.dir==='out'?' · envoyé par toi':''}</span></div>`).join(''));
   return h;
 }
-function viewTrade(){
-  if(!frOk())return needLogin('Les échanges');
-  loadFriends();loadTrades();
-  const fr=(FR.rows||[]).filter(r=>r.kind==='friend');
-  return `<section class="panel"><div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between"><div><h2>Échanges entre amis</h2><div class="mut small">Propose des cartes et des pièces à un ami contre ses cartes. Ce que tu offres est mis de côté jusqu’à sa réponse.</div></div><button class="btn pri" data-act="trnew"${fr.length?'':' disabled'}>Nouvel échange</button></div>${fr.length?'':'<p class="mut small" style="margin:10px 0 0">Ajoute d’abord un ami dans l’onglet Amis.</p>'}<div id="trbox" style="margin-top:6px">${trInner()}</div></section>`;
+function trSection(){
+  if(!frOk()||!TRD.rows||!TRD.rows.length)return '';
+  return `<div class="trsec">${trInner()}</div>`;
 }
 /* composeur */
 function tdRows(){
@@ -7899,7 +7898,7 @@ function tdModal(){
 const tdPaint=()=>{const l=$('#tdlist'),s=$('#tdsum');if(l)l.innerHTML=tdRows();if(s)s.innerHTML=tdSum()};
 const trActions={
   ts(d){ui.ts=d.k;render()},
-  trnew(){const fr=(FR.rows||[]).filter(r=>r.kind==='friend');if(!fr.length)return;TRD.draft={to:fr[0].pseudo,give:{},want:{},gc:0,wc:0,tab:'give',q:'',r:'all'};tdModal()},
+  trnew(d){const fr=(FR.rows||[]).filter(r=>r.kind==='friend');if(!fr.length)return;TRD.draft={to:(d&&d.p)||fr[0].pseudo,give:{},want:{},gc:0,wc:0,tab:'give',q:'',r:'all'};tdModal()},
   tdtab(d){tdSave();TRD.draft.tab=d.v;tdModal()},
   tdr(d){tdSave();TRD.draft.r=d.v;tdModal()},
   tdm(d){const o=TRD.draft;if(!o)return;const box=o.tab==='give'?o.give:o.want,id=d.id,tot=Object.values(box).reduce((a,b)=>a+b,0);let n=(box[id]||0)+(+d.d);if(+d.d>0&&tot>=50){const m=$('#tdmsg');if(m)m.textContent='50 cartes maximum par côté.';return}if(o.tab==='give')n=Math.min(n,qty(id));if(n<=0)delete box[id];else box[id]=n;tdPaint()},
@@ -7914,7 +7913,7 @@ const trActions={
     TRD.bz=true;
     for(const k of Object.keys(d.give))state.cards[k]=qty(k)-d.give[k];state.coins-=d.gc;save(true);updateHud();
     try{const{error}=await sb.rpc('trade_create',{p_pseudo:d.to,p_a_cards:d.give,p_a_coins:d.gc,p_b_cards:d.want,p_b_coins:d.wc});if(error)throw error;
-      closeModal();toast(`Proposition envoyée à <b>${esc2(d.to)}</b>`,'gold');TRD.draft=null;TRD.bz=false;await loadTrades(true);if(ui.tab==='tcg')render();
+      closeModal();toast(`Proposition envoyée à <b>${esc2(d.to)}</b>`,'gold');TRD.draft=null;TRD.bz=false;await loadTrades(true);
     }catch(e){for(const k of Object.keys(d.give))state.cards[k]=qty(k)+d.give[k];state.coins+=d.gc;save(true);updateHud();say(mkReason(e&&e.message));TRD.bz=false}
   },
   async tracc(d,el){
@@ -7927,17 +7926,33 @@ const trActions={
   },
   async trdec(d){if(TRD.bz)return;TRD.bz=true;try{const{error}=await sb.rpc('trade_decline',{p_id:+d.id});if(error)throw error;toast('Proposition refusée.')}catch(e){toast(mkReason(e&&e.message))}TRD.bz=false;loadTrades(true)},
   async trcan(d){if(TRD.bz)return;TRD.bz=true;try{const{error}=await sb.rpc('trade_cancel',{p_id:+d.id});if(error)throw error;toast('Proposition annulée.');TRD.bz=false;await inboxSync()}catch(e){toast(mkReason(e&&e.message));TRD.bz=false}loadTrades(true)},
-  nottrade(){closeModal();ui._keep=null;ui.tab='tcg';ui.ts='trade';stopArcade();ui.game=null;render()}
+  nottrade(){closeModal();const t=document.getElementById('tab-friends');if(t)t.click()}
 };
 Object.assign(actions,mkActions,trActions);
 document.addEventListener('input',e=>{
   if(e.target.id==='tdq'&&TRD.draft){TRD.draft.q=e.target.value;tdPaint()}
 });
+const wished=id=>!!(state.wish&&state.wish[id]);
+let wishD=!!(state.wish&&Object.keys(state.wish).length),wishBz=false;
+async function wishPush(){
+  if(!wishD||wishBz||!frOk())return;wishBz=true;
+  try{const{error}=await sb.rpc('wish_set',{p_cards:Object.keys(state.wish||{}).filter(k=>CARDS[k])});if(error)throw error;wishD=false}catch(e){}
+  wishBz=false;
+}
+async function wishView(p){
+  showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:520px" role="dialog" aria-modal="true" aria-label="Cartes recherchées"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 22px var(--fd);padding-right:40px">Cartes recherchées par ${esc2(p)}</h2><div id="wvb"><p class="mut">Chargement…</p></div></div></div>`);
+  let h;
+  try{const{data,error}=await sb.rpc('wish_get',{p_pseudo:p});if(error)throw error;
+    const ids=(data||[]).map(r=>String(r.card)).filter(k=>CARDS[k]);
+    h=ids.length?`<div class="tdlist" style="max-height:300px">${ids.map(id=>{const c=CARDS[id];return `<div class="tdr"><span class="rg" style="background:var(--r${c.r})"></span><span class="tdn">${esc(c.name)}<small class="mut"> ${esc(SET[c.set].name)} · ${RAR[c.r].name} · tu en as ${qty(id)}</small></span></div>`}).join('')}</div><div class="acts" style="margin-top:12px"><button class="btn pri" data-act="frdo" data-op="trade" data-p="${esc2(p)}">Proposer un échange</button></div>`:`<p class="mut">${esc2(p)} n’a pas indiqué de carte recherchée.</p>`;
+  }catch(e){h='<p class="mut">Impossible de charger sa liste pour l’instant.</p>'}
+  const b=document.getElementById('wvb');if(b)b.innerHTML=h;
+}
+Object.assign(actions,{wishtog(d){state.wish=state.wish||{};if(state.wish[d.id])delete state.wish[d.id];else state.wish[d.id]=1;wishD=true;save(true);openCard(d.id,false);wishPush()}});
 function viewTcg(){
-  if(!ui.ts)ui.ts='shop';
-  const inT=(TRD.rows||[]).filter(r=>r.dir==='in'&&r.status==='pending').length;
-  const nav=`<div class="chips tcgnav">${TS.map(([k,t])=>`<button class="chip" data-act="ts" data-k="${k}" aria-pressed="${ui.ts===k}">${t}${k==='trade'&&inT?` <span class="cn">● ${inT}</span>`:''}</button>`).join('')}</div>`;
-  const body=ui.ts==='col'?viewCol():ui.ts==='market'?viewMkt():ui.ts==='trade'?viewTrade():viewShop();
+  if(!ui.ts||ui.ts==='trade')ui.ts='shop';
+  const nav=`<div class="chips tcgnav">${TS.map(([k,t])=>`<button class="chip" data-act="ts" data-k="${k}" aria-pressed="${ui.ts===k}">${t}</button>`).join('')}</div>`;
+  const body=ui.ts==='col'?viewCol():ui.ts==='market'?viewMkt():viewShop();
   return `<div class="stack">${nav}${body}</div>`;
 }
 /* ---------- Amis ---------- */
@@ -7965,7 +7980,8 @@ function friendsInner(){
   const sec=(t,n,body)=>`<h3 class="frh">${t} <span class="mut small">${n}</span></h3>${body}`;
   let h='';
   if(inc.length)h+=sec('Demandes reçues',inc.length,inc.map(r=>frRow(r,frBtn('accept',r.pseudo,'Accepter','pri')+frBtn('decline',r.pseudo,'Refuser')+frBtn('block',r.pseudo,'Bloquer'))).join(''));
-  h+=sec('Mes amis',fr.length,fr.length?fr.map(r=>frRow(r,frBtn('chat',r.pseudo,'Discussion','pri')+frBtn('remove',r.pseudo,'Retirer')+frBtn('block',r.pseudo,'Bloquer'))).join(''):'<p class="mut small" style="margin:6px 2px">Aucun ami pour l’instant. Ajoute un joueur avec son pseudo ci-dessus.</p>');
+  h+=trSection();
+  h+=sec('Mes amis',fr.length,fr.length?fr.map(r=>frRow(r,frBtn('chat',r.pseudo,'Discussion','pri')+frBtn('trade',r.pseudo,'Échange','pri')+frBtn('wish',r.pseudo,'Demandes')+frBtn('remove',r.pseudo,'Retirer')+frBtn('block',r.pseudo,'Bloquer'))).join(''):'<p class="mut small" style="margin:6px 2px">Aucun ami pour l’instant. Ajoute un joueur avec son pseudo ci-dessus.</p>');
   if(out.length)h+=sec('Demandes envoyées',out.length,out.map(r=>frRow(r,frBtn('cancel',r.pseudo,'Annuler'))).join(''));
   if(bl.length)h+=sec('Joueurs bloqués',bl.length,bl.map(r=>frRow(r,frBtn('unblock',r.pseudo,'Débloquer'))).join(''));
   return h;
@@ -8094,7 +8110,7 @@ function bellModal(){
 function paintFriends(){bellPaint();if(ui.tab==='friends'&&document.getElementById('frbox')&&!!document.getElementById('fradd')!==frOk()){render();return}const b=document.getElementById('frbox');if(b)b.innerHTML=friendsInner();const c=document.getElementById('frcode');if(c)c.innerHTML=frCodeHtml()}
 function frMsg(t,kind){FR.msg=t;FR.kind=kind||'';const e=document.getElementById('frmsg');if(e){e.textContent=t;e.style.color=kind==='ok'?'#4be07a':'#ff9a8a'}}
 function viewFriends(){
-  loadFriends();
+  loadFriends();if(frOk())loadTrades();
   const can=frOk();
   return `<div class="stack"><section class="panel"><h2>Amis</h2>${can?`<div id="frcode">${frCodeHtml()}</div><div class="fradd"><input id="fradd" type="text" maxlength="16" placeholder="Pseudo ou code (#123456)" autocomplete="off" spellcheck="false" aria-label="Pseudo ou code ami"><button class="btn pri" data-act="fradd">Ajouter</button></div><p id="frmsg" class="small" style="margin:8px 2px 0;font-weight:600;min-height:1.2em;color:${FR.kind==='ok'?'#4be07a':'#ff9a8a'}">${esc2(FR.msg)}</p>`:''}<div id="frbox">${friendsInner()}</div></section></div>`;
 }
@@ -8193,6 +8209,8 @@ Object.assign(actions,{
     if(!frOk())return;
     const op=d.op,p=d.p;
     if(op==='chat'){openChat(p);return}
+    if(op==='trade'){actions.trnew({p});return}
+    if(op==='wish'){wishView(p);return}
     const ask={remove:['Retirer '+p+' de tes amis ?','Vous ne serez plus amis. Tu pourras le rajouter plus tard.','Retirer'],block:['Bloquer '+p+' ?','Ce joueur ne pourra plus t’envoyer de demande et vous ne serez plus amis.','Bloquer']}[op];
     if(ask&&!d.ok){
       showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:420px" role="alertdialog" aria-modal="true" aria-label="Confirmation"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 22px var(--fd);padding-right:40px">${esc2(ask[0])}</h2><p class="mut small" style="margin-top:8px">${esc2(ask[1])}</p><div class="btns row" style="margin-top:16px"><button class="btn" data-act="closemodal">Annuler</button><button class="btn pri" data-act="frdo" data-op="${op}" data-p="${esc2(p)}" data-ok="1">${ask[2]}</button></div></div></div>`);
@@ -8303,7 +8321,7 @@ if(cloudOn()){
     setInterval(()=>{if(avDirty&&document.visibilityState==='visible')pushAvatar()},20000);
     setInterval(()=>{if(frOk()&&document.visibilityState==='visible')loadFriends()},30000);
     setInterval(()=>{if(frOk()&&document.visibilityState==='visible')loadNotifs()},8000);
-    setInterval(()=>{if(frOk()&&document.visibilityState==='visible'){inboxSync();loadTrades();if(ui.tab==='tcg'&&ui.ts==='market')mkLoad(true)}},15000);setTimeout(()=>{inboxSync();loadTrades()},4000);
+    setInterval(()=>{if(frOk()&&document.visibilityState==='visible'){wishPush();inboxSync();loadTrades();if(ui.tab==='tcg'&&ui.ts==='market')mkLoad(true)}},15000);setTimeout(()=>{inboxSync();loadTrades()},4000);
   }catch(e){sb=null}
 }
 acctBtn();
