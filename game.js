@@ -8004,7 +8004,7 @@ function openCard(id,sell){
   const full=(MK.rows||[]).filter(r=>r.mine).length>=state.slots,off=!frOk();
   let h=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(has?c.name:'Carte non découverte')}"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div class="mcard">${cardHTML(c,{sil:!has,tilt:true})}</div><div class="minfo"><p class="eyebrow">${esc(s.name)} · ${String(c.i).padStart(2,'0')}/${s.total}</p><h2>${has?esc(c.name):'Carte non découverte'}</h2><p class="mut" style="margin:0">${has?esc(c.t):`Ouvrez des boosters « ${esc(s.name)} » pour la trouver.`}</p>`;
   h+=`<dl class="kv"><dt>Rareté</dt><dd><span class="rg" style="background:var(--r${c.r})"></span>${r.name}</dd><dt>Tirage</dt><dd>${pc(p.each*100,2)} % par carte tirée<br><span class="mut">≈ ${pc(p.any*100,1)} % de la trouver dans un booster</span></dd><dt>Exemplaires</dt><dd>${q}${l?` · ${l} en vente`:''}</dd><dt>Cote</dt><dd><span class="mono">${fmt(val)}</span> <i class="coin"></i> ${trendHTML(id)}</dd></dl>`;
-  if(!sell)h+=`<div class="acts"><button class="btn sm${wished(id)?' pri':''}" data-act="wishtog" data-id="${id}">${wished(id)?'Je la recherche ✓':'Je recherche cette carte'}</button></div>`;
+  if(!sell&&wished(id))h+=`<p class="small up" style="margin:8px 0 0">Tu la recherches : elle te manque.</p>`;
   if(q>0&&!sell){
     h+=`<div class="acts"><button class="btn pri" data-act="sellform" data-id="${id}">Mettre en vente</button><button class="btn" data-act="quick" data-id="${id}">Vente rapide · ${fmt(Math.floor(val*.5))} <i class="coin"></i></button></div>`;
   }
@@ -8451,13 +8451,12 @@ function tdRows(){
   if(match){
     if(fo===undefined)return '<div class="empty-note" style="padding:20px">Chargement…</div>';
     if(fo===false)return `<div class="empty-note" style="padding:20px">La collection de ${esc2(d.to)} n’a pas encore de sauvegarde en ligne, ou le serveur n’est pas à jour (cartes.sql).</div>`;
-    if(!Object.keys(state.wish||{}).some(k=>CARDS[k]))return '<div class="empty-note" style="padding:20px">Tu ne recherches aucune carte pour l’instant. Ouvre une carte et touche « Je recherche cette carte ».</div>';
   }
-  let ids=ALLIDS.filter(id=>match?(state.wish&&state.wish[id]&&fo&&fo[id]>0):give?qty(id)>0||box[id]:true);
+  let ids=ALLIDS.filter(id=>match?(!have(id)&&fo&&fo[id]>0):give?qty(id)>0||box[id]:true);
   if(d.r!=='all')ids=ids.filter(id=>CARDS[id].r===d.r);
   if(tk.length)ids=ids.filter(id=>{const n=gnorm(CARDS[id].name);return tk.every(t=>n.includes(t))});
   const tot=ids.length;ids=ids.slice(0,60);
-  if(!ids.length)return `<div class="empty-note" style="padding:20px">${match?esc2(d.to)+' n’a aucune des cartes que tu recherches.':'Aucune carte.'}</div>`;
+  if(!ids.length)return `<div class="empty-note" style="padding:20px">${match?esc2(d.to)+' n’a aucune des cartes qui te manquent.':'Aucune carte.'}</div>`;
   return ids.map(id=>{const c=CARDS[id],n=box[id]||0;return `<div class="tdr"><span class="rg" style="background:var(--r${c.r})"></span><span class="tdn">${esc(c.name)}<small class="mut"> ${esc(SET[c.set].name)} · ${RAR[c.r].name}${give?' · tu en as '+qty(id):(have(id)?' · tu en as '+qty(id):' · <b class="up">te manque</b>')+(match?' · il en a '+fo[id]:'')}</small></span><span class="tdq"><button type="button" class="btn sm" data-act="tdm" data-id="${id}" data-d="-1"${n?'':' disabled'}>−</button><b class="mono">${n}</b><button type="button" class="btn sm" data-act="tdm" data-id="${id}" data-d="1"${give&&n>=qty(id)||match&&n>=fo[id]?' disabled':''}>+</button></span></div>`}).join('')+(tot>60?`<div class="mut small" style="padding:8px">${tot-60} autres : affine avec la recherche.</div>`:'');
 }
 function tdSum(){const d=TRD.draft,n=o=>Object.values(o).reduce((a,b)=>a+b,0);return `<div class="trs"><span class="mut small">Tu donnes (${n(d.give)} carte${n(d.give)>1?'s':''})</span><div class="tcs">${sideHTML(d.give,0)}</div></div><div class="trs"><span class="mut small">Tu demandes (${n(d.want)} carte${n(d.want)>1?'s':''})</span><div class="tcs">${sideHTML(d.want,0)}</div></div>`}
@@ -8513,62 +8512,26 @@ document.addEventListener('change',e=>{if(e.target.id==='tdf'&&TRD.draft){TRD.dr
 document.addEventListener('input',e=>{
   if(e.target.id==='tdq'&&TRD.draft){TRD.draft.q=e.target.value;tdPaint()}
 });
-const wished=id=>!!(state.wish&&state.wish[id]);
+const wished=id=>!have(id);
 let wishD=!!(state.wish&&Object.keys(state.wish).length),wishBz=false;
 async function wishPush(){
+  return;
   if(!wishD||wishBz||!frOk())return;wishBz=true;
   try{const{error}=await sb.rpc('wish_set',{p_cards:Object.keys(state.wish||{}).filter(k=>CARDS[k])});if(error)throw error;wishD=false}catch(e){}
   wishBz=false;
 }
 async function wishView(p){
-  showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:520px" role="dialog" aria-modal="true" aria-label="Cartes recherchées"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 22px var(--fd);padding-right:40px">Cartes recherchées par ${esc2(p)}</h2><div id="wvb"><p class="mut">Chargement…</p></div></div></div>`);
+  showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:520px" role="dialog" aria-modal="true" aria-label="Cartes recherchées"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 22px var(--fd);padding-right:40px">Cartes recherchées par ${esc2(p)}</h2><p class="mut small" style="margin:0 0 8px">Ce sont les cartes qui lui manquent. Voici celles que tu possèdes.</p><div id="wvb"><p class="mut">Chargement…</p></div></div></div>`);
   let h;
-  try{const{data,error}=await sb.rpc('wish_get',{p_pseudo:p});if(error)throw error;
-    const ids=(data||[]).map(r=>String(r.card)).filter(k=>CARDS[k]);
-    h=ids.length?`<div class="tdlist" style="max-height:300px">${ids.map(id=>{const c=CARDS[id];return `<div class="tdr"><span class="rg" style="background:var(--r${c.r})"></span><span class="tdn">${esc(c.name)}<small class="mut"> ${esc(SET[c.set].name)} · ${RAR[c.r].name} · tu en as ${qty(id)}</small></span></div>`}).join('')}</div><div class="acts" style="margin-top:12px"><button class="btn pri" data-act="frdo" data-op="trade" data-p="${esc2(p)}">Proposer un échange</button></div>`:`<p class="mut">${esc2(p)} n’a pas indiqué de carte recherchée.</p>`;
-  }catch(e){h='<p class="mut">Impossible de charger sa liste pour l’instant.</p>'}
+  try{const{data,error}=await sb.rpc('col_get',{p_pseudo:p});if(error)throw error;
+    if(!data||typeof data!=='object')h=`<p class="mut">${esc2(p)} n’a pas encore de sauvegarde en ligne.</p>`;
+    else{
+      const miss=ALLIDS.filter(id=>!(+data[id]>0)),mine=miss.filter(id=>qty(id)>0).sort((a,b)=>ORDER.indexOf(CARDS[b].r)-ORDER.indexOf(CARDS[a].r)),L=mine.slice(0,120);
+      h=`<p class="mut small" style="margin:0 0 8px">Il lui manque ${miss.length} carte${miss.length>1?'s':''}.</p>`+(L.length?`<div class="tdlist" style="max-height:300px">${L.map(id=>{const c=CARDS[id];return `<div class="tdr"><span class="rg" style="background:var(--r${c.r})"></span><span class="tdn">${esc(c.name)}<small class="mut"> ${esc(SET[c.set].name)} · ${RAR[c.r].name} · tu en as ${qty(id)}</small></span></div>`}).join('')}</div>${mine.length>L.length?`<p class="mut small">… et ${mine.length-L.length} autres.</p>`:''}<div class="acts" style="margin-top:12px"><button class="btn pri" data-act="frdo" data-op="trade" data-p="${esc2(p)}">Proposer un échange</button></div>`:`<p class="mut">Tu n’as aucune des cartes qui lui manquent.</p>`);
+    }
+  }catch(e){h='<p class="mut">Impossible de charger sa collection pour l’instant.</p>'}
   const b=document.getElementById('wvb');if(b)b.innerHTML=h;
 }
-/* Collection visible par les amis */
-let colLast='',colBz=false;
-async function colPush(){
-  if(colBz||!frOk())return;
-  const o={};for(const k of Object.keys(state.cards||{}))if(CARDS[k]&&state.cards[k]>0)o[k]=state.cards[k];
-  const j=JSON.stringify(o);if(j===colLast)return;colBz=true;
-  try{const{error}=await sb.rpc('col_set',{p_cards:o});if(error)throw error;colLast=j}catch(e){}
-  colBz=false;
-}
-const CV={p:'',own:null,set:''};
-async function colView(p){
-  CV.p=p;CV.own=null;CV.set='';
-  showModal(`<div class="sheet wide" role="dialog" aria-modal="true" aria-label="Collection de ${esc2(p)}"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div class="minfo" style="width:100%"><h2>Collection de ${esc2(p)}</h2><div id="cvb"><p class="mut">Chargement…</p></div></div></div>`);
-  try{const{data,error}=await sb.rpc('col_get',{p_pseudo:p});if(error)throw error;
-    if(!data||typeof data!=='object'){CV.own={};CV.empty=true}else{CV.own={};CV.empty=false;for(const k of Object.keys(data))if(CARDS[k]&&+data[k]>0)CV.own[k]=+data[k]}
-    const cnt=s=>s.list.filter(c=>CV.own[c.id]).length;
-    CV.set=SETS.slice().sort((a,b)=>cnt(b)-cnt(a))[0].key;
-  }catch(e){CV.own=null;const b=document.getElementById('cvb');if(b)b.innerHTML='<p class="mut">Impossible de charger sa collection pour l’instant. Si ça persiste, le serveur doit être mis à jour (cartes.sql).</p>';return}
-  colPaint();
-}
-function colPaint(){
-  const b=document.getElementById('cvb');if(!b||!CV.own)return;
-  if(CV.empty){b.innerHTML=`<p class="mut">${esc2(CV.p)} n’a pas encore de sauvegarde en ligne (elle apparaît dès qu’il se connecte une fois avec un compte).</p>`;return}
-  const own=CV.own,tot=Object.keys(own).length;
-  let h=`<p class="mut small" style="margin:0 0 10px">${tot} carte${tot>1?'s':''} différente${tot>1?'s':''} sur ${ALLIDS.length}. Choisis un booster pour voir ses cartes.</p><div class="chips">${SETS.map(s=>{const n=s.list.filter(c=>own[c.id]).length;return `<button class="chip" data-act="cvset" data-k="${s.key}" aria-pressed="${CV.set===s.key}">${esc(s.name)} <span class="cn">${n}/${s.total}</span></button>`}).join('')}</div>`;
-  const s=SET[CV.set],L=s.list.filter(c=>own[c.id]).sort((a,b)=>ORDER.indexOf(b.r)-ORDER.indexOf(a.r)||a.i-b.i);
-  const n=L.length;
-  h+=`<div class="bar" style="margin:12px 0"><i style="width:${n/s.total*100}%;background:var(--gold)"></i></div>`;
-  if(!n)h+=`<p class="mut">Aucune carte de « ${esc(s.name)} » pour l’instant.</p>`;
-  else{
-    let last='';
-    for(const c of L){
-      if(c.r!==last){if(last)h+='</div>';last=c.r;h+=`<h3 class="detr"><span class="rg" style="background:var(--r${c.r})"></span>${RAR[c.r].name}</h3><div class="detg">`}
-      h+=`<div class="detc">${cardHTML(c,{sil:false,tilt:false})}<b>×${own[c.id]}</b><span class="mut small">${have(c.id)?'tu l’as':'tu ne l’as pas'}</span></div>`;
-    }
-    h+='</div>';
-  }
-  b.innerHTML=h;
-}
-Object.assign(actions,{cvset(d){CV.set=d.k;colPaint();const w=document.querySelector('.sheet.wide');if(w)w.scrollTop=0}});
 Object.assign(actions,{wishtog(d){state.wish=state.wish||{};if(state.wish[d.id])delete state.wish[d.id];else state.wish[d.id]=1;wishD=true;save(true);openCard(d.id,false);wishPush()}});
 function viewTcg(){
   if(!ui.ts||ui.ts==='trade')ui.ts='shop';
