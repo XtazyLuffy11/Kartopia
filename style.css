@@ -51,7 +51,7 @@ h2,h3{margin:0}
 .pk{position:relative;overflow:hidden;background:var(--ink2);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .pk::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 0,color-mix(in srgb,var(--a) 24%,transparent),transparent 70%);pointer-events:none}
 .pk>*{position:relative}
-.pk .pkart{width:min(150px,62%);margin:0 auto;filter:drop-shadow(0 12px 18px rgba(0,0,0,.5));transition:transform .25s}
+.pk .pkart{width:min(196px,82%);margin:0 auto;filter:drop-shadow(0 12px 18px rgba(0,0,0,.5));transition:transform .25s}
 .pk:hover .pkart{transform:translateY(-5px) rotate(-2deg)}
 .pk h3{font:800 22px/1.1 var(--fd)}
 .pk p{margin:4px 0 0;color:var(--mut);font-size:13.5px}
@@ -639,3 +639,7 @@ h2,h3{margin:0}
 @keyframes kpulseS{0%{box-shadow:0 0 5cqw 0 rgba(95,240,255,.7)}33%{box-shadow:0 0 5cqw 0 rgba(255,122,240,.7)}66%{box-shadow:0 0 5cqw 0 rgba(255,242,122,.7)}100%{box-shadow:0 0 5cqw 0 rgba(95,240,255,.7)}}
 @media (prefers-reduced-motion:reduce){.rar-M .art svg,.rar-S .art svg,.rar-M .holo,.rar-S .holo,.rar-M .face.front,.rar-S .face.front,.art .sp,.art .shine{animation:none!important}}
 .sheet.wide .mx{position:sticky;top:0;float:right;margin:-10px -10px 0 8px;z-index:6;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+
+.pkshine rect{transform:translateX(0)}
+.pk:hover .pkshine rect{animation:pkshine 1.2s ease-in-out}
+@keyframes pkshine{from{transform:skewX(-20deg) translateX(0)}to{transform:skewX(-20deg) translateX(330px)}}
