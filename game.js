@@ -105,7 +105,22 @@ const GENSETS=[
   verb:['répare','remonte','invente','siffle dans','ajuste','pilote','démonte','fait chanter'],thing:['une horloge géante','les tuyaux de vapeur','un aéronef rafistolé','la grande chaudière','mille engrenages','le beffroi'],end:['à la seconde près','dans un nuage de vapeur','sans manuel d’instructions','et ça tourne enfin','avec un bruit de ferraille','pour la dernière fois']},
  {key:'ciel',name:'Îles du Ciel',tag:'Pilotes de nuages, gardiens d’îles flottantes',hue:262,art:'ciel',sy:['ia','ael','ys','eon','ira'],
   gen:['des Nuées','du Zénith','de l’Orage','des Cimes','du Vent d’Est','de l’Éther','du Grand Large','des Archipels','de Foudre','de l’Aube','des Courants','de l’Horizon'],
-  verb:['plane sur','chevauche','cartographie','réveille','protège','suit','garde','dérive vers'],thing:['une île flottante','les nuages bas','la tempête','le grand vide','un courant d’air chaud','les cimes lointaines'],end:['sans toucher le sol','les cheveux dans le vent','jusqu’au coucher du soleil','et le ciel s’éclaire','par vent de face','avec trois plumes dans la poche']}
+  verb:['plane sur','chevauche','cartographie','réveille','protège','suit','garde','dérive vers'],thing:['une île flottante','les nuages bas','la tempête','le grand vide','un courant d’air chaud','les cimes lointaines'],end:['sans toucher le sol','les cheveux dans le vent','jusqu’au coucher du soleil','et le ciel s’éclaire','par vent de face','avec trois plumes dans la poche']},
+ {key:'hante',name:'Manoir Hanté',tag:'Fantômes, chasseurs de spectres et chats de minuit',hue:276,art:'hante',sy:['ora','eth','ule','abel','ix'],
+  gen:['du Manoir','de Minuit','des Ombres','du Cimetière','de la Brume','du Grenier','des Chandelles','de la Lune Pâle','du Vieux Caveau','des Murmures','de l’Au-delà','du Dernier Soupir'],
+  verb:['hante','éclaire','exorcise','réveille','garde','épie','invoque','berce'],thing:['le grand escalier','une chandelle mourante','le caveau fermé','le vieux piano','la bibliothèque oubliée','le miroir fêlé'],end:['avant le dernier coup de minuit','sans faire grincer le parquet','et la porte se referme','en traînant ses chaînes','dans un souffle glacé','pour l’éternité']},
+ {key:'bonbon',name:'Pays des Sucreries',tag:'Confiseurs, nounours de guimauve et dragons en sucre',hue:330,art:'bonbon',sy:['ina','ou','ette','ilou','abi'],
+  gen:['du Sucre','de la Guimauve','du Caramel','des Gourmandises','de Réglisse','du Nougat','de la Crème','des Dragées','du Chocolat','de la Gelée','des Fruits Confits','du Grand Gâteau'],
+  verb:['pétrit','déguste','sculpte','protège','dérobe','glace','saupoudre','cuisine pour'],thing:['la montagne de nougat','une rivière de chocolat','la forêt de sucettes','le gâteau géant','le moulin à sucre','la cuisine secrète'],end:['jusqu’à la dernière miette','sans lécher le glaçage','et ça sent bon partout','avec une cerise dessus','pour le goûter du royaume','et personne ne regrette']},
+ {key:'pirate',name:'Mers des Corsaires',tag:'Capitaines, perroquets et trésors de la nuit',hue:212,art:'pirate',sy:['ard','oc','ek','ado','ouf'],
+  gen:['des Corsaires','de la Flibuste','du Pavillon Noir','de l’Ancre','des Sept Mers','du Trésor','de la Tempête','de la Longue-Vue','du Grog','du Gaillard','de la Boussole','des Écueils'],
+  verb:['pille','dissimule','poursuit','cartographie','défend','hisse','négocie avec','chante pour'],thing:['une carte déchirée','le coffre englouti','la vieille frégate','les récifs maudits','le phare éteint','un tonneau de rhum'],end:['avant l’aube','à la barbe de la marine','et le vent tourne','pour une poignée de doublons','sans lâcher la barre','et les mouettes applaudissent']},
+ {key:'jura',name:'Terres Préhistoriques',tag:'Chasseurs de mammouths, raptors et volcans fumants',hue:82,art:'jura',sy:['ug','ok','ara','umb','ek'],
+  gen:['des Fougères','du Mammouth','de la Vallée Perdue','des Os Anciens','du Grand Marais','de la Pierre Taillée','des Géants','du Volcan Rouge','du Feu Sacré','de la Savane','des Ptérodactyles','de l’Âge de Pierre'],
+  verb:['chasse','dessine','apprivoise','traque','allume','protège','pourchasse','affronte'],thing:['un mammouth','le feu sacré','les fougères géantes','la caverne peinte','le marais fumant','le grand troupeau'],end:['avant le coucher du soleil','à coups de massue','et la terre tremble','sans un mot, en grognant','pour toute la tribu','depuis la nuit des temps']},
+ {key:'empire',name:'Empire du Dragon',tag:'Samouraïs, lanternes et dragons de jade',hue:352,art:'empire',sy:['ao','ei','ong','ika','ume'],
+  gen:['du Dragon','des Lanternes','de Jade','du Lotus','de la Pagode','du Bambou','du Grand Mur','de la Soie','de l’Empereur','des Cerisiers','du Tigre Blanc','du Fleuve Jaune'],
+  verb:['honore','garde','défie','sert','médite devant','célèbre','allume','combat pour'],thing:['le trône de jade','la pagode oubliée','les lanternes du festival','le fleuve jaune','le temple du lotus','le grand dragon'],end:['sous les lanternes','dans un silence parfait','avec grâce et patience','et le festival commence','au premier chant du coq','pour l’honneur du clan']}
 ];
 const RAR_PLAN=[['C',40],['U',26],['R',17],['E',9],['L',5],['M',2],['S',1]];
 const GROLES=[['mecano','Mécano'],['cadette','Cadette'],['cuistot','Cuistot'],['vigie','Vigie'],['contrebandier','Contrebandier'],['pilote','Pilote'],['navigatrice','Navigatrice'],['garde','Garde'],['docteure','Docteure'],['capitaine','Capitaine'],['archiviste','Archiviste'],['bucheron','Bûcheron'],['apprentie','Apprentie'],['meuniere','Meunière'],['chasseur','Chasseur'],['sorciere','Sorcière'],['chevalier','Chevalier'],['maelys','Druidesse'],['stagiaire','Stagiaire'],['livreur','Livreur'],['hackeuse','Hackeuse'],['videur','Videur'],['ninja','Ninja'],['boxeur','Boxeur'],['moine','Moine'],['dj','DJ'],['maitre','Maître'],['yuna','Lame'],['mousse','Mousse'],['pecheuse','Pêcheuse'],['harponneur','Harponneur'],['sirene','Sirène'],['forban','Forban'],['amirale','Amirale'],['reine','Reine'],['imperatrice','Impératrice']];
@@ -603,6 +618,48 @@ function bg2(key,R,h,glow,lg,rg,ID){
     for(let i=0;i<3;i++){const x=10+R()*160,y=30+R()*60,w=18+R()*24;s+=`<path d="M${f1(x)} ${f1(y)} H${f1(x+w)} Q${f1(x+w*.7)} ${f1(y+w*.6)} ${f1(x+w*.5)} ${f1(y+w*.9)} Q${f1(x+w*.3)} ${f1(y+w*.6)} ${f1(x)} ${f1(y)}Z" fill="${hsl(h+20,30,32)}"/><path d="M${f1(x)} ${f1(y)} Q${f1(x+w*.5)} ${f1(y-w*.3)} ${f1(x+w)} ${f1(y)}Z" fill="${hsl(110,50,42)}"/><path d="M${f1(x+w*.5)} ${f1(y+w*.9)} V${f1(y+w*1.3)}" stroke="${hsl(h+20,30,32)}" stroke-width="1.4"/>`}
     s+=`<path d="M0 128 Q30 112 70 120 T140 118 T200 114 V130 H0Z" fill="#fff" opacity=".75"/><path d="M0 130 Q40 120 90 126 T200 122 V130Z" fill="#fff" opacity=".9"/>`;
     for(let i=0;i<5;i++){const x=R()*200,y=R()*110;s+=`<path d="M${f1(x)} ${f1(y)} q3 -2 6 0 q3 -2 6 0" stroke="#33405a" stroke-width=".8" fill="none" opacity=".6"/>`}
+  }else if(key==='hante'){
+    s+=`<rect width="200" height="130" fill="${lg('bg',[[0,hsl(h+10,50,8)],[.6,hsl(h,40,18)],[1,hsl(h-10,35,28)]])}"/>`;
+    const mx=30+R()*140;s+=`<circle cx="${f1(mx)}" cy="30" r="34" fill="${hsl(h+40,60,80)}" opacity=".18" filter="url(#${ID('bl')})"/><circle cx="${f1(mx)}" cy="30" r="15" fill="${hsl(h+40,50,90)}"/><circle cx="${f1(mx+5)}" cy="26" r="13" fill="${hsl(h+10,45,14)}" opacity=".35"/>`;
+    for(let i=0;i<22;i++)s+=`<circle cx="${f1(R()*200)}" cy="${f1(R()*70)}" r="${f1(.3+R()*.7)}" fill="#fff" opacity="${(.3+R()*.5).toFixed(2)}"/>`;
+    const bx=10+R()*90;s+=`<path d="M${f1(bx)} 108 V62 L${f1(bx+10)} 48 L${f1(bx+20)} 62 V50 H${f1(bx+30)} V36 L${f1(bx+38)} 24 L${f1(bx+46)} 36 V50 H${f1(bx+60)} V70 H${f1(bx+74)} V108Z" fill="${hsl(h,30,6)}"/>`;
+    for(let i=0;i<6;i++)s+=`<rect x="${f1(bx+6+R()*60)}" y="${f1(56+R()*40)}" width="4" height="6" rx="1.5" fill="${hsl(46,100,62)}" opacity="${(.5+R()*.5).toFixed(2)}"/>`;
+    for(let i=0;i<4;i++){const x=R()*200,y=100+R()*10;s+=`<path d="M${f1(x)} ${f1(y)} V${f1(y-18-R()*10)} M${f1(x)} ${f1(y-12)} q-7 -3 -9 -9 M${f1(x)} ${f1(y-8)} q7 -3 9 -9" stroke="${hsl(h,20,5)}" stroke-width="1.6" fill="none"/>`}
+    s+=`<rect y="106" width="200" height="24" fill="${hsl(h,30,5)}"/>`;
+    for(let i=0;i<5;i++){const x=10+R()*180;s+=`<rect x="${f1(x)}" y="${f1(98+R()*6)}" width="6" height="9" rx="3" fill="${hsl(h,15,35)}"/><rect x="${f1(x-1)}" y="106" width="8" height="2" fill="${hsl(h,15,35)}"/>`}
+    for(let i=0;i<3;i++)s+=`<ellipse cx="${f1(R()*200)}" cy="${f1(100+R()*20)}" rx="${f1(30+R()*30)}" ry="5" fill="#cfd8ff" opacity=".12" filter="url(#${ID('bs')})"/>`;
+  }else if(key==='bonbon'){
+    s+=`<rect width="200" height="130" fill="${lg('bg',[[0,hsl(h-20,90,78)],[.55,hsl(h,85,70)],[1,hsl(h+30,80,62)]])}"/>`;
+    for(let i=0;i<5;i++)s+=`<ellipse cx="${f1(R()*200)}" cy="${f1(8+R()*50)}" rx="${f1(26+R()*26)}" ry="${f1(7+R()*6)}" fill="#fff" opacity="${(.5+R()*.35).toFixed(2)}"/>`;
+    for(let L=0;L<2;L++){let d=`M0 130 V${90+L*10}`;for(let x=0;x<=200;x+=25)d+=` q12 ${-18-R()*10} 25 0`;s+=`<path d="${d} V130Z" fill="${hsl(h+L*40,70,L?58:72)}"/>`}
+    for(let i=0;i<5;i++){const x=R()*190+5,y=60+R()*45,r=5+R()*7;s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${hsl(h+R()*120,90,60)}"/><circle cx="${f1(x-r*.3)}" cy="${f1(y-r*.3)}" r="${f1(r*.3)}" fill="#fff" opacity=".7"/>`}
+    for(let i=0;i<3;i++){const x=15+R()*170,y=66+R()*30;s+=`<rect x="${f1(x-2)}" y="${f1(y)}" width="4" height="22" fill="#fff"/><circle cx="${f1(x)}" cy="${f1(y)}" r="10" fill="${hsl(h+R()*160,90,60)}"/><path d="M${f1(x-9)} ${f1(y-2)} q9 -9 18 0" stroke="#fff" stroke-width="2" fill="none"/>`}
+    for(let i=0;i<22;i++)s+=`<rect x="${f1(R()*200)}" y="${f1(R()*125)}" width="3" height="1.6" rx=".8" fill="${hsl(R()*360,90,55)}" transform="rotate(${f1(R()*180)} 100 60)" opacity=".8"/>`;
+  }else if(key==='pirate'){
+    s+=`<rect width="200" height="130" fill="${lg('bg',[[0,hsl(h+40,60,12)],[.5,hsl(h,55,26)],[1,hsl(h-10,60,40)]])}"/>`;
+    s+=`<circle cx="${f1(120+R()*60)}" cy="26" r="13" fill="#fff6d8"/><circle cx="${f1(120+R()*60)}" cy="26" r="28" fill="#fff6d8" opacity=".15" filter="url(#${ID('bl')})"/>`;
+    for(let i=0;i<20;i++)s+=`<circle cx="${f1(R()*200)}" cy="${f1(R()*50)}" r="${f1(.3+R()*.7)}" fill="#fff" opacity="${(.3+R()*.5).toFixed(2)}"/>`;
+    const sx=20+R()*90;s+=`<path d="M${f1(sx)} 84 H${f1(sx+56)} L${f1(sx+48)} 98 H${f1(sx+8)}Z" fill="${hsl(h-170,45,16)}"/><path d="M${f1(sx+28)} 84 V28" stroke="${hsl(h-170,30,10)}" stroke-width="2"/><path d="M${f1(sx+29)} 30 Q${f1(sx+52)} 46 ${f1(sx+29)} 78Z" fill="${hsl(40,40,80)}"/><path d="M${f1(sx+27)} 34 Q${f1(sx+8)} 50 ${f1(sx+27)} 76Z" fill="${hsl(40,35,70)}"/><path d="M${f1(sx+28)} 28 l12 4 l-12 4Z" fill="${hsl(0,75,50)}"/>`;
+    for(let L=0;L<4;L++){let d=`M0 ${88+L*10}`;for(let x=0;x<=200;x+=20)d+=` q10 ${-5-R()*3} 20 0`;s+=`<path d="${d} V130 H0Z" fill="${hsl(h-4*L,55-L*5,[34,28,22,16][L])}"/>`}
+    for(let i=0;i<10;i++)s+=`<path d="M${f1(R()*200)} ${f1(94+R()*30)} q3 -2 6 0" stroke="#bfe4ff" stroke-width=".8" fill="none" opacity=".55"/>`;
+    for(let i=0;i<2;i++){const x=R()*200;s+=`<path d="M${f1(x)} 20 q3 -2 6 0 q3 -2 6 0" stroke="#e8eef8" stroke-width="1" fill="none" opacity=".8"/>`}
+  }else if(key==='jura'){
+    s+=`<rect width="200" height="130" fill="${lg('bg',[[0,hsl(h+20,60,58)],[.5,hsl(h-10,65,66)],[1,hsl(h-30,60,72)]])}"/>`;
+    s+=`<circle cx="${f1(30+R()*140)}" cy="30" r="14" fill="#fff3b0"/><circle cx="${f1(30+R()*140)}" cy="30" r="30" fill="#fff3b0" opacity=".3" filter="url(#${ID('bl')})"/>`;
+    const vx=20+R()*160;s+=`<path d="M${f1(vx-46)} 100 L${f1(vx-10)} 56 L${f1(vx+10)} 56 L${f1(vx+46)} 100Z" fill="${hsl(h-60,30,28)}"/><path d="M${f1(vx-8)} 54 q8 -8 16 0z" fill="${hsl(14,100,54)}"/><circle cx="${f1(vx)}" cy="46" r="8" fill="${hsl(0,0,60)}" opacity=".5" filter="url(#${ID('bs')})"/>`;
+    for(let L=0;L<2;L++)for(let i=0;i<6;i++){const x=R()*210-5,t=14+R()*20;s+=`<path d="M${f1(x)} 112 q${f1(-6+R()*12)} ${-t/2} ${f1(R()*10-5)} ${-t}" stroke="${hsl(h-20+L*14,60,L?30:22)}" stroke-width="2.4" fill="none"/>`}
+    s+=`<path d="M0 104 Q60 92 120 104 T200 98 V130 H0Z" fill="${hsl(h-30,55,30)}"/><path d="M0 118 Q70 108 140 118 T200 114 V130 H0Z" fill="${hsl(h-40,50,22)}"/>`;
+    for(let i=0;i<4;i++){const x=R()*200,y=104+R()*10;s+=`<path d="M${f1(x)} ${f1(y)} q-4 -22 ${f1(R()*30-15)} -28 M${f1(x)} ${f1(y)} q4 -20 ${f1(R()*30-5)} -26 M${f1(x)} ${f1(y)} q-9 -14 -22 -14 M${f1(x)} ${f1(y)} q9 -14 22 -14" stroke="${hsl(h-30,70,22)}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`}
+    for(let i=0;i<2;i++){const x=R()*190+5,y=20+R()*25;s+=`<path d="M${f1(x)} ${f1(y)} l10 -4 l10 4 l-10 -2Z" fill="${hsl(h-60,20,25)}"/>`}
+  }else if(key==='empire'){
+    s+=`<rect width="200" height="130" fill="${lg('bg',[[0,hsl(h+10,70,14)],[.6,hsl(h,70,28)],[1,hsl(h+8,75,40)]])}"/>`;
+    s+=`<circle cx="${f1(40+R()*120)}" cy="34" r="22" fill="${hsl(46,100,70)}" opacity=".9"/><circle cx="${f1(40+R()*120)}" cy="34" r="40" fill="${hsl(46,100,70)}" opacity=".18" filter="url(#${ID('bl')})"/>`;
+    for(let L=0;L<2;L++)for(let i=0;i<4;i++){const x=R()*220-20,t=40+R()*34-L*8;s+=`<path d="M${f1(x)} 104 q${f1(18)} ${-t} ${f1(36)} 0Z" fill="${hsl(h+10,40,L?24:16)}"/>`}
+    for(let k=0;k<2;k++){const px=15+k*85+R()*60,w=34;for(let t=0;t<3;t++){const y=94-t*20,ww=w-t*8;s+=`<rect x="${f1(px+(w-ww)/2)}" y="${y}" width="${ww}" height="14" fill="${hsl(h-4,55,22)}"/><path d="M${f1(px+(w-ww)/2-6)} ${y} Q${f1(px+w/2)} ${y-14} ${f1(px+(w+ww)/2+6)} ${y}Z" fill="${hsl(h,65,38)}" stroke="${hsl(46,90,60)}" stroke-width=".8"/>`}s+=`<path d="M${f1(px+w/2)} 36 v-10" stroke="${hsl(46,90,60)}" stroke-width="1.6"/>`}
+    for(let i=0;i<7;i++){const x=10+i*28+R()*10,y=14+R()*34;s+=`<path d="M${f1(x)} ${f1(y-12)} V${f1(y-8)}" stroke="${hsl(46,90,60)}" stroke-width=".8"/><ellipse cx="${f1(x)}" cy="${f1(y)}" rx="6" ry="8" fill="${hsl(h+6,90,50)}"/><ellipse cx="${f1(x)}" cy="${f1(y)}" rx="2.6" ry="7" fill="${hsl(46,100,62)}" opacity=".5"/><path d="M${f1(x-3)} ${f1(y+8)} h6" stroke="${hsl(46,90,60)}" stroke-width="1.2"/>`}
+    s+=`<rect y="104" width="200" height="26" fill="${hsl(h,40,8)}"/>`;
+    for(let i=0;i<14;i++)s+=`<path d="M${f1(R()*200)} ${f1(106+R()*22)} h${f1(10+R()*18)}" stroke="${hsl(46,70,50)}" stroke-width=".6" opacity=".3"/>`;
+    for(let i=0;i<4;i++){const x=R()*200,y=60+R()*40;s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(.8+R()*1)}" fill="${hsl(46,100,70)}" opacity=".7"/>`}
   }else{
     s+=`<rect width="200" height="130" fill="${lg('bg',[[0,hsl(h+190,70,32)],[.5,hsl(h+190,75,16)],[1,hsl(h+190,80,7)]])}"/>`;
     for(let i=0;i<5;i++){const x=R()*200;s+=`<polygon points="${f1(x)},0 ${f1(x+14)},0 ${f1(x+50)},130 ${f1(x-16)},130" fill="#9fe8ff" opacity=".07"/>`}
@@ -883,6 +940,11 @@ function ent2(x){
 const artSVG=c=>(ART_CACHE[c.id]||(ART_CACHE[c.id]=buildArt(c))).split('§').join('g'+(++UID)+'_');
 function glyph(k){
   if(String(k).startsWith('p_'))return `<rect x="-30" y="-34" width="40" height="56" rx="5" fill="none" stroke-width="3" transform="rotate(-12)"/><rect x="-8" y="-24" width="40" height="56" rx="5" stroke="none" transform="rotate(9)"/>`;
+  if(k==='hante')return `<path d="M-26 34 V-4 Q-26 -34 0 -34 Q26 -34 26 -4 V34 L16 26 L8 34 L0 26 L-8 34 L-16 26Z" stroke="none"/><circle cx="-9" cy="-6" r="5" fill="#000" stroke="none"/><circle cx="9" cy="-6" r="5" fill="#000" stroke="none"/>`;
+  if(k==='bonbon')return `<circle r="17" stroke="none"/><path d="M-17 0 L-34 -13 V13Z M17 0 L34 -13 V13Z" stroke="none"/><path d="M-8 -12 Q4 -4 -2 12" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/>`;
+  if(k==='pirate')return `<path d="M-30 14 H30 L22 30 H-22Z" stroke="none"/><path d="M0 14 V-34" fill="none" stroke-width="3"/><path d="M2 -32 Q26 -16 2 8Z M-2 -28 Q-20 -14 -2 6Z" stroke="none"/>`;
+  if(k==='jura')return `<path d="M-34 24 Q-30 -4 -6 -10 Q-8 -28 8 -30 Q22 -30 24 -18 L34 -14 L24 -10 Q22 6 10 14 L12 30 H4 L2 18 H-12 L-14 30 H-22 L-24 18Z" stroke="none"/><circle cx="14" cy="-22" r="2.4" fill="#000" stroke="none"/>`;
+  if(k==='empire')return `<path d="M-30 6 Q0 -34 30 6Z" stroke="none"/><path d="M-22 6 H22 V28 H-22Z M0 -36 V-26" stroke="none"/><path d="M0 -36 V-24" fill="none" stroke-width="3"/><rect x="-5" y="14" width="10" height="14" fill="#000" opacity=".35" stroke="none"/>`;
   if(k==='volcan')return `<path d="M-34 28 L-10 -16 L-4 -8 L4 -8 L10 -16 L34 28Z" stroke="none"/><path d="M-4 -8 Q0 -30 6 -24" fill="none" stroke-width="3"/>`;
   if(k==='glace')return `<path d="M0 -36 V36 M-31 -18 L31 18 M-31 18 L31 -18" fill="none" stroke-width="3.6" stroke-linecap="round"/><circle r="6" stroke="none"/>`;
   if(k==='dune')return `<circle cy="-8" r="16" stroke="none"/><path d="M-40 30 Q-20 8 0 24 T40 20 V36 H-40Z" stroke="none"/>`;
