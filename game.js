@@ -234,7 +234,7 @@ const KEY='kartopia.save.v1',FREE_MAX=3,FREE_MS=90*60*1000,STEP=15000,TAX=.08,PA
 const BUYERS=['Mira_88','Lucien','TomTom','Aya.k','Zélie','Bastien_C','PixelPaul','Noor','Capucine','Dédé','Inès','Ravi','Léna_B','Oscar'];
 
 /* ---------- État ---------- */
-function fresh(){const now=Date.now();return{v:1,mt:0,savedAt:0,coins:250,cards:{},isNew:{},free:{n:2,at:now+FREE_MS},listings:[],slots:BASE_SLOTS,log:[],cote:{},lastTick:now,opened:0,sold:0,earned:0,claimed:{}}}
+function fresh(){const now=Date.now();return{v:1,mt:0,savedAt:0,coins:250,cards:{},isNew:{},free:{n:0,at:0,d:''},listings:[],slots:BASE_SLOTS,log:[],cote:{},lastTick:now,opened:0,sold:0,earned:0,claimed:{}}}
 function load(){try{const t=localStorage.getItem(KEY);if(!t)return null;const o=JSON.parse(t);return o&&o.v===1?Object.assign(fresh(),o):null}catch(e){return null}}
 let state=load()||fresh();
 function sanitize(){
@@ -320,10 +320,7 @@ function stepMarket(t,sales){
 let lastMarketRender=0;
 function tick(){
   const now=Date.now(),sales=[];let ch=false;
-  if(state.free.n<FREE_MAX){
-    while(state.free.n<FREE_MAX&&now>=state.free.at){state.free.n++;state.free.at+=FREE_MS;ch=true}
-    if(state.free.n>=FREE_MAX)state.free.at=now+FREE_MS;
-  }
+  if(state.free.d!==dayKey()){state.free.d=dayKey();if(state.free.n<1)state.free.n=1;ch=true}
   let behind=Math.floor((now-state.lastTick)/STEP);
   if(behind>2880){state.lastTick=now-2880*STEP;behind=2880}
   for(let i=1;i<=behind;i++)stepMarket(state.lastTick+i*STEP,sales);
@@ -932,7 +929,7 @@ const clock=ms=>{const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%
 const ago=t=>{const m=Math.floor((Date.now()-t)/60000);if(m<1)return "à l'instant";if(m<60)return `il y a ${m} min`;const h=Math.floor(m/60);if(h<24)return `il y a ${h} h`;return `il y a ${Math.floor(h/24)} j`};
 function updateHud(){
   $('#coins').textContent=fmt(state.coins);
-  $('#free').textContent=state.free.n>=FREE_MAX?`Boosters offerts ×${state.free.n} (max)`:`Boosters offerts ×${state.free.n} · prochain dans ${clock(Math.max(0,state.free.at-Date.now()))}`;
+  {const m=new Date();m.setHours(24,0,0,0);$('#free').textContent=state.free.n>0?(state.free.n>1?`Boosters offerts ×${state.free.n}`:'Booster offert du jour ×1'):`Booster du jour utilisé · prochain dans ${clock(Math.max(0,m-Date.now()))}`}
 }
 function updateTabs(){
   {const TT=GEXTRA.some(x=>x[1]===ui.tab)?'games':ui.tab;document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===TT)))}
@@ -7943,7 +7940,7 @@ const stage=$('#stage'),modal=$('#modal');
 let SG=null;
 function openPack(key,free){
   const s=SET[key];
-  if(free){if(state.free.n<=0)return;if(state.free.n>=FREE_MAX)state.free.at=Date.now()+FREE_MS;state.free.n--}
+  if(free){if(state.free.n<=0)return;state.free.n--}
   else{if(state.coins<PACK){toast('Pas assez de pièces pour ce booster.');return}state.coins-=PACK}
   const got={},pulls=drawBooster(s).map(c=>{const isNew=!have(c.id)&&!got[c.id];got[c.id]=1;return{c,isNew}});
   pulls.sort((a,b)=>ORDER.indexOf(a.c.r)-ORDER.indexOf(b.c.r)||a.c.i-b.c.i);
