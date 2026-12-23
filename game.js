@@ -8212,7 +8212,7 @@ async function cloudSession(session){
   else if(state.mt>0){remoteDirty=true;scheduleRemote()}
   acctBtn();
   syncBests();ensurePseudo();loadFriends(true);loadNotifs();
-  render();
+  if(!ui.game)render();
   if(hasPseudo()&&myAv()==null)setTimeout(()=>{if(myAv()==null)toast('Choisis ton avatar : clique sur ton pseudo en haut à droite','gold')},2500);
 }
 
@@ -8915,7 +8915,7 @@ if(cloudOn()){
     sb=window.supabase.createClient(CL.url,CL.key,{auth:{persistSession:true,autoRefreshToken:true}});
     sb.auth.getSession().then(({data})=>{const ss=data&&data.session;cloudSession(ss);if(recovering&&ss)resetModal()}).catch(()=>{});
     sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'){recovering=true;setTimeout(()=>{cloudSession(session);resetModal()},0)}else if(ev==='SIGNED_OUT')setTimeout(()=>cloudSession(null),0);else if(ev==='SIGNED_IN')setTimeout(()=>cloudSession(session),0)});
-    const autoSync=()=>{if(document.visibilityState==='visible'&&cloudUser&&remoteRef&&!remoteDirty&&!inflight&&!saveT&&stage.hidden&&!cloudBusy&&!cloudChoice&&!modalBusy())cloudPull().then(r=>{if(r==='pulled')toast('Synchronisé depuis ton autre appareil','gold')}).catch(()=>{})};
+    const autoSync=()=>{if(document.visibilityState==='visible'&&cloudUser&&remoteRef&&!remoteDirty&&!inflight&&!saveT&&stage.hidden&&!ui.game&&(state.savedAt||0)-(state.mt||0)<3000&&!cloudBusy&&!cloudChoice&&!modalBusy())cloudPull().then(r=>{if(r==='pulled')toast('Synchronisé depuis ton autre appareil','gold')}).catch(()=>{})};
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')autoSync();else if(remoteDirty)pushRemote()});
     window.addEventListener('focus',autoSync);window.addEventListener('online',()=>{if(remoteDirty)pushRemote();autoSync()});
     setInterval(autoSync,15000);
