@@ -120,7 +120,25 @@ const GENSETS=[
   verb:['chasse','dessine','apprivoise','traque','allume','protège','pourchasse','affronte'],thing:['un mammouth','le feu sacré','les fougères géantes','la caverne peinte','le marais fumant','le grand troupeau'],end:['avant le coucher du soleil','à coups de massue','et la terre tremble','sans un mot, en grognant','pour toute la tribu','depuis la nuit des temps']},
  {key:'empire',name:'Empire du Dragon',tag:'Samouraïs, lanternes et dragons de jade',hue:352,art:'empire',sy:['ao','ei','ong','ika','ume'],
   gen:['du Dragon','des Lanternes','de Jade','du Lotus','de la Pagode','du Bambou','du Grand Mur','de la Soie','de l’Empereur','des Cerisiers','du Tigre Blanc','du Fleuve Jaune'],
-  verb:['honore','garde','défie','sert','médite devant','célèbre','allume','combat pour'],thing:['le trône de jade','la pagode oubliée','les lanternes du festival','le fleuve jaune','le temple du lotus','le grand dragon'],end:['sous les lanternes','dans un silence parfait','avec grâce et patience','et le festival commence','au premier chant du coq','pour l’honneur du clan']}
+  verb:['honore','garde','défie','sert','médite devant','célèbre','allume','combat pour'],thing:['le trône de jade','la pagode oubliée','les lanternes du festival','le fleuve jaune','le temple du lotus','le grand dragon'],end:['sous les lanternes','dans un silence parfait','avec grâce et patience','et le festival commence','au premier chant du coq','pour l’honneur du clan']},
+ {key:'cirque',name:'Cirque Fantastique',tag:'Jongleurs, acrobates et fauves sous le grand chapiteau',hue:52,art:'cirque',sy:['ino','ello','ard','ika','oux'],
+  gen:['du Chapiteau','de la Piste','des Étoiles Filantes','du Grand Trapèze','de la Fanfare','du Funambule','des Paillettes','de Minuit','du Rire','des Coulisses','du Grand Spectacle','de la Roulotte'],
+  verb:['jongle avec','enchante','dompte','enflamme','surprend','fait rire','salue','vole au-dessus de'],thing:['le grand chapiteau','la piste aux étoiles','le trapèze doré','le public ébahi','une roulotte colorée','la fanfare du soir'],end:['sous les projecteurs','sans filet','et la foule applaudit','pour le dernier numéro','avec un clin d’œil','dans une pluie de confettis']},
+ {key:'labo',name:'Laboratoire des Savants Fous',tag:'Inventeurs, expériences ratées et monstres de fiole',hue:150,art:'labo',sy:['ium','ex','oid','tron','yl'],
+  gen:['de l’Éprouvette','du Grand Dynamo','de la Fiole','de l’Expérience 42','de l’Éclair','du Cerveau en Cuve','du Bec Bunsen','de la Formule X','du Court-circuit','de la Réaction','de la Soupe Verte','du Dernier Brevet'],
+  verb:['invente','mélange','électrocute','analyse','assemble','réveille','teste','ajuste'],thing:['un vieux dynamo','la formule secrète','une fiole fumante','le grand cerveau','la bobine géante','l’expérience interdite'],end:['avant l’explosion','et tout devient vert','sans lire le mode d’emploi','au troisième éclair','et la blouse fond','pour la science']},
+ {key:'fee',name:'Bois des Fées',tag:'Fées, champignons lumineux et lutins du crépuscule',hue:292,art:'fee',sy:['elle','ia','ille','ysa','oline'],
+  gen:['des Fées','du Champignon Doré','de la Rosée','des Lucioles','du Cercle de Pierre','de la Lune Rose','du Pétale','de la Mousse Brillante','de l’Arc-en-ciel','du Chant des Cigales','du Sentier Secret','de la Poussière Féerique'],
+  verb:['danse avec','sème','cueille','berce','guide','éclaire','enchante','murmure à'],thing:['un champignon géant','la rosée du matin','le cercle des fées','la lune rose','un pétale d’argent','les lucioles endormies'],end:['au crépuscule','dans un nuage de poussière brillante','et les fleurs se rouvrent','sur la pointe des pieds','en riant très bas','jusqu’à l’aube']},
+ {key:'chevalier',name:'Royaume des Chevaliers',tag:'Chevaliers, dragons de château et troubadours',hue:226,art:'chevalier',sy:['ric','ald','win','mont','ard'],
+  gen:['du Royaume','de la Table Ronde','du Château','de l’Épée Sacrée','du Tournoi','du Donjon','de la Couronne','du Pont-levis','du Blason','de la Quête','du Grand Banquet','de l’Aube Dorée'],
+  verb:['défend','jure fidélité à','pourfend','escorte','protège','sonne pour','forge','chevauche pour'],thing:['le château','la couronne','le pont-levis','la quête sacrée','le grand tournoi','le dragon du donjon'],end:['à l’aube','pour l’honneur du royaume','et les trompettes sonnent','sans jamais baisser sa garde','sous les bannières','comme le veut la légende']},
+ {key:'mars',name:'Colonies Martiennes',tag:'Pionniers, rovers et créatures de poussière rouge',hue:14,art:'mars',sy:['ex','ar','on','ik','ova'],
+  gen:['de la Planète Rouge','des Dômes','du Rover','de la Tempête de Poussière','du Cratère Sept','de la Base Alpha','du Mont Olympe','des Deux Lunes','de Glace Rouge','de l’Antenne','du Premier Vol','de l’Oxygène'],
+  verb:['explore','colonise','répare','cartographie','survit à','balise','creuse','écoute'],thing:['un cratère inconnu','le dôme principal','la tempête de poussière','un vieux rover','les deux lunes','la glace du pôle'],end:['avant la tempête','avec le dernier litre d’oxygène','et la base résiste','sous un ciel rouge','à des millions de kilomètres de chez soi','sans jamais perdre le signal']},
+ {key:'jouet',name:'Royaume des Jouets',tag:'Soldats de plomb, poupées et trains miniatures',hue:195,art:'jouet',sy:['ito','ou','ino','ette','ibou'],
+  gen:['du Coffre à Jouets','de la Boîte à Musique','du Petit Train','des Cubes','de l’Ourson de Chiffon','du Grenier','du Ressort','de la Chambre d’Enfant','de la Toupie','du Tapis','du Cerf-volant','du Dernier Dimanche'],
+  verb:['remonte','range','cache','assemble','joue avec','dépoussière','fait rouler','répare'],thing:['une boîte à musique','le petit train','les cubes colorés','un ours de chiffon','la vieille toupie','le coffre du grenier'],end:['avant que l’enfant rentre','sans faire de bruit','et tout se remet en place','jusqu’au prochain remontage','sous le tapis','pour la prochaine partie']}
 ];
 const RAR_PLAN=[['C',40],['U',26],['R',17],['E',9],['L',5],['M',2],['S',1]];
 const GROLES=[['mecano','Mécano'],['cadette','Cadette'],['cuistot','Cuistot'],['vigie','Vigie'],['contrebandier','Contrebandier'],['pilote','Pilote'],['navigatrice','Navigatrice'],['garde','Garde'],['docteure','Docteure'],['capitaine','Capitaine'],['archiviste','Archiviste'],['bucheron','Bûcheron'],['apprentie','Apprentie'],['meuniere','Meunière'],['chasseur','Chasseur'],['sorciere','Sorcière'],['chevalier','Chevalier'],['maelys','Druidesse'],['stagiaire','Stagiaire'],['livreur','Livreur'],['hackeuse','Hackeuse'],['videur','Videur'],['ninja','Ninja'],['boxeur','Boxeur'],['moine','Moine'],['dj','DJ'],['maitre','Maître'],['yuna','Lame'],['mousse','Mousse'],['pecheuse','Pêcheuse'],['harponneur','Harponneur'],['sirene','Sirène'],['forban','Forban'],['amirale','Amirale'],['reine','Reine'],['imperatrice','Impératrice']];
@@ -660,6 +678,70 @@ function bg2(key,R,h,glow,lg,rg,ID){
     s+=`<rect y="104" width="200" height="26" fill="${hsl(h,40,8)}"/>`;
     for(let i=0;i<14;i++)s+=`<path d="M${f1(R()*200)} ${f1(106+R()*22)} h${f1(10+R()*18)}" stroke="${hsl(46,70,50)}" stroke-width=".6" opacity=".3"/>`;
     for(let i=0;i<4;i++){const x=R()*200,y=60+R()*40;s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(.8+R()*1)}" fill="${hsl(46,100,70)}" opacity=".7"/>`}
+  }else if(key==='cirque'){
+    s+=`<rect width="200" height="130" fill="${lg('bg',[[0,hsl(h+300,60,10)],[.55,hsl(h+330,65,22)],[1,hsl(h+350,70,34)]])}"/>`;
+    for(let i=0;i<3;i++){const x=20+R()*160;s+=`<path d="M${f1(x)} 0 L${f1(x-22)} 112 H${f1(x+22)}Z" fill="${hsl(h+8,100,80)}" opacity=".13"/>`}
+    const tx=30+R()*60;s+=`<path d="M${f1(tx)} 106 V74 L${f1(tx+50)} 30 L${f1(tx+100)} 74 V106Z" fill="${hsl(0,70,38)}"/>`;
+    for(let k=0;k<5;k++){const a=tx+k*20;s+=`<path d="M${f1(tx+50)} 30 L${f1(a)} 106 H${f1(a+10)}Z" fill="${hsl(48,90,88)}" opacity=".92"/>`}
+    s+=`<path d="M${f1(tx+50)} 30 V16" stroke="#ddd" stroke-width="1.6"/><path d="M${f1(tx+50)} 16 l12 4 l-12 4Z" fill="${hsl(h+6,100,55)}"/><path d="M${f1(tx+38)} 106 Q${f1(tx+50)} 84 ${f1(tx+62)} 106Z" fill="${hsl(0,0,8)}"/>`;
+    let d='M0 14';for(let x=0;x<=200;x+=20)d+=` Q${x+10} 30 ${x+20} 14`;s+=`<path d="${d}" stroke="#eee" stroke-width=".8" fill="none"/>`;
+    for(let x=10;x<200;x+=20)s+=`<path d="M${x} 20 l6 -4 v10 z" fill="${hsl(R()*360,90,58)}" transform="rotate(${f1(R()*20-10)} ${x} 20)"/>`;
+    for(let i=0;i<5;i++){const x=R()*200,y=30+R()*50;s+=`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="6" ry="7.5" fill="${hsl(R()*360,90,58)}"/><path d="M${f1(x)} ${f1(y+7.5)} q-3 8 0 16" stroke="#ccc" stroke-width=".7" fill="none"/>`}
+    s+=`<ellipse cx="100" cy="118" rx="110" ry="14" fill="${hsl(h+20,60,22)}"/><ellipse cx="100" cy="116" rx="80" ry="8" fill="${hsl(h+30,70,30)}"/>`;
+    for(let i=0;i<20;i++)s+=`<circle cx="${f1(R()*200)}" cy="${f1(R()*70)}" r=".7" fill="${hsl(52,100,75)}" opacity=".8"/>`;
+  }else if(key==='labo'){
+    s+=`<rect width="200" height="130" fill="${lg('bg',[[0,hsl(h+40,45,9)],[1,hsl(h,45,20)]])}"/>`;
+    for(let y=0;y<90;y+=15)s+=`<line x1="0" y1="${y}" x2="200" y2="${y}" stroke="${hsl(h,30,32)}" stroke-width=".4" opacity=".4"/>`;
+    s+=`<rect x="0" y="62" width="200" height="4" fill="${hsl(h,25,30)}"/><rect x="0" y="66" width="200" height="2" fill="${hsl(h,25,12)}"/>`;
+    for(let i=0;i<6;i++){const x=10+i*32+R()*8,w=10+R()*8,t=22+R()*22,c=R()*360;s+=`<rect x="${f1(x)}" y="${f1(62-t)}" width="${f1(w)}" height="${f1(t)}" rx="3" fill="${hsl(h+40,30,70)}" opacity=".25" stroke="${hsl(h,40,80)}" stroke-width=".7"/><rect x="${f1(x+1)}" y="${f1(62-t*.7)}" width="${f1(w-2)}" height="${f1(t*.7-1)}" rx="2" fill="${hsl(c,90,55)}" opacity=".85"/>`;
+      for(let k=0;k<3;k++)s+=`<circle cx="${f1(x+w*(.3+R()*.4))}" cy="${f1(62-t*(.2+R()*.5))}" r="${f1(.8+R()*1.4)}" fill="#fff" opacity=".6"/>`}
+    const cx=40+R()*120;s+=`<rect x="${f1(cx-3)}" y="70" width="6" height="40" fill="${hsl(h,15,45)}"/><circle cx="${f1(cx)}" cy="60" r="9" fill="${hsl(h,15,55)}"/>`;
+    let bolt=`M${f1(cx)} 60`;for(let i=0;i<7;i++)bolt+=` L${f1(cx+(R()-.5)*60)} ${f1(60-i*8-R()*4)}`;s+=`<path d="${bolt}" stroke="#bff" stroke-width="1.6" fill="none" opacity=".9"/><circle cx="${f1(cx)}" cy="60" r="16" fill="${hsl(180,100,70)}" opacity=".22" filter="url(#${ID('bl')})"/>`;
+    for(let i=0;i<3;i++){const x=12+R()*170,y=76+R()*14;s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="8" fill="${hsl(h,20,14)}" stroke="${hsl(h,30,60)}" stroke-width="1.4"/><path d="M${f1(x)} ${f1(y)} L${f1(x+4)} ${f1(y-4)}" stroke="${hsl(0,80,60)}" stroke-width="1.2"/>`}
+    s+=`<rect y="108" width="200" height="22" fill="${hsl(h,30,8)}"/>`;
+    for(let x=0;x<200;x+=20)s+=`<rect x="${x}" y="108" width="20" height="22" fill="none" stroke="${hsl(h,30,18)}" stroke-width=".6"/>`;
+    for(let i=0;i<12;i++)s+=`<circle cx="${f1(R()*200)}" cy="${f1(R()*60)}" r="${f1(.8+R()*1.6)}" fill="${hsl(h+20,100,70)}" opacity=".35"/>`;
+  }else if(key==='fee'){
+    s+=`<rect width="200" height="130" fill="${lg('bg',[[0,hsl(h-10,60,14)],[.6,hsl(h+20,55,26)],[1,hsl(h+40,50,34)]])}"/>`;
+    s+=`<circle cx="${f1(30+R()*140)}" cy="26" r="22" fill="${hsl(h+60,70,86)}" opacity=".2" filter="url(#${ID('bl')})"/><circle cx="${f1(30+R()*140)}" cy="26" r="10" fill="${hsl(h+60,60,92)}"/>`;
+    for(let i=0;i<20;i++)s+=`<circle cx="${f1(R()*200)}" cy="${f1(R()*60)}" r=".6" fill="#fff" opacity="${(.3+R()*.5).toFixed(2)}"/>`;
+    for(let L=0;L<2;L++)for(let i=0;i<4;i++){const x=R()*210-5,t=20+R()*30,w=8+R()*8;s+=`<rect x="${f1(x)}" y="${f1(112-t)}" width="${f1(w)}" height="${f1(t)}" fill="${hsl(h+30,20,L?22:15)}"/><ellipse cx="${f1(x+w/2)}" cy="${f1(112-t)}" rx="${f1(w*1.8)}" ry="${f1(w*1.1)}" fill="${hsl(h+L*50,40,L?30:22)}"/>`}
+    for(let i=0;i<5;i++){const x=10+R()*180,t=14+R()*18,w=7+R()*5,c=[350,300,40,190,10][i%5];s+=`<rect x="${f1(x-w*.25)}" y="${f1(112-t)}" width="${f1(w*.5)}" height="${f1(t)}" fill="${hsl(50,30,86)}"/><path d="M${f1(x-w*1.5)} ${f1(112-t)} Q${f1(x)} ${f1(112-t-w*2.4)} ${f1(x+w*1.5)} ${f1(112-t)}Z" fill="${hsl(c,80,52)}"/><circle cx="${f1(x-w*.6)}" cy="${f1(112-t-w*.6)}" r="1.4" fill="#fff" opacity=".85"/><circle cx="${f1(x+w*.4)}" cy="${f1(112-t-w*1.1)}" r="1.1" fill="#fff" opacity=".85"/><circle cx="${f1(x)}" cy="${f1(112-t-w*.4)}" r="${f1(w*2.2)}" fill="${hsl(c,90,60)}" opacity=".12" filter="url(#${ID('bs')})"/>`}
+    s+=`<path d="M0 110 Q60 100 120 110 T200 106 V130 H0Z" fill="${hsl(h+50,35,14)}"/>`;
+    for(let i=0;i<9;i++){const x=R()*200,y=100+R()*26;s+=`<path d="M${f1(x)} ${f1(y)} v-6" stroke="${hsl(120,40,30)}" stroke-width="1"/><circle cx="${f1(x)}" cy="${f1(y-7)}" r="2.2" fill="${hsl(R()*360,85,65)}"/>`}
+    for(let i=0;i<22;i++){const x=R()*200,y=30+R()*80;s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(1+R()*1.4)}" fill="${hsl(60,100,72)}" opacity=".85"/><circle cx="${f1(x)}" cy="${f1(y)}" r="5" fill="${hsl(60,100,72)}" opacity=".18"/>`}
+  }else if(key==='chevalier'){
+    s+=`<rect width="200" height="130" fill="${lg('bg',[[0,hsl(h-20,50,34)],[.55,hsl(h+120,60,66)],[1,hsl(40,90,78)]])}"/>`;
+    s+=`<circle cx="${f1(30+R()*140)}" cy="78" r="16" fill="#fff2b8" opacity=".9"/><circle cx="${f1(30+R()*140)}" cy="78" r="32" fill="#fff2b8" opacity=".3" filter="url(#${ID('bl')})"/>`;
+    for(let i=0;i<3;i++)s+=`<ellipse cx="${f1(R()*200)}" cy="${f1(18+R()*34)}" rx="${f1(22+R()*18)}" ry="5" fill="#fff" opacity=".45"/>`;
+    s+=`<path d="M0 96 Q50 76 110 94 T200 86 V130 H0Z" fill="${hsl(110,30,34)}"/>`;
+    const cx=20+R()*80;s+=`<rect x="${f1(cx)}" y="48" width="70" height="52" fill="${hsl(h,15,38)}"/>`;
+    for(const [dx,dy,w] of [[-6,30,18],[26,20,18],[58,30,18]]){s+=`<rect x="${f1(cx+dx)}" y="${48-dy+12}" width="${w}" height="${dy+40}" fill="${hsl(h,15,44)}"/><path d="M${f1(cx+dx-3)} ${48-dy+12} L${f1(cx+dx+w/2)} ${48-dy-8} L${f1(cx+dx+w+3)} ${48-dy+12}Z" fill="${hsl(h-20,60,38)}"/>`}
+    s+=`<path d="M${f1(cx+35)} ${48-20-8} V${48-34}" stroke="#555" stroke-width="1"/><path d="M${f1(cx+35)} ${48-34} l12 4 l-12 4Z" fill="${hsl(0,75,50)}"/>`;
+    for(let k=0;k<7;k++)s+=`<rect x="${f1(cx+k*10.5-1)}" y="43" width="6" height="6" fill="${hsl(h,15,38)}"/>`;
+    s+=`<path d="M${f1(cx+28)} 100 V78 Q${f1(cx+35)} 66 ${f1(cx+42)} 78 V100Z" fill="${hsl(h,30,10)}"/>`;
+    for(let k=0;k<3;k++)s+=`<rect x="${f1(cx+4+k*26)}" y="${60}" width="3" height="8" rx="1.4" fill="${hsl(46,100,64)}"/>`;
+    s+=`<path d="M0 108 Q60 98 120 108 T200 104 V130 H0Z" fill="${hsl(100,35,26)}"/>`;
+    for(let i=0;i<3;i++){const x=R()*190+5;s+=`<path d="M${f1(x)} 112 V90" stroke="#6a4a2a" stroke-width="1.4"/><path d="M${f1(x)} 90 l16 4 l-16 5Z" fill="${hsl(R()*360,75,48)}"/>`}
+  }else if(key==='mars'){
+    s+=`<rect width="200" height="130" fill="${lg('bg',[[0,hsl(h+10,50,16)],[.5,hsl(h+8,60,40)],[1,hsl(h+20,70,58)]])}"/>`;
+    for(let i=0;i<30;i++)s+=`<circle cx="${f1(R()*200)}" cy="${f1(R()*50)}" r=".6" fill="#fff" opacity="${(.3+R()*.5).toFixed(2)}"/>`;
+    s+=`<circle cx="${f1(30+R()*60)}" cy="26" r="9" fill="${hsl(30,25,70)}"/><circle cx="${f1(120+R()*60)}" cy="40" r="5" fill="${hsl(20,20,60)}"/><circle cx="${f1(150)}" cy="20" r="26" fill="${hsl(40,60,70)}" opacity=".1" filter="url(#${ID('bl')})"/>`;
+    for(let L=0;L<3;L++){let d=`M0 ${74+L*14}`;for(let x=0;x<=200;x+=25)d+=` L${x+12} ${f1(66+L*14-R()*12)} L${x+25} ${74+L*14}`;s+=`<path d="${d} V130 H0Z" fill="${hsl(h+L*4,55-L*8,[34,26,18][L])}"/>`}
+    const bx=20+R()*110;s+=`<path d="M${f1(bx)} 104 Q${f1(bx+24)} 70 ${f1(bx+48)} 104Z" fill="${hsl(190,40,75)}" opacity=".5" stroke="${hsl(190,30,90)}" stroke-width="1"/><rect x="${f1(bx+16)}" y="94" width="16" height="10" fill="${hsl(h,10,30)}"/><path d="M${f1(bx+60)} 104 V74 M${f1(bx+54)} 80 H${f1(bx+66)}" stroke="#ccc" stroke-width="1.2"/><circle cx="${f1(bx+60)}" cy="72" r="2" fill="${hsl(0,90,60)}"/>`;
+    s+=`<rect x="${f1(bx+70)}" y="96" width="26" height="9" rx="3" fill="${hsl(0,0,70)}"/><circle cx="${f1(bx+76)}" cy="106" r="3.4" fill="#222"/><circle cx="${f1(bx+90)}" cy="106" r="3.4" fill="#222"/>`;
+    for(let i=0;i<4;i++)s+=`<ellipse cx="${f1(R()*200)}" cy="${f1(108+R()*18)}" rx="${f1(6+R()*8)}" ry="2.4" fill="${hsl(h,40,12)}" opacity=".6"/>`;
+    s+=`<ellipse cx="100" cy="100" rx="140" ry="12" fill="${hsl(h+10,60,60)}" opacity=".12" filter="url(#${ID('bs')})"/>`;
+  }else if(key==='jouet'){
+    s+=`<rect width="200" height="130" fill="${lg('bg',[[0,hsl(190,70,84)],[1,hsl(170,60,92)]])}"/>`;
+    for(let x=0;x<200;x+=16)s+=`<rect x="${x}" y="0" width="8" height="84" fill="#fff" opacity=".25"/>`;
+    s+=`<rect x="0" y="84" width="200" height="46" fill="${hsl(32,60,58)}"/>`;
+    for(let x=0;x<200;x+=30)s+=`<line x1="${x}" y1="84" x2="${x-10}" y2="130" stroke="${hsl(32,50,42)}" stroke-width=".8"/>`;
+    s+=`<circle cx="${f1(30+R()*140)}" cy="26" r="13" fill="${hsl(50,100,62)}"/>`;
+    for(let i=0;i<4;i++){const x=R()*190,y=10+R()*40;s+=`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="6" ry="7.5" fill="${hsl(R()*360,85,60)}"/><path d="M${f1(x)} ${f1(y+7.5)} q-3 8 0 16" stroke="#888" stroke-width=".7" fill="none"/>`}
+    s+=`<path d="M0 118 H200 M0 126 H200" stroke="#7a5a3a" stroke-width="1.4"/>`;for(let x=4;x<200;x+=12)s+=`<rect x="${x}" y="114" width="6" height="16" fill="#9a7a52" opacity=".6"/>`;
+    for(let i=0;i<7;i++){const x=R()*190,y=88+R()*18,w=14+R()*8,c=R()*360;s+=`<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(w)}" rx="2" fill="${hsl(c,80,60)}"/><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="3" fill="#fff" opacity=".35"/><text x="${f1(x+w/2)}" y="${f1(y+w*.72)}" font-size="${f1(w*.6)}" font-family="sans-serif" font-weight="800" fill="#fff" text-anchor="middle">${'ABCDEFGHJKLMNPRSTUVXZ'[Math.floor(R()*21)]}</text>`}
+    const tx=R()*100+10;s+=`<rect x="${f1(tx)}" y="62" width="40" height="16" rx="4" fill="${hsl(0,75,52)}"/><rect x="${f1(tx+24)}" y="52" width="14" height="14" rx="2" fill="${hsl(210,70,52)}"/><circle cx="${f1(tx+10)}" cy="80" r="5" fill="#333"/><circle cx="${f1(tx+30)}" cy="80" r="5" fill="#333"/><path d="M${f1(tx+8)} 52 q2 -8 6 -4" stroke="#aaa" stroke-width="2" fill="none"/>`;
   }else{
     s+=`<rect width="200" height="130" fill="${lg('bg',[[0,hsl(h+190,70,32)],[.5,hsl(h+190,75,16)],[1,hsl(h+190,80,7)]])}"/>`;
     for(let i=0;i<5;i++){const x=R()*200;s+=`<polygon points="${f1(x)},0 ${f1(x+14)},0 ${f1(x+50)},130 ${f1(x-16)},130" fill="#9fe8ff" opacity=".07"/>`}
@@ -940,6 +1022,12 @@ function ent2(x){
 const artSVG=c=>(ART_CACHE[c.id]||(ART_CACHE[c.id]=buildArt(c))).split('§').join('g'+(++UID)+'_');
 function glyph(k){
   if(String(k).startsWith('p_'))return `<rect x="-30" y="-34" width="40" height="56" rx="5" fill="none" stroke-width="3" transform="rotate(-12)"/><rect x="-8" y="-24" width="40" height="56" rx="5" stroke="none" transform="rotate(9)"/>`;
+  if(k==='cirque')return `<path d="M-32 18 V-2 L0 -30 L32 -2 V18Z" stroke="none"/><path d="M0 -30 V-38 M-14 18 Q0 -4 14 18" fill="none" stroke="#000" stroke-width="3" opacity=".45"/>`;
+  if(k==='labo')return `<path d="M-8 -34 H8 V-12 L28 24 Q32 32 24 32 H-24 Q-32 32 -28 24 L-8 -12Z" stroke="none"/><circle cx="-4" cy="16" r="4" fill="#000" opacity=".3" stroke="none"/><circle cx="8" cy="8" r="2.6" fill="#000" opacity=".3" stroke="none"/>`;
+  if(k==='fee')return `<path d="M-30 6 Q0 -40 30 6Z" stroke="none"/><rect x="-8" y="4" width="16" height="28" rx="4" stroke="none"/><circle cx="-10" cy="-8" r="4" fill="#000" opacity=".3" stroke="none"/><circle cx="8" cy="-14" r="3" fill="#000" opacity=".3" stroke="none"/>`;
+  if(k==='chevalier')return `<path d="M-26 -30 H26 V4 Q26 26 0 36 Q-26 26 -26 4Z" stroke="none"/><path d="M0 -30 V36 M-26 -6 H26" fill="none" stroke="#000" stroke-width="3" opacity=".4"/>`;
+  if(k==='mars')return `<circle r="20" stroke="none"/><ellipse rx="36" ry="9" fill="none" stroke-width="4" transform="rotate(-22)"/><circle cx="-6" cy="-5" r="4" fill="#000" opacity=".3" stroke="none"/>`;
+  if(k==='jouet')return `<rect x="-22" y="-22" width="44" height="44" rx="6" stroke="none"/><text y="14" font-size="38" font-weight="800" font-family="sans-serif" text-anchor="middle" fill="#000" opacity=".45" stroke="none">A</text>`;
   if(k==='hante')return `<path d="M-26 34 V-4 Q-26 -34 0 -34 Q26 -34 26 -4 V34 L16 26 L8 34 L0 26 L-8 34 L-16 26Z" stroke="none"/><circle cx="-9" cy="-6" r="5" fill="#000" stroke="none"/><circle cx="9" cy="-6" r="5" fill="#000" stroke="none"/>`;
   if(k==='bonbon')return `<circle r="17" stroke="none"/><path d="M-17 0 L-34 -13 V13Z M17 0 L34 -13 V13Z" stroke="none"/><path d="M-8 -12 Q4 -4 -2 12" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/>`;
   if(k==='pirate')return `<path d="M-30 14 H30 L22 30 H-22Z" stroke="none"/><path d="M0 14 V-34" fill="none" stroke-width="3"/><path d="M2 -32 Q26 -16 2 8Z M-2 -28 Q-20 -14 -2 6Z" stroke="none"/>`;
