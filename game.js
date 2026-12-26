@@ -352,6 +352,7 @@ function stepMarket(t,sales){
 }
 let lastMarketRender=0;
 function tick(){
+  wheelPay();
   const now=Date.now(),sales=[];let ch=false;
   if(state.free.d!==dayKey()){state.free.d=dayKey();if(state.free.n<1)state.free.n=1;ch=true}
   let behind=Math.floor((now-state.lastTick)/STEP);
@@ -1199,6 +1200,7 @@ function render(){
 const WHEEL_PRICE=100;
 const WHEEL=[[10,18],[25,14],[15,16],[50,8],[20,16],[100,4],[30,12],[75,5],[20,14],[300,1]];
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function wheelPay(){if(state.wheelPend&&!ui.wheelBusy){state.coins+=state.wheelPend;state.wheelPend=0;save(true)}}
 const wheelReady=()=>state.wheelDay!==dayKey();
 function untilMidnight(){const d=new Date();d.setHours(24,0,0,0);return d-Date.now()}
 function wheelSVG(){
@@ -8025,12 +8027,12 @@ const gameActions={
     let tot=WHEEL.reduce((a,w)=>a+w[1],0),x=Math.random()*tot,idx=0;
     for(let i=0;i<WHEEL.length;i++){x-=WHEEL[i][1];if(x<0){idx=i;break}}
     const A=360/WHEEL.length,rot=360*9-(idx*A+A/2)+(Math.random()-.5)*A*.7,win=WHEEL[idx][0];
-    if(free)state.wheelDay=dayKey();else state.coins-=WHEEL_PRICE;state.coins+=win;save(true);
+    if(free)state.wheelDay=dayKey();else state.coins-=WHEEL_PRICE;state.wheelPend=win;ui.wheelBusy=1;save(true);updateHud();
     ui.wheelRot=rot;ui.wheelWin=0;
     const el=document.getElementById('wheelrot'),b=document.getElementById('wbtn');
     if(b){b.disabled=true;b.textContent='La roue tourne…'}
     if(el){el.style.transform=`rotate(${rot}deg)`;el.animate([{transform:'rotate(0deg)'},{transform:`rotate(${rot}deg)`}],{duration:5500,easing:'cubic-bezier(.15,.65,.1,1)'});const pt=document.querySelector('.wptr');if(pt)pt.animate([{transform:'rotate(0)'},{transform:'rotate(-14deg)'},{transform:'rotate(0)'}],{duration:260,iterations:20,easing:'ease-in-out'})}
-    setTimeout(()=>{ui.wheelWin=win;updateHud();if(ui.tab==='bonus')render()},el?5700:0);
+    setTimeout(()=>{ui.wheelBusy=0;wheelPay();ui.wheelWin=win;updateHud();if(ui.tab==='bonus')render()},el?5700:0);
   },
   quit(){stopArcade();ui.game=null;render()},
   tosel(d,el){if(el)el.blur();const old=document.getElementById('acplay');if(!old||!ui.game){stopArcade();render();return}stopArcade();const tmp=document.createElement('div');tmp.innerHTML=arcadeView(ui.game);const nw=tmp.querySelector('#acplay');if(!nw){render();return}old.innerHTML=nw.innerHTML;if(ARCADE[ui.game])drawShipPreviews()},
