@@ -8326,6 +8326,16 @@ function applyRemote(r){
   state=Object.assign(fresh(),r);sanitize();ensureCote();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
   tick();dailyLogin();render();updateHud();
 }
+const uniqOf=o=>Object.keys((o&&o.cards)||{}).filter(k=>CARDS[k]&&o.cards[k]>0).length;
+/* Anti-perte : si l'autre sauvegarde avait plus de cartes différentes, on les récupère (max par carte). */
+function mergeLost(win,lose){
+  if(!lose||!win||uniqOf(lose)<=uniqOf(win))return false;
+  let ch=false;win.cards=win.cards||{};
+  for(const k of Object.keys(lose.cards||{}))if(CARDS[k]&&(lose.cards[k]||0)>(win.cards[k]||0)){win.cards[k]=lose.cards[k];ch=true}
+  if(ch){win.opened=Math.max(win.opened||0,lose.opened||0)}
+  return ch;
+}
+function applyMerge(r){const loc=state;applyRemote(r);if(mergeLost(state,loc))save(true)}
 async function cloudPull(){
   if(!sb||!cloudUser)return 'off';
   const {data,error}=await sb.from('saves').select('data,mt').eq('user_id',cloudUser.id).maybeSingle();
@@ -8337,9 +8347,10 @@ async function cloudPull(){
   if(linked&&linked!==cloudUser.id){applyRemote(r);setLink();return 'pulled'}
   if(linked!==cloudUser.id){
     if((+data.mt||0)===(state.mt||0)){setLink();return 'same'}
-    applyRemote(r);setLink();return 'pulled';
+    applyMerge(r);setLink();return 'pulled';
   }
-  if((+data.mt||0)>(state.mt||0)){applyRemote(r);return 'pulled'}
+  if((+data.mt||0)>(state.mt||0)){applyMerge(r);return 'pulled'}
+  if((+data.mt||0)<(state.mt||0)&&mergeLost(state,r)){save(true);return 'merged'}
   return 'same';
 }
 const LINKK='kartopia.cloud.link';
@@ -8370,9 +8381,12 @@ async function cloudSession(session){
   remoteRef=cloudAdapter();
   if(r==='foreign'){applyRemote({});toast('Nouveau compte : progression vierge','gold')}
   if(r==='none'||r==='pulled'||r==='same'||r==='foreign')setLink();
+  try{const b=JSON.parse(localStorage.getItem('kartopia.save.backup')||'null');if(b&&b.v===1&&mergeLost(state,b)){save(true);localStorage.removeItem('kartopia.save.backup');toast('Cartes restaurées depuis la sauvegarde de secours','gold')}}catch(e){}
+  if(r==='merged')toast('Cartes manquantes récupérées','gold');
   if(r==='pulled')toast('Sauvegarde du compte chargée','gold');
   else if(r==='error'){toast('Connexion au serveur impossible : sauvegarde en ligne en pause','')}
   else if(state.mt>0){remoteDirty=true;scheduleRemote()}
+  if(remoteDirty)scheduleRemote();
   acctBtn();
   syncBests();ensurePseudo();loadFriends(true);loadNotifs();
   if(!ui.game)render();
