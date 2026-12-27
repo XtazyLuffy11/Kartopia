@@ -1170,11 +1170,11 @@ function viewMarket(){
   return h;
 }
 function gnorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
-const GG=k=>k==='dice'?{name:'Dés maudits',short:'Lance les dés et trouve les bons symboles. Attention aux crânes !',a:'#ff7a59'}:ARCADE[k];
+const GG=k=>k==='dice'?{name:'Dés maudits',short:'Lance les dés et trouve les bons symboles. Attention aux crânes !',a:'#ff7a59'}:k==='piano'?PIANO_G:ARCADE[k];
 function gsort(a){return a.sort((x,y)=>GG(x).name.localeCompare(GG(y).name,'fr',{sensitivity:'base'}))}
 function gsClear(){const e=document.getElementById('gsearch');if(e)e.value=''}
 function searchView(q){const tk=gnorm(q).split(/\s+/).filter(Boolean);
-  const items=[{k:'dice',name:'Dés maudits',short:'Lance les dés et trouve les bons symboles. Attention aux crânes !',a:'#ff7a59'}].concat(Object.keys(ARCADE).map(k=>({k,name:ARCADE[k].name,short:ARCADE[k].short||'',a:ARCADE[k].a})));
+  const items=[{k:'dice',name:'Dés maudits',short:'Lance les dés et trouve les bons symboles. Attention aux crânes !',a:'#ff7a59'},{k:'piano',name:PIANO_G.name,short:PIANO_G.short,a:PIANO_G.a}].concat(Object.keys(ARCADE).map(k=>({k,name:ARCADE[k].name,short:ARCADE[k].short||'',a:ARCADE[k].a})));
   const H=items.map(g=>{const nm=gnorm(g.name),all=nm+' '+gnorm(g.short);return {g,s:tk.every(t=>nm.includes(t))?(nm.startsWith(tk[0])?3:2):tk.every(t=>all.includes(t))?1:0}}).filter(x=>x.s).sort((a,b)=>b.s-a.s||a.g.name.localeCompare(b.g.name,'fr',{sensitivity:'base'})),hit=H.some(x=>x.s>=2)?H.filter(x=>x.s>=2):H;
   return `<div class="stack"><p class="mut small" style="margin:0 0 4px">${hit.length?hit.length+(hit.length>1?' jeux trouvés':' jeu trouvé')+' pour « '+esc(q.trim())+' »':'Aucun jeu trouvé pour « '+esc(q.trim())+' ».'}</p>${hit.length?`<div class="packs gm">${hit.map(({g})=>`<article class="pk" style="--a:${g.a}"><div class="gico" aria-hidden="true">${icoOf(g.k)}</div><div><h3>${esc(g.name)}</h3><p>${esc(g.short)}</p></div><div class="btns"><button class="btn pri" data-act="sgame" data-g="${g.k}">Jouer</button></div></article>`).join('')}</div>`:''}</div>`}
 function render(){
@@ -1186,6 +1186,7 @@ function render(){
   const gq=((document.getElementById('gsearch')||{}).value||'').trim();
   v.innerHTML=gq?searchView(gq):ui.tab==='tcg'?viewTcg():ui.tab==='trade'?viewTrade():ui.tab==='shop'?viewShop():ui.tab==='col'?viewCol():ui.tab==='games'?viewGames():ui.tab==='words'?viewWords():ui.tab==='board'?viewBoard():ui.tab==='cards'?viewCards():ui.tab==='casino'?viewCasino():ui.tab==='farming'?viewFarming():ui.tab==='bonus'?wheelView():ui.tab==='rank'?viewRank():ui.tab==='friends'?viewFriends():viewMarket();
   if(!gq&&ui.tab==='games'&&ui.game==='dice')diceAnimate();
+  if(!gq&&pianoOn())pianoInit();else if(PA.ctx)pianoStop();
   if(!gq)gthApply();
   if(!gq)padApply();
   if(!gq&&(ui.tab==='games'||ui.tab==='words'||ui.tab==='board'||ui.tab==='cards'||ui.tab==='casino'||ui.tab==='farming')&&ARCADE[ui.game])drawShipPreviews();
@@ -6027,6 +6028,7 @@ const WORDS5='AIDER AIMER ALBUM ALLER AMOUR ANGLE ARBRE ARMEE AUTRE AVION BAGUE 
 const WORDS4=[...new Set(('AIDE AILE AIRE AMIE ANGE ARME AVIS BAIN BAIE BANC BEAU BETE BLEU BOIS BOUE BOUT BRAS BRUT CAFE CAGE CAMP CAPE CART CASE CHAT CHEF CIEL CLEF COIN COUP COUR CRAN CUBE CURE DAME DENT DIRE DONC DOUX DRAP DUNE ECHO ELAN FAIM FAUX FETE FILM FILS FINE FOIE FOIS FOND FORT FOUR GANT GARE GOUT GRIS GROS HAIE HAUT HIER IDEE IRIS JEUX JOIE JOUR JUPE LAIT LAME LENT LIEN LION LIRE LOUP LUNE MAIN MAIS MARE MERE MIEL MINE MODE MOIS MONT MORT MOTS MURS NAGE NOIR NOMS NORD NOTE NUIT OEUF ONDE OURS PAIN PAGE PARC PEAU PERE PIED PINS PION PIRE PLAN PLUS POIL PONT PORC PORT POSE PRES PUIS RANG REVE RIEN RIRE ROBE ROCK ROIS ROND ROSE ROUE RUES SAGE SALE SANG SEIN SENS SEUL SOIF SOIN SOIR SOUS TAXI TETE TOIT TOUR TOUS TRES TROU TUBE TUER VAIN VASE VENT VERS VERT VIDE VIVE VOIE VOIR VOIX VOLE VRAI YEUX ZERO ZONE'.split(' ')).concat(WORDLIST.map(x=>x.w).filter(w=>w.length===4)))].filter(w=>/^[A-Z]{4}$/.test(w)),WORDS6=[...new Set(('ANIMAL AUTOUR AVENIR BATEAU BONBON BOUCHE BOUGIE BUREAU CAMION CANARD CARTON CASQUE CERISE CHAISE CHEMIN CHEVAL CINEMA CITRON COMPTE COURIR DANGER DEHORS DEMAIN DESERT DESSIN DEVOIR DRAGON ECRIRE ENFANT ENTIER ESPACE ETOILE FERMER FIGURE FLEURS FORMER FRAISE GARCON GATEAU GENOUX GIRAFE GLACON GRANDE GUERRE INSECTE JARDIN JOUETS JUMEAU LEGUME LETTRE LIMITE MAISON MARCHE MIROIR MOMENT MONTRE MOTEUR NATION NATURE OISEAU ORANGE OUTILS PANIER PAPIER PARENT PATRON PAYSAN PENSER PETITE PIERRE PLANTE PLAINE POISON POULET PRIERE PROFIL PROJET PUBLIC QUARTZ RACINE RAISIN REGARD RENARD SAISON SALADE SAUVER SIGNAL SOLEIL SOURIS TAILLE TALENT TIMIDE TIROIR TOUCHE TRESOR TROUPE TUNNEL VALEUR VAPEUR VELOUR VERGER VESTE VOYAGE VOLEUR'.split(' ')).concat(WORDLIST.map(x=>x.w).filter(w=>w.length===6)))].filter(w=>/^[A-Z]{6}$/.test(w));
 function wDay(){const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
 function icoOf(k){
+  if(k==='piano'||k==='cat_music'){let w='',b='';for(let i=0;i<7;i++)w+=`<rect x="${4+i*8}" y="6" width="7" height="28" rx="1.5" fill="#f6f1dc" stroke="#3a3228"/>`;[0,1,3,4,5].forEach(i=>b+=`<rect x="${9.5+i*8}" y="6" width="5" height="17" rx="1" fill="#1c1814"/>`);return `<svg viewBox="0 0 60 40" width="100%" height="100%" shape-rendering="crispEdges"><rect x="1" y="2" width="58" height="36" rx="3" fill="#4a3a2a"/>${w}${b}</svg>`}
   if(k==='dice'&&ui.tab==='casino')k='dice2';
   const mixc=(h,t)=>{const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=t>0?255:0,a=Math.abs(t);r=Math.round(r+(f-r)*a);g=Math.round(g+(f-g)*a);b=Math.round(b+(f-b)*a);return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)};
   const mk=()=>{const cl=[];return {cl,R:(x,y,w,h,c)=>{for(let i=0;i<w;i++)for(let j=0;j<h;j++)cl.push([x+i,y+j,c])},P:(x,y,c)=>cl.push([x,y,c])}};
@@ -8012,11 +8014,13 @@ const GSUB=[
 ['Puzzles',['sudoku','slide','sok','link','pipe','lights','cats','mine'],'cat_puzzle'],
 ['Logique et réflexion',['lock','seq','riddle','memo'],'cat_logic'],
 ['Duels contre l’ordinateur',['navy','ttt','c4','dom'],'cat_duel'],
-['Adresse, rythme et chance',['riff','stp','chef','dice'],'cat_skill']];
+['Adresse, rythme et chance',['riff','stp','chef','dice'],'cat_skill'],
+['Musique',['piano'],'cat_music']];
 function viewGames(){
   if(ui.game==='dice')return diceView();
+  if(ui.game==='piano')return pianoView();
   if(ARCADE[ui.game])return arcadeView(ui.game);
-  const ids=gsort(Object.keys(ARCADE).filter(k=>ARCADE[k].cat!=='mots'&&ARCADE[k].cat!=='board'&&ARCADE[k].cat!=='cards'&&ARCADE[k].cat!=='casino'&&ARCADE[k].cat!=='farming').concat(['dice']));
+  const ids=gsort(Object.keys(ARCADE).filter(k=>ARCADE[k].cat!=='mots'&&ARCADE[k].cat!=='board'&&ARCADE[k].cat!=='cards'&&ARCADE[k].cat!=='casino'&&ARCADE[k].cat!=='farming').concat(['dice','piano']));
   const used=new Set(),sec=GSUB.map(([t,l,ik])=>{const a=ids.filter(k=>l.includes(k));a.forEach(k=>used.add(k));return[t,a,ik]}).filter(s=>s[1].length);
   const rest=ids.filter(k=>!used.has(k));if(rest.length)sec.push(['Autres jeux',rest,rest[0]]);
   const card=k=>`<article class="pk" style="--a:${GG(k).a}"><div class="gico" aria-hidden="true">${icoOf(k)}</div><div><h3>${GG(k).name}</h3><p>${GG(k).short}</p></div><div class="btns"><button class="btn pri" data-act="game" data-g="${k}">Jouer</button></div></article>`;
@@ -8024,6 +8028,91 @@ function viewGames(){
   if(sub)return `<div class="stack"><div class="gsubhd"><button class="btn" data-act="gsub" data-i="">← Tous les jeux</button><h2 class="gcat">${sub[0]} <span class="mut small">${sub[1].length}</span></h2></div><div class="packs gm">${sub[1].map(card).join('')}</div></div>`;
   return `<div class="stack"><div class="packs gm gcats">${[...sec.map(([t,a,ik],n)=>[t,`<article class="pk gcard" style="--a:${GG(a[0]).a}"><div class="gico" aria-hidden="true">${icoOf(ik)}</div><div><h3>${t}</h3><p>${a.length} jeux : ${a.slice(0,4).map(k=>GG(k).name).join(', ')}${a.length>4?'…':''}</p></div><div class="btns"><button class="btn pri" data-act="gsub" data-i="${n}">Voir les jeux</button></div></article>`]),...GEXTRA.map(([t,tab,cat,ik])=>{const a=gsort(Object.keys(ARCADE).filter(k=>ARCADE[k].cat===cat));return [t,`<article class="pk gcard" style="--a:${a.length?GG(a[0]).a:'#888'}"><div class="gico" aria-hidden="true">${icoOf(ik)}</div><div><h3>${t}</h3><p>${a.length} jeux : ${a.slice(0,4).map(k=>GG(k).name).join(', ')}${a.length>4?'…':''}</p></div><div class="btns"><button class="btn pri" data-act="gtab" data-t="${tab}">Voir les jeux</button></div></article>`]})].sort((x,y)=>x[0].localeCompare(y[0],'fr',{sensitivity:'base'})).map(x=>x[1]).join('')}<article class="pk soon"><div class="gico" aria-hidden="true">?</div><div><h3>Prochain jeu</h3><p>Dites-moi quel mini-jeu vous voulez ajouter ici.</p></div></article></div></div>`;
 }
+/* ===== Piano 88 touches (catégorie Musique) ===== */
+const PIANO_G={name:'Piano',short:'Un vrai clavier de 88 touches, noires et blanches, à jouer à la souris, au doigt ou au clavier.',a:'#e8c85a'};
+const PFR=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
+const pBlack=m=>[1,3,6,8,10].includes(m%12),pName=m=>PFR[m%12]+(Math.floor(m/12)-1);
+const PN_LO=21,PN_HI=108;
+const PN_ROW1='zsxdcvgbhnjm,l.;/',PN_ROW2='q2w3er5t6y7ui9o0p';
+const pnMap=()=>{const b=ui.pnBase==null?48:ui.pnBase,o={};[...PN_ROW1].forEach((k,i)=>o[k]=b+i);[...PN_ROW2].forEach((k,i)=>o[k]=b+12+i);return o};
+const PA={ctx:null,master:null,voices:new Map(),held:new Set(),sus:false,samples:[],ptr:new Map(),kd:new Map(),ready:false};
+function paCtx(){
+  if(!PA.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+    PA.ctx=new C();PA.master=PA.ctx.createGain();PA.master.gain.value=.9;
+    const cp=PA.ctx.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=4;PA.master.connect(cp);cp.connect(PA.ctx.destination);paLoad()}
+  if(PA.ctx.state==='suspended')PA.ctx.resume();return PA.ctx}
+function paLoad(){
+  if(PA.ready)return;PA.ready=true;
+  fetch('sons/piano/notes.json?v='+(window.KV||'')).then(r=>r.ok?r.json():[]).then(L=>{
+    (Array.isArray(L)?L:[]).forEach(f=>{const mt=/^([A-G])(s|#)?(-?\d)\.(mp3|ogg|wav)$/i.exec(String(f).split('/').pop());if(!mt)return;
+      const m=12*(+mt[3]+1)+({C:0,D:2,E:4,F:5,G:7,A:9,B:11})[mt[1].toUpperCase()]+(mt[2]?1:0);
+      fetch('sons/piano/'+f).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ko)=>PA.ctx.decodeAudioData(b,ok,ko))).then(buf=>{PA.samples.push({m,buf})}).catch(()=>{})})}).catch(()=>{})}
+function paSample(m){let best=null;for(const s of PA.samples)if(!best||Math.abs(s.m-m)<Math.abs(best.m-m))best=s;return best&&Math.abs(best.m-m)<=14?best:null}
+function paOn(m){
+  const c=paCtx();if(!c)return;
+  if(PA.voices.has(m))paRel(m,true);
+  const t=c.currentTime,f=440*Math.pow(2,(m-69)/12),out=c.createGain(),nodes=[],s=paSample(m);
+  out.connect(PA.master);
+  if(s){const src=c.createBufferSource();src.buffer=s.buf;src.playbackRate.value=Math.pow(2,(m-s.m)/12);out.gain.value=.9;src.connect(out);src.start(t);nodes.push(src)}
+  else{
+    const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(16000,f*12+1800);lp.connect(out);
+    out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(.2,t+.004);
+    const dur=Math.max(1.1,8-(m-21)*.07),B=.00025+Math.max(0,m-60)*.00002;
+    for(let n=1;n<=12;n++){const fn=f*n*Math.sqrt(1+B*n*n);if(fn>14000)break;
+      for(const dt of(n<4?[-1.3,1.3]:[0])){
+        const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=fn;o.detune.value=dt;
+        const a=(n<4?.5:1)/Math.pow(n,1.2)*(n===2?1.15:1);
+        g.gain.setValueAtTime(a,t);g.gain.exponentialRampToValueAtTime(.0004,t+dur/(1+(n-1)*.5));
+        o.connect(g);g.connect(lp);o.start(t);o.stop(t+dur+.3);nodes.push(o)}}
+    const nb=c.createBuffer(1,Math.floor(c.sampleRate*.035),c.sampleRate),d=nb.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
+    const ns=c.createBufferSource(),nf=c.createBiquadFilter(),ng=c.createGain();ns.buffer=nb;nf.type='bandpass';nf.frequency.value=Math.min(5000,f*3+400);nf.Q.value=.7;ng.gain.value=.5;
+    ns.connect(nf);nf.connect(ng);ng.connect(out);ns.start(t)}
+  PA.voices.set(m,{out,nodes});
+}
+function paRel(m,now){
+  const v=PA.voices.get(m);if(!v)return;PA.voices.delete(m);PA.held.delete(m);
+  const c=PA.ctx,t=c.currentTime,tc=now?.03:.18;
+  try{v.out.gain.setTargetAtTime(0,t,tc)}catch(e){}
+  v.nodes.forEach(n=>{try{n.stop(t+tc*8)}catch(e){}});
+  setTimeout(()=>{try{v.out.disconnect()}catch(e){}},tc*8000+200)}
+function paOff(m){if(!PA.voices.has(m))return;if(PA.sus)PA.held.add(m);else paRel(m)}
+function paSus(on){PA.sus=on;if(!on)[...PA.held].forEach(m=>paRel(m));const b=document.getElementById('pnsus');if(b){b.setAttribute('aria-pressed',String(on))}}
+function pianoMark(m,on){const e=document.querySelector('.pnkb [data-n="'+m+'"]');if(e)e.classList.toggle('on',on);if(on){const n=document.getElementById('pnnote');if(n)n.textContent=pName(m)}}
+function pianoStop(){if(!PA.ctx)return;[...PA.voices.keys()].forEach(m=>paRel(m,true));PA.ptr.clear();PA.kd.clear();PA.sus=false;PA.held.clear();document.querySelectorAll('.pnkb .on').forEach(e=>e.classList.remove('on'))}
+const pianoOn=()=>ui.game==='piano'&&ui.tab==='games';
+function pianoLabels(){
+  document.querySelectorAll('.pnkb .kh').forEach(e=>e.textContent='');
+  const mp=pnMap();Object.keys(mp).forEach(k=>{const e=document.querySelector('.pnkb [data-n="'+mp[k]+'"] .kh');if(e)e.textContent=k.toUpperCase()});
+  const b=document.getElementById('pnbase');if(b)b.textContent=pName(ui.pnBase==null?48:ui.pnBase)+' → '+pName((ui.pnBase==null?48:ui.pnBase)+28)}
+function pianoView(){
+  const wh=[],bl=[];let wi=0;
+  for(let m=PN_LO;m<=PN_HI;m++){
+    if(pBlack(m))bl.push(`<div class="pb" role="button" aria-label="${pName(m)}" data-n="${m}" style="left:calc(${wi}*var(--wk) - var(--bw)/2)"><i class="kh"></i></div>`);
+    else{wh.push(`<div class="pw" role="button" aria-label="${pName(m)}" data-n="${m}"><i class="kh"></i>${m%12===0?`<b class="kn">${pName(m)}</b>`:''}</div>`);wi++}}
+  return `<div class="stack"><div><button class="btn sm" data-act="gback">← Jeux</button></div><section class="panel pno"><h2>Piano</h2><p class="mut small" style="margin:0 0 12px">88 touches, du La0 au Do8. Clique ou touche les notes, glisse le doigt pour un glissando, ou joue avec le clavier de l’ordinateur (Espace = pédale).</p>
+  <div class="pnbar"><span class="pnn" id="pnnote" aria-live="polite">—</span><button class="btn sm" data-act="pnsc" data-d="-1" aria-label="Vers les graves">◀ Graves</button><button class="btn sm" data-act="pnsc" data-d="1" aria-label="Vers les aigus">Aigus ▶</button><button class="btn sm" id="pnsus" data-act="pnsus" aria-pressed="${PA.sus}">Pédale</button><span class="mut small">Touches du clavier :</span><button class="btn sm" data-act="pnoct" data-d="-12" aria-label="Octave plus grave">−</button><span class="small" id="pnbase"></span><button class="btn sm" data-act="pnoct" data-d="12" aria-label="Octave plus aiguë">+</button></div>
+  <div class="pnscroll" id="pnscroll"><div class="pnkb" id="pnkb">${wh.join('')}${bl.join('')}</div></div></section></div>`}
+function pianoInit(){
+  const sc=document.getElementById('pnscroll');if(!sc)return;
+  const wk=parseFloat(getComputedStyle(document.querySelector('.pno')).getPropertyValue('--wk'))||40;
+  sc.scrollLeft=ui.pnx!=null?ui.pnx:Math.max(0,22*wk-20);
+  pianoLabels()}
+(function(){
+  const keyOf=e=>{const t=e.target&&e.target.closest?e.target.closest('.pnkb [data-n]'):null;return t?+t.dataset.n:null};
+  document.addEventListener('pointerdown',e=>{if(!pianoOn())return;const m=keyOf(e);if(m==null)return;e.preventDefault();PA.ptr.set(e.pointerId,m);pianoMark(m,true);paOn(m)});
+  document.addEventListener('pointermove',e=>{if(!pianoOn()||!PA.ptr.has(e.pointerId))return;const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest?el.closest('.pnkb [data-n]'):null,m2=t?+t.dataset.n:null,m=PA.ptr.get(e.pointerId);
+    if(m2!=null&&m2!==m){pianoMark(m,false);paOff(m);PA.ptr.set(e.pointerId,m2);pianoMark(m2,true);paOn(m2)}});
+  const up=e=>{if(!PA.ptr.has(e.pointerId))return;const m=PA.ptr.get(e.pointerId);PA.ptr.delete(e.pointerId);pianoMark(m,false);paOff(m)};
+  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+  document.addEventListener('keydown',e=>{if(!pianoOn()||e.ctrlKey||e.metaKey||e.altKey)return;const tg=e.target;if(tg&&/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))return;
+    if(e.key===' '){e.preventDefault();if(!e.repeat)paSus(true);return}
+    const k=e.key.toLowerCase(),m=pnMap()[k];if(m==null)return;e.preventDefault();if(e.repeat||PA.kd.has(k))return;PA.kd.set(k,m);pianoMark(m,true);paOn(m)});
+  document.addEventListener('keyup',e=>{if(!PA.ctx)return;if(e.key===' '){paSus(false);return}const k=e.key.toLowerCase();if(!PA.kd.has(k))return;const m=PA.kd.get(k);PA.kd.delete(k);pianoMark(m,false);paOff(m)});
+  document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='pnscroll')ui.pnx=e.target.scrollLeft},true);
+  document.addEventListener('wheel',e=>{const sc=e.target&&e.target.closest?e.target.closest('#pnscroll'):null;if(sc&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){sc.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+  window.addEventListener('blur',()=>{if(PA.ctx)pianoStop()});
+})();
 function diceWin(g){g.goals=randGoals();g.dice=newDice().dice;g.rolls=0;g.danger=0;g.msg='Bravo ! Nouveaux objectifs : la partie continue tant que tu n’es pas à 5 dangers.'}
 const gameActions={
   stplv(d){state.stpLvl=+d.s;save(true);document.querySelectorAll('[data-act="stplv"]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===state.stpLvl)));document.querySelectorAll('.stpd').forEach(e=>{e.textContent=state.stpLvl?'Le compteur disparaît petit à petit, avant le temps demandé':'Tu vois le compteur tourner'})},
@@ -8075,7 +8164,10 @@ const gameActions={
   svpt(d){state.vpTh=+d.s;save(true);document.querySelectorAll('[data-act="svpt"]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===state.vpTh)))},
   mmute(d,el){if(el)el.blur();SFX.toggleMusicMute()},
   exit(d,el){if(el)el.blur();stopArcade();ui.game=null;render()},
-  gback(){stopArcade();ui.game=null;render()},
+  gback(){stopArcade();if(PA.ctx)pianoStop();ui.game=null;render()},
+  pnsc(d){const sc=document.getElementById('pnscroll');if(sc)sc.scrollBy({left:+d.d*420,behavior:'smooth'})},
+  pnsus(){paSus(!PA.sus)},
+  pnoct(d){const b=Math.min(72,Math.max(24,(ui.pnBase==null?48:ui.pnBase)+(+d.d)));ui.pnBase=b;pianoLabels()},
   arcstart(){invTest=0;gdTest=0;if(ui.game==='wordle'&&!state.wMode&&state.wordleDay===wDay()){const e=document.getElementById('wnote');if(e){e.textContent='Mot du jour déjà joué : reviens demain, ou passe en mode Jouer !';e.style.color='#ffe066'}return}startArcade(ui.game)},
   gardentest(){invTest=0;gdTest=1;startArcade('garden')},
   testboss(d){invTest=+d.w;startArcade('inv')},

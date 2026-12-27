@@ -649,3 +649,18 @@ h2,h3{margin:0}
 .packbox.mp .packimg{max-height:min(230px,34vh)}
 .sg.multi .reveal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:min(760px,100%);gap:clamp(6px,1.4vw,14px)}
 .sg.multi .slot{width:100%;animation-delay:calc(var(--i)*30ms)}
+
+/* Piano 88 touches */
+.pno{--wk:40px;--bw:24px;min-width:0;max-width:100%;overflow:hidden}
+.stack:has(>.pno),.stack>.pno{min-width:0}
+.pnbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 12px}
+.pnn{min-width:64px;font:800 20px var(--fd,inherit);color:var(--gold,#ffc233)}
+.pnscroll{overflow-x:auto;overflow-y:hidden;background:#17120e;border-radius:12px;padding:10px 10px 4px;-webkit-overflow-scrolling:touch}
+.pnkb{position:relative;display:flex;height:220px;width:calc(52*var(--wk));touch-action:none;user-select:none;-webkit-user-select:none}
+.pw{flex:0 0 var(--wk);box-sizing:border-box;height:100%;position:relative;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;padding-bottom:8px;border:1px solid #2b2620;border-top:0;border-radius:0 0 7px 7px;background:linear-gradient(#fffef9,#e8e4d4);color:#5b5446;font:600 11px var(--fm,monospace)}
+.pw.on{background:linear-gradient(#ffeeb5,#f2c54f);transform:translateY(1px)}
+.pb{position:absolute;top:0;z-index:2;width:var(--bw);height:62%;box-sizing:border-box;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;border-radius:0 0 5px 5px;background:linear-gradient(#3a342d,#0b0907);border:1px solid #000;color:#d8d0bc;font:600 10px var(--fm,monospace);box-shadow:0 3px 4px rgba(0,0,0,.5)}
+.pb.on{background:linear-gradient(#8b7440,#2b2314)}
+.kh{font-style:normal;opacity:.75}
+.kn{font-weight:800;color:#8a6a1a}
+@media(max-width:600px){.pno{--wk:34px;--bw:21px}.pnkb{height:190px}}
