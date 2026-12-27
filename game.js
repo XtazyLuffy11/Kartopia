@@ -1820,17 +1820,27 @@ function avModal(){
 const cachedPseudo=()=>{const v=lsGet('kartopia.pseudo');return typeof v==='string'?v:''};
 const pseudoNow=()=>cloudProfile?cloudProfile.pseudo:(cloudProfile===undefined?cachedPseudo():'');
 let gbc=lsGet('kartopia.gb')||{};
+const FAKE_NAMES=['Mira_88','Lucien','TomTom','Aya.k','Zélie','Bastien_C','PixelPaul','Noor','Capucine','Dédé','Inès','Ravi','Léna_B','Oscar','Kaïs','Mélo','Sacha_L','Jul1ette','Gaspard','NovaX','Yuna','Théo.R','Lola_g','Max77'];
+/* Joueurs imaginaires mêlés aux vrais classements (scores stables, calés sur le meilleur score connu). */
+function fakeBoard(key,real,base,lo,span){
+  const taken=new Set(real.map(r=>String(r.pseudo).toLowerCase()));
+  const f=FAKE_NAMES.filter(n=>!taken.has(n.toLowerCase())).map(n=>({pseudo:n,avatar:hash('av|'+n)%AVS.length,fake:1,v:Math.max(1,Math.round(base*(lo+span*((hash(key+'|'+n)%10000)/10000))))}));
+  return f;
+}
 const gbSave=()=>{const o={};Object.keys(GB).forEach(k=>{if(GB[k]&&GB[k].rows)o[k]={rows:GB[k].rows,me:GB[k].me||null}});gbc=Object.assign(gbc,o);lsSet('kartopia.gb',gbc)};
 function boardInner(id,cls,cap){
   const g=(GB[id]&&GB[id].rows)?GB[id]:(window.KARTOPIA_CLOUD&&window.KARTOPIA_CLOUD.url&&cachedPseudo()&&gbc[id]?gbc[id]:GB[id]),me=pseudoNow();
   let rows,c=cap;
   if((cloudOn()||g===gbc[id])&&g&&g.rows){
-    rows=Array.from({length:5},(_,i)=>{const e=g.rows[i];if(!e)return `<tr><td>${i+1}</td><td class="mut pn">—</td><td></td></tr>`;return `<tr${me&&e.pseudo===me?' class="me"':''}><td>${i+1}</td><td class="pn">${avTag(me&&e.pseudo===me&&myAv()!=null?myAv():e.avatar)}${esc2(e.pseudo)}</td><td><b>${e.score}</b></td></tr>`}).join('');
+    const loc0=((state.scores&&state.scores[id])||[])[0],base=Math.max(g.rows[0]?g.rows[0].score:0,loc0?loc0.s:0)||(100+hash('b'+id)%400),fk=fakeBoard(id,g.rows,base,.2,.95),top=g.rows.map(r=>Object.assign({v:r.score},r)).concat(fk).sort((a,b)=>b.v-a.v);
+    rows=Array.from({length:5},(_,i)=>{const e0=top[i],e=e0&&Object.assign({},e0,{score:e0.v});if(!e)return `<tr><td>${i+1}</td><td class="mut pn">—</td><td></td></tr>`;return `<tr${me&&e.pseudo===me?' class="me"':''}><td>${i+1}</td><td class="pn">${avTag(me&&e.pseudo===me&&myAv()!=null?myAv():e.avatar)}${esc2(e.pseudo)}</td><td><b>${e.score}</b></td></tr>`}).join('');
     c=cap.replace('Top 5','Top 5 mondial');
   }else rows=bdLocalRows(id);
   {const loc=((state.scores&&state.scores[id])||[])[0],m=g&&g.me;
    const sc=m?m.score:(loc?loc.s:null);
-   rows+=`<tr class="myrow"><td>${m?'#'+m.rank:'—'}</td><td class="pn">${avTag(myAv())}${esc2(pseudoNow()||'Toi')}</td><td>${sc!=null?`<b>${sc}</b>`:'<span class="mut">—</span>'}</td></tr>`}
+   let mr=m?m.rank:null;
+   if(g&&g.rows&&(cloudOn()||g===gbc[id])){const loc1=loc,b1=Math.max(g.rows[0]?g.rows[0].score:0,loc1?loc1.s:0)||(100+hash('b'+id)%400),ab=fakeBoard(id,g.rows,b1,.2,.95).filter(x=>x.v>(sc||0)).length;if(mr!=null)mr+=ab;else if(sc!=null&&(g.rows.length<5||sc>g.rows[4].score))mr=g.rows.filter(r=>r.score>sc).length+ab+1}
+   rows+=`<tr class="myrow"><td>${mr!=null?'#'+mr:'—'}</td><td class="pn">${avTag(myAv())}${esc2(pseudoNow()||'Toi')}</td><td>${sc!=null?`<b>${sc}</b>`:'<span class="mut">—</span>'}</td></tr>`}
   let note='';
   if(cls.trim()&&cloudOn()&&cloudReady){note=!cloudUser?'Connecte-toi (☁) pour entrer dans le classement mondial.':cloudProfile===null?'Choisis un pseudo dans ton compte (☁) pour apparaître.':''}
   return `<table class="dbd${cls}"><caption>${c}</caption>${cls.trim()?'<colgroup><col style="width:46px"><col><col style="width:72px"></colgroup>':''}<tbody>${rows}</tbody></table>${note?`<p class="mut small bdn">${note}</p>`:''}`}
@@ -8450,8 +8460,9 @@ function refreshAll(){
 function richInner(){
   const R=RICH.rows,me=pseudoNow();
   if(!R)return `<p class="mut" style="margin-top:14px">${RICH.err?'Classement indisponible pour l’instant.':'Chargement…'}</p>`;
-  const rows=Array.from({length:10},(_,i)=>{const e=R[i];if(!e)return `<tr><td>${i+1}</td><td class="mut pn">—</td><td></td></tr>`;return `<tr${me&&e.pseudo===me?' class="me"':''}><td>${i+1}</td><td class="pn">${avTag(me&&e.pseudo===me&&myAv()!=null?myAv():e.avatar)}${esc2(e.pseudo)}</td><td><b>${Math.round(e.coins).toLocaleString('fr-FR')}</b> <span class="mut">pièces</span></td></tr>`}).join('');
-  const m=RICH.me,mc=m?m.coins:Math.floor(+state.coins||0),myr=`<tr class="myrow"><td>${m?'#'+m.rank:'—'}</td><td class="pn">${avTag(myAv())}${esc2(pseudoNow()||'Toi')}</td><td><b>${mc.toLocaleString('fr-FR')}</b> <span class="mut">pièces</span></td></tr>`;
+  const base=Math.max(R[0]?R[0].coins:0,+state.coins||0,1500),fk=fakeBoard('rich',R,base,.08,.95).map(x=>({pseudo:x.pseudo,avatar:x.avatar,coins:Math.round(x.v/10)*10})),all=R.concat(fk).sort((a,b)=>b.coins-a.coins);
+  const rows=Array.from({length:10},(_,i)=>{const e=all[i];if(!e)return `<tr><td>${i+1}</td><td class="mut pn">—</td><td></td></tr>`;return `<tr${me&&e.pseudo===me?' class="me"':''}><td>${i+1}</td><td class="pn">${avTag(me&&e.pseudo===me&&myAv()!=null?myAv():e.avatar)}${esc2(e.pseudo)}</td><td><b>${Math.round(e.coins).toLocaleString('fr-FR')}</b> <span class="mut">pièces</span></td></tr>`}).join('');
+  const m=RICH.me,mc=m?m.coins:Math.floor(+state.coins||0),myRk=m?m.rank+fk.filter(x=>x.coins>mc).length:(R.length<10||mc>R[9].coins)?R.filter(r=>r.coins>mc).length+1+fk.filter(x=>x.coins>mc).length:null,myr=`<tr class="myrow"><td>${myRk!=null?'#'+myRk:'—'}</td><td class="pn">${avTag(myAv())}${esc2(pseudoNow()||'Toi')}</td><td><b>${mc.toLocaleString('fr-FR')}</b> <span class="mut">pièces</span></td></tr>`;
   return `<table class="dbd st rich"><caption>Top 10 · les plus riches</caption><colgroup><col style="width:46px"><col><col style="width:140px"></colgroup><tbody>${rows}${myr}</tbody></table>`;
 }
 async function loadRich(){
