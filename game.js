@@ -1120,7 +1120,7 @@ function viewShop(){
   let h='<div class="stack"><div class="packs">';
   for(const s of SETS){
     const own=ownedIn(s),p=own/s.total*100;
-    h+=`<article class="pk" style="--a:${s.a}"><div class="pkart">${packVisual(s)}</div><div><h3>${esc(s.name)}</h3><p>${esc(s.tag)}</p></div><div class="pm"><div class="meta"><span>${own}/${s.total} cartes</span><span>${Math.round(p)} %</span></div><div class="bar"><i style="width:${p}%"></i></div></div><div class="btns">${state.free.n>0?`<button class="btn free" data-act="open" data-set="${s.key}" data-free="1">Booster offert <span class="mono">×${state.free.n}</span></button>`:''}<button class="btn pri" data-act="open" data-set="${s.key}"${state.coins<PACK?' disabled':''}>Acheter · ${PACK} <i class="coin"></i></button></div><div class="btns"><button class="btn sm" data-act="setdet" data-set="${s.key}">Détail</button></div></article>`;
+    h+=`<article class="pk" style="--a:${s.a}"><div class="pkart">${packVisual(s)}</div><div><h3>${esc(s.name)}</h3><p>${esc(s.tag)}</p></div><div class="pm"><div class="meta"><span>${own}/${s.total} cartes</span><span>${Math.round(p)} %</span></div><div class="bar"><i style="width:${p}%"></i></div></div><div class="btns">${state.free.n>0?`<button class="btn free" data-act="open" data-set="${s.key}" data-free="1">Booster offert <span class="mono">×${state.free.n}</span></button>`:''}<div class="chips" role="group" aria-label="Quantité" style="margin:0 0 6px">${[1,3,5].map(n=>`<button class="chip" data-act="packn" data-n="${n}" aria-pressed="${(ui.packN||1)===n}">×${n}</button>`).join('')}</div><button class="btn pri" data-act="open" data-set="${s.key}" data-n="${ui.packN||1}"${state.coins<PACK*(ui.packN||1)?' disabled':''}>Acheter${(ui.packN||1)>1?' ×'+(ui.packN||1):''} · ${PACK*(ui.packN||1)} <i class="coin"></i></button></div><div class="btns"><button class="btn sm" data-act="setdet" data-set="${s.key}">Détail</button></div></article>`;
   }
   h+='</div>'+ratesPanel();
   h+=`<section class="panel"><div class="stats"><div><b>${fmt(state.opened)}</b><span>boosters ouverts</span></div><div><b>${uniqueOwned()}/${ALLIDS.length}</b><span>cartes différentes</span></div><div><b>${fmt(state.sold)}</b><span>ventes au marché</span></div><div><b>${fmt(state.earned)}</b><span>pièces gagnées en ventes</span></div></div></section></div>`;
@@ -8116,19 +8116,24 @@ const gameActions={
 /* ---------- Ouverture de booster ---------- */
 const stage=$('#stage'),modal=$('#modal');
 let SG=null;
-function openPack(key,free){
-  const s=SET[key];
+function stageMarkup(s){return `<button class="x" data-act="stageclose" aria-label="Fermer">✕</button><div class="sg"><div class="packbox" data-act="tear" role="button" tabindex="0" aria-label="Déchirer le booster ${esc(s.name)}">${packVisual(s)}</div><p class="hint" id="hint">Touchez le booster pour le déchirer</p><div class="reveal" id="reveal" hidden></div><div class="sbar" id="sbar" hidden></div></div>`}
+function openPack(key,free,n){
+  const s=SET[key];n=free?1:Math.max(1,Math.min(5,+n||1));
   if(free){if(state.free.n<=0)return;state.free.n--}
-  else{if(state.coins<PACK){toast('Pas assez de pièces pour ce booster.');return}state.coins-=PACK}
-  const got={},pulls=drawBooster(s).map(c=>{const isNew=!have(c.id)&&!got[c.id];got[c.id]=1;return{c,isNew}});
-  pulls.sort((a,b)=>ORDER.indexOf(a.c.r)-ORDER.indexOf(b.c.r)||a.c.i-b.c.i);
-  for(const p of pulls){state.cards[p.c.id]=qty(p.c.id)+1;if(p.isNew)state.isNew[p.c.id]=1}
-  state.opened++;
+  else{if(state.coins<PACK*n){toast(n>1?'Pas assez de pièces pour ces boosters.':'Pas assez de pièces pour ce booster.');return}state.coins-=PACK*n}
+  const packs=[];
+  for(let k=0;k<n;k++){
+    const got={},pulls=drawBooster(s).map(c=>{const isNew=!have(c.id)&&!got[c.id];got[c.id]=1;return{c,isNew}});
+    pulls.sort((a,b)=>ORDER.indexOf(a.c.r)-ORDER.indexOf(b.c.r)||a.c.i-b.c.i);
+    for(const p of pulls){state.cards[p.c.id]=qty(p.c.id)+1;if(p.isNew)state.isNew[p.c.id]=1}
+    packs.push(pulls);
+  }
+  state.opened+=n;
   const msgs=checkSets();
   save(true);updateHud();
-  SG={s,pulls,revealed:0,msgs,torn:false};
+  SG={s,pulls:packs[0],packs,pi:0,revealed:0,msgs,torn:false};
   stage.style.setProperty('--a',s.a);stage.classList.remove('flash');stage.hidden=false;document.documentElement.style.overflow='hidden';
-  stage.innerHTML=`<button class="x" data-act="stageclose" aria-label="Fermer">✕</button><div class="sg"><div class="packbox" data-act="tear" role="button" tabindex="0" aria-label="Déchirer le booster ${esc(s.name)}">${packVisual(s)}</div><p class="hint" id="hint">Touchez le booster pour le déchirer</p><div class="reveal" id="reveal" hidden></div><div class="sbar" id="sbar" hidden></div></div>`;
+  stage.innerHTML=stageMarkup(s);
   stage.querySelector('.packbox').focus();
 }
 function deal(sg){
@@ -8156,10 +8161,11 @@ function flipCard(i){
   if(sg.revealed===sg.pulls.length)finishStage(sg);
 }
 function finishStage(sg){
-  const newN=sg.pulls.filter(p=>p.isNew).length,val=sg.pulls.reduce((a,p)=>a+value(p.c.id),0);
-  const canFree=state.free.n>0,canPay=state.coins>=PACK;
+  const cnt=(sg.packs||[0]).length,more=sg.packs&&sg.pi<cnt-1,allP=(sg.packs&&!more&&cnt>1)?[].concat(...sg.packs):sg.pulls;
+  const newN=allP.filter(p=>p.isNew).length,val=allP.reduce((a,p)=>a+value(p.c.id),0);
+  const canFree=state.free.n>0,canPay=state.coins>=PACK*cnt;
   $('#hint').hidden=true;
-  $('#sbar').innerHTML=`<div class="sum"><b>${newN?`${newN} nouvelle${newN>1?'s':''} carte${newN>1?'s':''}`:'Aucune nouvelle carte'}</b><span class="mut">Valeur du booster ≈ ${fmt(val)} <i class="coin"></i></span>${sg.msgs.map(m=>`<span class="gold">${esc(m)}</span>`).join('')}</div><div class="sbtns">${canFree?`<button class="btn free" data-act="again" data-set="${sg.s.key}" data-free="1">Un autre, offert ×${state.free.n}</button>`:canPay?`<button class="btn pri" data-act="again" data-set="${sg.s.key}">Un autre · ${PACK} <i class="coin"></i></button>`:''}<button class="btn" data-act="tocol">Voir la collection</button><button class="btn" data-act="stageclose">Fermer</button></div>`;
+  $('#sbar').innerHTML=`<div class="sum"><b>${newN?`${newN} nouvelle${newN>1?'s':''} carte${newN>1?'s':''}`:'Aucune nouvelle carte'}</b><span class="mut">${cnt>1?(more?`Booster ${sg.pi+1}/${cnt} · `:`${cnt} boosters · `):''}Valeur ${cnt>1&&!more?'totale':'du booster'} ≈ ${fmt(val)} <i class="coin"></i></span>${sg.msgs.map(m=>`<span class="gold">${esc(m)}</span>`).join('')}</div><div class="sbtns">${more?`<button class="btn pri" data-act="nextpack">Booster suivant (${sg.pi+2}/${cnt})</button>`:''}${more?'':canFree?`<button class="btn free" data-act="again" data-set="${sg.s.key}" data-free="1">Un autre, offert ×${state.free.n}</button>`:canPay?`<button class="btn pri" data-act="again" data-set="${sg.s.key}" data-n="${cnt}">${cnt>1?'Encore ×'+cnt:'Un autre'} · ${PACK*cnt} <i class="coin"></i></button>`:''}<button class="btn" data-act="tocol">Voir la collection</button><button class="btn" data-act="stageclose">Fermer</button></div>`;
 }
 function closeStage(){
   if(!SG)return;
@@ -8221,7 +8227,7 @@ function armed(el,label,fn){
 }
 const actions={
   tab(d){gsClear();ui._keep=null;ui.tab=d.t;if(d.t==='games')ui.sub=null;if(d.t==='bonus'||d.t==='rank'||d.t==='friends'||d.t==='tcg'||d.t==='trade'||d.t==='shop'||d.t==='col'||d.t==='market'){stopArcade();ui.game=null;ui._g=null}if(d.t==='games'||d.t==='words'||d.t==='board'||d.t==='cards'||d.t==='casino'||d.t==='farming')ui.game=null;if(d.t==='bonus'){ui.wheelRot=0;ui.wheelWin=0}render()},
-  open(d){openPack(d.set,d.free==='1')},
+  open(d){openPack(d.set,d.free==='1',+d.n||1)},
   tear(){
     const sg=SG;if(!sg||sg.torn)return;sg.torn=true;
     stage.querySelector('.packbox').classList.add('tearing');$('#hint').hidden=true;
@@ -8241,7 +8247,13 @@ const actions={
     next();
   },
   stageclose(){closeStage()},
-  again(d){closeStage();openPack(d.set,d.free==='1')},
+  again(d){closeStage();openPack(d.set,d.free==='1',+d.n||1)},
+  packn(d){ui.packN=+d.n;render()},
+  nextpack(){
+    const sg=SG;if(!sg||!sg.packs||sg.pi>=sg.packs.length-1)return;
+    sg.pi++;sg.pulls=sg.packs[sg.pi];sg.revealed=0;sg.torn=false;
+    stage.classList.remove('flash');stage.innerHTML=stageMarkup(sg.s);stage.querySelector('.packbox').focus();
+  },
   tocol(){closeStage();ui.tab='col';render()},
   colmore(){ui.colN=(ui.colN||48)+96;render()},
   f(d,el){ui[d.k]=d.v;if(d.k==='setF'||d.k==='stF'||d.k==='rarF')ui.colN=48;render();const n=document.querySelector(`[data-act="f"][data-k="${d.k}"][data-v="${d.v}"]`);if(n)n.focus()},
