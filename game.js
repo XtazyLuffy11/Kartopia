@@ -288,7 +288,7 @@ ensureCote();
 const CARDS_ON=false;
 const ui={tab:CARDS_ON?'shop':'games',setF:'all',stF:'all',rarF:'all'};
 try{const u=JSON.parse(localStorage.getItem('kartopia.ui')||'null');
-  if(u&&(CARDS_ON?['shop','col','games','board','cards','casino','farming','words','bonus','market','rank','friends','tcg','trade']:['games','board','cards','casino','farming','words','bonus','rank','friends','tcg','trade']).includes(u.tab)){ui.tab=u.tab;if(['shop','col'].includes(u.ts))ui.ts=u.ts;if(['trade','market','orders'].includes(u.ms))ui.ms=u.ms;if(Number.isInteger(u.sub)&&u.sub>=0&&u.sub<40)ui.sub=u.sub;if(Array.isArray(u.sf)){const sf=u.sf.map(x=>typeof x==='string'&&x.length<12?x:'all');ui.setF=sf[0]||'all';ui.stF=sf[1]||'all';ui.rarF=sf[2]||'all'}if(['market','orders'].includes(u.ts)){ui.tab='trade';ui.ms=u.ts}if((u.tab==='games'||u.tab==='words'||u.tab==='board'||u.tab==='cards'||u.tab==='casino')&&['dice','inv','snake','brick','pong','glide','rocks','blocks','cross','maze','memo','mine','c4','ttt','hang','mole','run','shoot','sok','bomb','def','pin','orb','pipe','chef','navy','cword','arrow','wsearch','garden','sudoku','lock','checkers','chess','wordle','anag','cryp','slide','lights','cats','mahj','soli','war','slots','roul','bj','hilo','vpok','keno','grat','dice','riff','plko','horse','coin','crash','bingo','wheel','pusher','claw'].includes(u.game))ui.game=u.game;else if(typeof u.game==='string'&&/^[a-z0-9]{2,12}$/.test(u.game))ui._g=u.game}}catch(e){}
+  if(u&&(CARDS_ON?['shop','col','games','board','cards','casino','farming','words','bonus','market','rank','friends','tcg','trade']:['games','board','cards','casino','farming','words','bonus','rank','friends','tcg','trade']).includes(u.tab)){ui.tab=u.tab;if(['shop','col'].includes(u.ts))ui.ts=u.ts;if(['trade','market','orders','offers'].includes(u.ms))ui.ms=u.ms;if(Number.isInteger(u.sub)&&u.sub>=0&&u.sub<40)ui.sub=u.sub;if(Array.isArray(u.sf)){const sf=u.sf.map(x=>typeof x==='string'&&x.length<12?x:'all');ui.setF=sf[0]||'all';ui.stF=sf[1]||'all';ui.rarF=sf[2]||'all'}if(['market','orders'].includes(u.ts)){ui.tab='trade';ui.ms=u.ts}if((u.tab==='games'||u.tab==='words'||u.tab==='board'||u.tab==='cards'||u.tab==='casino')&&['dice','inv','snake','brick','pong','glide','rocks','blocks','cross','maze','memo','mine','c4','ttt','hang','mole','run','shoot','sok','bomb','def','pin','orb','pipe','chef','navy','cword','arrow','wsearch','garden','sudoku','lock','checkers','chess','wordle','anag','cryp','slide','lights','cats','mahj','soli','war','slots','roul','bj','hilo','vpok','keno','grat','dice','riff','plko','horse','coin','crash','bingo','wheel','pusher','claw'].includes(u.game))ui.game=u.game;else if(typeof u.game==='string'&&/^[a-z0-9]{2,12}$/.test(u.game))ui._g=u.game}}catch(e){}
 const qty=id=>state.cards[id]||0;
 const listedOf=id=>state.listings.reduce((a,l)=>a+(l.cardId===id?1:0),0);
 const have=id=>qty(id)>0||listedOf(id)>0;
@@ -8500,7 +8500,7 @@ function viewRank(){
 const MK={rows:null,busy:false,t:0,err:'',q:'',r:'all',miss:false,sort:'new',bz:false,lz:false};
 const TRD={rows:null,busy:false,t:0,err:'',draft:null,first:true,seenIn:[],bz:false};
 const TS=[['shop','Boutique'],['col','Collection']];
-const MS=[['trade','Échanges'],['market','Marché'],['orders','Demandes']];
+const MS=[['trade','Échanges'],['market','Marché'],['orders','Demandes'],['offers','Offres']];
 const setupErr=e=>/function|schema cache|find|relation|does not exist/i.test(String(e&&e.message||''))?'setup':'net';
 const mkReason=m=>{m=String(m||'');return /gone/.test(m)?'Cette carte vient d’être vendue ou retirée.':/own/.test(m)?'C’est ta propre annonce.':/too_many/.test(m)?'Trop d’annonces ou de propositions en cours.':/no_profile|not_auth/.test(m)?'Connecte-toi avec un pseudo.':/not_friends/.test(m)?'Vous n’êtes plus amis.':/function|schema cache|find/i.test(m)?'Le serveur n’est pas prêt (script cartes.sql à lancer dans Supabase).':'Une erreur est survenue, réessaie.'};
 function needLogin(what){return `<section class="panel"><h2>${what}</h2><p class="mut" style="margin:6px 0 12px">${!cloudUser?'Connecte-toi (☁ en haut à droite) pour utiliser '+what.toLowerCase()+'.':'Choisis d’abord un pseudo pour utiliser '+what.toLowerCase()+'.'}</p><div class="btns row"><button class="btn pri" data-act="${!cloudUser?'acct':'acps'}">${!cloudUser?'Se connecter':'Choisir un pseudo'}</button></div></section>`}
@@ -8650,7 +8650,7 @@ function trInner(){
 function viewTrade(){
   const ms=MS.some(m=>m[0]===ui.ms)?ui.ms:'trade';
   const nav=`<div class="chips tcgnav">${MS.map(([k,t])=>`<button class="chip" data-act="ms" data-k="${k}" aria-pressed="${ms===k}">${t}</button>`).join('')}</div>`;
-  const body=ms==='orders'?viewOrders():ms==='market'?viewMkt():viewTradeBody();
+  const body=ms==='orders'?viewOrders():ms==='offers'?viewOffers():ms==='market'?viewMkt():viewTradeBody();
   return `<div class="stack">${nav}${body}</div>`;
 }
 function viewTradeBody(){
@@ -8699,6 +8699,16 @@ const trActions={
   ts(d){ui.ts=d.k;render()},
   ms(d){ui.ms=d.k;render()},
   ordrefresh(){render()},
+  offrm(d){state.offers=(state.offers||[]).filter(x=>x.k!==d.k);save(false);render()},
+  offbuy(d){
+    const o=(state.offers||[]).find(x=>x.k===d.k);if(!o||o.at>Date.now())return;
+    if(state.coins<o.price){toast('Pas assez de pièces.');return}
+    state.coins-=o.price;if(!have(o.id))state.isNew[o.id]=1;state.cards[o.id]=qty(o.id)+1;
+    state.offers=state.offers.filter(x=>x.k!==o.k);
+    const msgs=checkSets();save(true);updateHud();
+    msgs.forEach(m=>toast(esc(m),'gold'));
+    render();
+  },
   ordrm(d){state.orders=(state.orders||[]).filter(x=>x.k!==d.k);save(false);render()},
   ordsell(d,el){
     const o=(state.orders||[]).find(x=>x.k===d.k);if(!o||o.at>Date.now())return;
@@ -8797,6 +8807,34 @@ function ordersEnsure(){
   }
   if(ch)save(false);
 }
+/* ---------- Offres : des vendeurs fictifs proposent des cartes ---------- */
+const OFF_MAX=12;
+function offersEnsure(){
+  const now=Date.now();let ch=false;
+  const before=(state.offers||[]).length;
+  state.offers=(state.offers||[]).filter(o=>o&&o.exp>now&&CARDS[o.id]);
+  if(state.offers.length!==before)ch=true;
+  const init=state.offers.length===0;
+  while(state.offers.length<OFF_MAX){
+    const miss=ALLIDS.filter(id=>qty(id)<1),used=state.offers.map(o=>o.id),x=Math.random();
+    let id,t=0;
+    do{id=miss.length&&x<.6?ordPick(miss):ordPick(ALLIDS);t++}while(used.includes(id)&&t<30);
+    if(used.includes(id))break;
+    const at=init&&state.offers.length<7?now:now+(1+Math.random()*12)*60000;
+    state.offers.push({k:Math.random().toString(36).slice(2,9),seller:ordPick(BUYERS),id,price:Math.max(2,Math.round(value(id)*(1.3+Math.random()*.4))),at,exp:at+(2+Math.random()*10)*3600000});
+    ch=true;
+  }
+  if(ch)save(false);
+}
+function viewOffers(){
+  offersEnsure();
+  const now=Date.now(),vis=state.offers.filter(o=>o.at<=now).sort((a,b)=>RAR[CARDS[b.id].r].base-RAR[CARDS[a.id].r].base||a.price-b.price),wait=state.offers.filter(o=>o.at>now).length;
+  let h=`<section class="panel"><div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between"><div><h2>Offres</h2><div class="mut small">Des joueurs vendent des cartes. Plus chères que la cote, mais tu peux compléter ta collection tout de suite. De nouvelles offres arrivent régulièrement.</div></div><button class="btn sm" data-act="ordrefresh">Actualiser</button></div>`;
+  h+=vis.length?`<div class="stall" style="margin-top:12px">${vis.map(o=>{const c=CARDS[o.id],q=qty(o.id),left=Math.max(1,Math.round((o.exp-now)/3600000)),can=state.coins>=o.price;
+    return `<div class="lst"><div class="cw">${cardHTML(c,{})}</div><div class="lbody"><b>${esc(c.name)}</b><div class="mut small">${RAR[c.r].name} · vendue par ${esc(o.seller)}</div><div class="prow"><span class="mono" style="font-size:18px">${fmt(o.price)}</span><i class="coin"></i></div><div class="mut small">Cote ${fmt(value(o.id))} · ${q?`Tu en as <b>${q}</b>`:'<b class="up">Te manque</b>'} · encore ≈ ${left} h</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm pri" data-act="offbuy" data-k="${o.k}"${can?'':' disabled'}>${can?'Acheter':'Pas assez'}</button><button class="btn sm" data-act="offrm" data-k="${o.k}">Supprimer</button></div></div></div>`}).join('')}</div>`:'<div class="mut small" style="margin-top:10px">Aucune offre pour le moment, reviens dans quelques minutes.</div>';
+  if(wait)h+=`<div class="mut small" style="margin-top:10px">${wait} nouvelle${wait>1?'s':''} offre${wait>1?'s':''} en route…</div>`;
+  return h+'</section>';
+}
 function viewOrders(){
   ordersEnsure();
   const now=Date.now(),vis=state.orders.filter(o=>o.at<=now).sort((a,b)=>b.price-a.price),wait=state.orders.filter(o=>o.at>now).length;
@@ -8807,10 +8845,10 @@ function viewOrders(){
   return h+'</section>';
 }
 setInterval(()=>{
-  if(document.visibilityState!=='visible'||ui.tab!=='trade'||ui.ms!=='orders'||SG||!modal.hidden||editing())return;
+  if(document.visibilityState!=='visible'||ui.tab!=='trade'||(ui.ms!=='orders'&&ui.ms!=='offers')||SG||!modal.hidden||editing())return;
   if(document.querySelector('[data-act=ordsell][data-armed]'))return;
   const now=Date.now(),os=state.orders||[];
-  if(os.some(o=>o.exp<=now)||os.some(o=>o.at>now-12000&&o.at<=now)||os.length<ORD_MAX)render();
+  const of=state.offers||[],pool=ui.ms==='offers'?of:os;if(pool.some(o=>o.exp<=now)||pool.some(o=>o.at>now-12000&&o.at<=now)||pool.length<(ui.ms==='offers'?OFF_MAX:ORD_MAX))render();
 },8000);
 function viewTcg(){
   if(!ui.ts||!TS.some(t=>t[0]===ui.ts))ui.ts='shop';
