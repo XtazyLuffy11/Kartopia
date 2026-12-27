@@ -1823,6 +1823,7 @@ let gbc=lsGet('kartopia.gb')||{};
 const FAKE_NAMES=['Mira_88','Lucien','TomTom','Aya.k','Zélie','Bastien_C','PixelPaul','Noor','Capucine','Dédé','Inès','Ravi','Léna_B','Oscar','Kaïs','Mélo','Sacha_L','Jul1ette','Gaspard','NovaX','Yuna','Théo.R','Lola_g','Max77'];
 /* Joueurs imaginaires mêlés aux vrais classements (scores stables, calés sur le meilleur score connu). */
 function fakeBoard(key,real,base,lo,span){
+  return []; // classements identiques pour tous : joueurs réels uniquement
   const taken=new Set(real.map(r=>String(r.pseudo).toLowerCase()));
   const f=FAKE_NAMES.filter(n=>!taken.has(n.toLowerCase())).map(n=>({pseudo:n,avatar:hash('av|'+n)%AVS.length,fake:1,v:Math.max(1,Math.round(base*(lo+span*Math.pow((hash(key+'|'+n)%10000)/10000,2))))}));
   return f;
