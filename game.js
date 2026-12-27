@@ -8671,6 +8671,7 @@ async function tdFc(){
 const trActions={
   ts(d){ui.ts=d.k;render()},
   ordrefresh(){render()},
+  ordrm(d){state.orders=(state.orders||[]).filter(x=>x.k!==d.k);save(false);render()},
   ordsell(d,el){
     const o=(state.orders||[]).find(x=>x.k===d.k);if(!o||o.at>Date.now())return;
     const go=()=>{
@@ -8774,7 +8775,7 @@ function viewOrders(){
   const now=Date.now(),vis=state.orders.filter(o=>o.at<=now).sort((a,b)=>b.price-a.price),wait=state.orders.filter(o=>o.at>now).length;
   let h=`<section class="panel"><div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between"><div><h2>Demandes</h2><div class="mut small">Des joueurs cherchent des cartes précises et te les achètent au-dessus de la cote, sans taxe. De nouvelles demandes arrivent régulièrement.</div></div><button class="btn sm" data-act="ordrefresh">Actualiser</button></div>`;
   h+=vis.length?`<div class="stall" style="margin-top:12px">${vis.map(o=>{const c=CARDS[o.id],q=qty(o.id),left=Math.max(1,Math.round((o.exp-now)/3600000));
-    return `<div class="lst"><div class="cw">${cardHTML(c,{})}</div><div class="lbody"><b>${esc(c.name)}</b><div class="mut small">${RAR[c.r].name} · ${esc(o.buyer)} la cherche</div><div class="prow"><span class="mono" style="font-size:18px">${fmt(o.price)}</span><i class="coin"></i></div><div class="mut small">Cote ${fmt(value(o.id))} · ${q?`Tu en as <b>${q}</b>${q===1?' (dernier exemplaire)':''}`:'Tu ne l’as pas'} · encore ≈ ${left} h</div><div><button class="btn sm pri" data-act="ordsell" data-k="${o.k}"${q?'':' disabled'}>Vendre</button></div></div></div>`}).join('')}</div>`:'<div class="mut small" style="margin-top:10px">Aucune demande pour le moment, reviens dans quelques minutes.</div>';
+    return `<div class="lst"><div class="cw">${cardHTML(c,{})}</div><div class="lbody"><b>${esc(c.name)}</b><div class="mut small">${RAR[c.r].name} · ${esc(o.buyer)} la cherche</div><div class="prow"><span class="mono" style="font-size:18px">${fmt(o.price)}</span><i class="coin"></i></div><div class="mut small">Cote ${fmt(value(o.id))} · ${q?`Tu en as <b>${q}</b>${q===1?' (dernier exemplaire)':''}`:'Tu ne l’as pas'} · encore ≈ ${left} h</div><div><button class="btn sm pri" data-act="ordsell" data-k="${o.k}"${q?'':' disabled'}>Vendre</button><button class="btn sm" data-act="ordrm" data-k="${o.k}">Supprimer</button></div></div></div>`}).join('')}</div>`:'<div class="mut small" style="margin-top:10px">Aucune demande pour le moment, reviens dans quelques minutes.</div>';
   if(wait)h+=`<div class="mut small" style="margin-top:10px">${wait} nouvelle${wait>1?'s':''} demande${wait>1?'s':''} en route…</div>`;
   return h+'</section>';
 }
