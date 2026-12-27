@@ -288,7 +288,7 @@ ensureCote();
 const CARDS_ON=false;
 const ui={tab:CARDS_ON?'shop':'games',setF:'all',stF:'all',rarF:'all'};
 try{const u=JSON.parse(localStorage.getItem('kartopia.ui')||'null');
-  if(u&&(CARDS_ON?['shop','col','games','board','cards','casino','farming','words','bonus','market','rank','friends','tcg','trade']:['games','board','cards','casino','farming','words','bonus','rank','friends','tcg','trade']).includes(u.tab)){ui.tab=u.tab;if(['shop','col'].includes(u.ts))ui.ts=u.ts;if(['trade','market','orders'].includes(u.ms))ui.ms=u.ms;if(['market','orders'].includes(u.ts)){ui.tab='trade';ui.ms=u.ts}if((u.tab==='games'||u.tab==='words'||u.tab==='board'||u.tab==='cards'||u.tab==='casino')&&['dice','inv','snake','brick','pong','glide','rocks','blocks','cross','maze','memo','mine','c4','ttt','hang','mole','run','shoot','sok','bomb','def','pin','orb','pipe','chef','navy','cword','arrow','wsearch','garden','sudoku','lock','checkers','chess','wordle','anag','cryp','slide','lights','cats','mahj','soli','war','slots','roul','bj','hilo','vpok','keno','grat','dice','riff','plko','horse','coin','crash','bingo','wheel','pusher','claw'].includes(u.game))ui.game=u.game;else if(typeof u.game==='string'&&/^[a-z0-9]{2,12}$/.test(u.game))ui._g=u.game}}catch(e){}
+  if(u&&(CARDS_ON?['shop','col','games','board','cards','casino','farming','words','bonus','market','rank','friends','tcg','trade']:['games','board','cards','casino','farming','words','bonus','rank','friends','tcg','trade']).includes(u.tab)){ui.tab=u.tab;if(['shop','col'].includes(u.ts))ui.ts=u.ts;if(['trade','market','orders'].includes(u.ms))ui.ms=u.ms;if(Number.isInteger(u.sub)&&u.sub>=0&&u.sub<40)ui.sub=u.sub;if(Array.isArray(u.sf)){const sf=u.sf.map(x=>typeof x==='string'&&x.length<12?x:'all');ui.setF=sf[0]||'all';ui.stF=sf[1]||'all';ui.rarF=sf[2]||'all'}if(['market','orders'].includes(u.ts)){ui.tab='trade';ui.ms=u.ts}if((u.tab==='games'||u.tab==='words'||u.tab==='board'||u.tab==='cards'||u.tab==='casino')&&['dice','inv','snake','brick','pong','glide','rocks','blocks','cross','maze','memo','mine','c4','ttt','hang','mole','run','shoot','sok','bomb','def','pin','orb','pipe','chef','navy','cword','arrow','wsearch','garden','sudoku','lock','checkers','chess','wordle','anag','cryp','slide','lights','cats','mahj','soli','war','slots','roul','bj','hilo','vpok','keno','grat','dice','riff','plko','horse','coin','crash','bingo','wheel','pusher','claw'].includes(u.game))ui.game=u.game;else if(typeof u.game==='string'&&/^[a-z0-9]{2,12}$/.test(u.game))ui._g=u.game}}catch(e){}
 const qty=id=>state.cards[id]||0;
 const listedOf=id=>state.listings.reduce((a,l)=>a+(l.cardId===id?1:0),0);
 const have=id=>qty(id)>0||listedOf(id)>0;
@@ -1180,7 +1180,7 @@ function searchView(q){const tk=gnorm(q).split(/\s+/).filter(Boolean);
 function render(){
   if(ui._g){const g=ui._g;ui._g=null;if(ARCADE[g]&&!ui.game){ui.game=g;if(ARCADE[g].cat==='farming')ui.tab='farming'}}
   if(SFX.isDice&&!(ui.tab==='games'&&ui.game==='dice'))SFX.stop();
-  try{localStorage.setItem('kartopia.ui',JSON.stringify({tab:ui._keep||ui.tab,ts:ui.ts||null,ms:ui.ms||null,game:(ui.tab==='bonus'||ui.tab==='rank'||ui.tab==='friends'||ui._keep)?null:(ui.game||null)}))}catch(e){}
+  try{localStorage.setItem('kartopia.ui',JSON.stringify({tab:ui._keep||ui.tab,ts:ui.ts||null,ms:ui.ms||null,sub:ui.sub==null?null:ui.sub,sf:[ui.setF,ui.stF,ui.rarF],game:(ui.tab==='bonus'||ui.tab==='rank'||ui.tab==='friends'||ui._keep)?null:(ui.game||null)}))}catch(e){}
   stopArcade();
   const v=$('#view');
   const gq=((document.getElementById('gsearch')||{}).value||'').trim();
@@ -9224,6 +9224,29 @@ const coinsBefore=state.coins;
 if(!CARDS_ON){document.querySelectorAll('.tab[data-t=shop],.tab[data-t=col],.tab[data-t=market]').forEach(b=>{b.hidden=true});}
 tick();
 dailyLogin();
+/* ---------- Rester sur la même page après un rafraîchissement (position + plein écran) ---------- */
+(()=>{
+  const key=()=>[ui.tab,ui.ts||'',ui.ms||'',ui.game||'',ui.sub==null?'':ui.sub].join('|');
+  let st=0;
+  window.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem('kartopia.scroll',JSON.stringify({k:key(),y:Math.round(window.scrollY)}))}catch(e){}},250)},{passive:true});
+  let want=null;try{want=JSON.parse(localStorage.getItem('kartopia.scroll')||'null')}catch(e){}
+  const k0=()=>{if(want&&want.y>0&&want.k===key())window.scrollTo(0,want.y)};
+  setTimeout(k0,250);setTimeout(k0,900);setTimeout(()=>{k0();want=null},2200);
+  let unload=false;window.addEventListener('pagehide',()=>{unload=true});window.addEventListener('beforeunload',()=>{unload=true});
+  document.addEventListener('fullscreenchange',()=>{try{if(document.fullscreenElement)localStorage.setItem('kartopia.fs','1');else if(!unload)localStorage.setItem('kartopia.fs','0')}catch(e){}});
+  let wasFs=false;try{wasFs=localStorage.getItem('kartopia.fs')==='1'}catch(e){}
+  if(wasFs&&ui.game){
+    setTimeout(()=>toast('Touche l’écran pour revenir en plein écran'),900);
+    const go=e=>{
+      if(e.type==='keydown'&&e.key==='Escape')return;
+      const el=document.getElementById('acplay');if(!el)return;
+      cleanup();
+      if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen().catch(()=>{});
+    };
+    const cleanup=()=>{document.removeEventListener('pointerdown',go,true);document.removeEventListener('keydown',go,true)};
+    document.addEventListener('pointerdown',go,true);document.addEventListener('keydown',go,true);
+  }
+})();
 render();
 setInterval(tick,1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')tick();else if(remoteDirty)pushRemote()});
