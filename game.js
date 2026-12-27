@@ -8699,7 +8699,6 @@ const trActions={
       if(qty(o.id)<1){toast('Tu n’as plus cette carte.');return}
       state.cards[o.id]=qty(o.id)-1;state.coins+=o.price;state.earned=(state.earned||0)+o.price;
       state.orders=state.orders.filter(x=>x.k!==o.k);save(true);updateHud();
-      toast(`<b>${esc(o.buyer)}</b> t’achète ${esc(CARDS[o.id].name)} · <b class="up">+${fmt(o.price)}</b> <i class="coin"></i>`,'gold');
       render();
     };
     if(qty(o.id)===1&&el)armed(el,'Dernier exemplaire : confirmer ?',go);else go();
