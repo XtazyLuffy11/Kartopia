@@ -1828,6 +1828,8 @@ function fakeBoard(key,real,base,lo,span){
   return f;
 }
 const gbSave=()=>{const o={};Object.keys(GB).forEach(k=>{if(GB[k]&&GB[k].rows)o[k]={rows:GB[k].rows,me:GB[k].me||null}});gbc=Object.assign(gbc,o);lsSet('kartopia.gb',gbc)};
+const pNorm=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[ _.\-]/g,'').replace(/4/g,'a').replace(/3/g,'e').replace(/1/g,'i').replace(/0/g,'o').replace(/@/g,'a').replace(/\$/g,'s').replace(/5/g,'s');
+const pseudoBad=v=>{const n=pNorm(v);if(/admin|moderat/.test(n))return 'Ce pseudo ne peut pas contenir « admin »';if(FAKE_NAMES.some(f=>pNorm(f)===n))return 'Ce pseudo est déjà pris';return ''};
 function boardInner(id,cls,cap){
   const g=(GB[id]&&GB[id].rows)?GB[id]:(window.KARTOPIA_CLOUD&&window.KARTOPIA_CLOUD.url&&cachedPseudo()&&gbc[id]?gbc[id]:GB[id]),me=pseudoNow();
   let rows,c=cap;
@@ -9180,6 +9182,7 @@ Object.assign(actions,{
     if(cloudBusy)return;
     const v=((document.getElementById('acpseudo')||{}).value||'').trim().replace(/\s+/g,' ');
     if(!PSEUDO_RE.test(v)){pseudoModal('Pseudo : 3 à 16 caractères (lettres, chiffres, espace, _ ou -)');return}
+    {const bad=pseudoBad(v);if(bad&&!cloudAdmin){pseudoModal(bad);return}}
     const av=pendAv!=null?pendAv:myAv();
     if(av==null){const mg=document.getElementById('acmsg');if(mg){mg.textContent='Choisis un avatar';mg.style.cssText='margin:12px 0 0;font-weight:700;color:#ff7a8a'}return}
     cloudBusy=true;
@@ -9190,7 +9193,7 @@ Object.assign(actions,{
       if(ui.tab==='rank')render();
     }catch(e){
       const m=String(e&&e.message||'');
-      pseudoModal(e&&e.code==='23505'||/duplicate|unique/i.test(m)?'Ce pseudo est déjà pris':/invalid_pseudo/.test(m)?'Pseudo : 3 à 16 caractères (lettres, chiffres, espace, _ ou -)':/schema cache|find the function/i.test(m)?'Le classement n’est pas encore installé sur le serveur':acErr(e));
+      pseudoModal(/reserved_pseudo/.test(m)?'Ce pseudo ne peut pas contenir « admin »':e&&e.code==='23505'||/duplicate|unique/i.test(m)?'Ce pseudo est déjà pris':/invalid_pseudo/.test(m)?'Pseudo : 3 à 16 caractères (lettres, chiffres, espace, _ ou -)':/schema cache|find the function/i.test(m)?'Le classement n’est pas encore installé sur le serveur':acErr(e));
     }
     cloudBusy=false;
   },
