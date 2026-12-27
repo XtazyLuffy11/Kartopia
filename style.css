@@ -643,3 +643,9 @@ h2,h3{margin:0}
 .pkshine rect{transform:translateX(0)}
 .pk:hover .pkshine rect{animation:pkshine 1.2s ease-in-out}
 @keyframes pkshine{from{transform:skewX(-20deg) translateX(0)}to{transform:skewX(-20deg) translateX(330px)}}
+
+.packbox.mp{display:flex;width:auto;gap:10px;justify-content:center}
+.packbox.mp>*{width:min(150px,26vw)}
+.packbox.mp .packimg{max-height:min(230px,34vh)}
+.sg.multi .reveal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:min(760px,100%);gap:clamp(6px,1.4vw,14px)}
+.sg.multi .slot{width:100%;animation-delay:calc(var(--i)*30ms)}

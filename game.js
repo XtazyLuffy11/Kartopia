@@ -2103,6 +2103,7 @@ const SFX=(()=>{
     sync(){document.querySelectorAll('.vsp:not(.msp)').forEach(b=>{b.textContent=muted||level<=0?'🔇':'🔊'});document.querySelectorAll('.msp').forEach(b=>{b.style.opacity=mmuted||mlevel<=0?.4:1})},
     setLevel(v){level=Math.max(0,Math.min(1,v));if(muted&&level>0){muted=false;try{localStorage.setItem('kartopia.muted','0')}catch(e){}}try{localStorage.setItem('kartopia.vol',String(level))}catch(e){}if(master)setMaster();SFX.sync()},
     pause(p){try{if(ctx)p?ctx.suspend():ctx.resume()}catch(e){}},
+    ensureFx(){try{if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();mode='fx';master=ctx.createGain();master.gain.value=vol();master.connect(ctx.destination)}catch(e){}},
     start(kind){try{
       this.stop();
       const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
@@ -8116,7 +8117,7 @@ const gameActions={
 /* ---------- Ouverture de booster ---------- */
 const stage=$('#stage'),modal=$('#modal');
 let SG=null;
-function stageMarkup(s){return `<button class="x" data-act="stageclose" aria-label="Fermer">✕</button><div class="sg"><div class="packbox" data-act="tear" role="button" tabindex="0" aria-label="Déchirer le booster ${esc(s.name)}">${packVisual(s)}</div><p class="hint" id="hint">Touchez le booster pour le déchirer</p><div class="reveal" id="reveal" hidden></div><div class="sbar" id="sbar" hidden></div></div>`}
+function stageMarkup(s,n){n=n||1;return `<button class="x" data-act="stageclose" aria-label="Fermer">✕</button><div class="sg${n>1?' multi':''}"><div class="packbox${n>1?' mp':''}" data-act="tear" role="button" tabindex="0" aria-label="Déchirer ${n>1?'les '+n+' boosters':'le booster'} ${esc(s.name)}">${Array.from({length:n},()=>packVisual(s)).join('')}</div><p class="hint" id="hint">${n>1?'Touchez les boosters pour tous les déchirer':'Touchez le booster pour le déchirer'}</p><div class="reveal" id="reveal" hidden></div><div class="sbar" id="sbar" hidden></div></div>`}
 function openPack(key,free,n){
   const s=SET[key];n=free?1:Math.max(1,Math.min(5,+n||1));
   if(free){if(state.free.n<=0)return;state.free.n--}
@@ -8131,9 +8132,9 @@ function openPack(key,free,n){
   state.opened+=n;
   const msgs=checkSets();
   save(true);updateHud();
-  SG={s,pulls:packs[0],packs,pi:0,revealed:0,msgs,torn:false};
+  SG={s,pulls:[].concat(...packs),packs,pi:n-1,revealed:0,msgs,torn:false};
   stage.style.setProperty('--a',s.a);stage.classList.remove('flash');stage.hidden=false;document.documentElement.style.overflow='hidden';
-  stage.innerHTML=stageMarkup(s);
+  stage.innerHTML=stageMarkup(s,n);
   stage.querySelector('.packbox').focus();
 }
 function deal(sg){
@@ -8148,7 +8149,7 @@ function flipCard(i){
   const sg=SG;if(!sg)return;
   const slot=$('#reveal').children[i];if(!slot)return;
   const card=slot.querySelector('.card');if(!card.classList.contains('down'))return;
-  card.classList.remove('down');card.setAttribute('data-tilt','');
+  card.classList.remove('down');card.setAttribute('data-tilt','');SFX.flip();
   const p=sg.pulls[i];
   slot.setAttribute('aria-label',p.c.name+', '+RAR[p.c.r].name);
   if(ORDER.indexOf(p.c.r)>=2){
@@ -8229,7 +8230,7 @@ const actions={
   tab(d){gsClear();ui._keep=null;ui.tab=d.t;if(d.t==='games')ui.sub=null;if(d.t==='bonus'||d.t==='rank'||d.t==='friends'||d.t==='tcg'||d.t==='trade'||d.t==='shop'||d.t==='col'||d.t==='market'){stopArcade();ui.game=null;ui._g=null}if(d.t==='games'||d.t==='words'||d.t==='board'||d.t==='cards'||d.t==='casino'||d.t==='farming')ui.game=null;if(d.t==='bonus'){ui.wheelRot=0;ui.wheelWin=0}render()},
   open(d){openPack(d.set,d.free==='1',+d.n||1)},
   tear(){
-    const sg=SG;if(!sg||sg.torn)return;sg.torn=true;
+    const sg=SG;if(!sg||sg.torn)return;sg.torn=true;SFX.ensureFx();
     stage.querySelector('.packbox').classList.add('tearing');$('#hint').hidden=true;
     setTimeout(()=>deal(sg),720);
   },
