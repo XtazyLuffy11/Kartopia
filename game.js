@@ -1829,7 +1829,7 @@ function fakeBoard(key,real,base,lo,span){
 }
 const gbSave=()=>{const o={};Object.keys(GB).forEach(k=>{if(GB[k]&&GB[k].rows)o[k]={rows:GB[k].rows,me:GB[k].me||null}});gbc=Object.assign(gbc,o);lsSet('kartopia.gb',gbc)};
 const pNorm=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[ _.\-]/g,'').replace(/4/g,'a').replace(/3/g,'e').replace(/1/g,'i').replace(/0/g,'o').replace(/@/g,'a').replace(/\$/g,'s').replace(/5/g,'s');
-const pseudoBad=v=>{const n=pNorm(v);if(/admin|moderat/.test(n))return 'Ce pseudo ne peut pas contenir « admin »';if(FAKE_NAMES.some(f=>pNorm(f)===n))return 'Ce pseudo est déjà pris';return ''};
+const pseudoBad=v=>{const n=pNorm(v);if(/admin|moderat/.test(n))return 'Ce pseudo ne peut pas contenir « admin »';if(FAKE_NAMES.some(f=>f.toLowerCase()===String(v).trim().toLowerCase()))return 'Ce pseudo est déjà pris';return ''};
 function boardInner(id,cls,cap){
   const g=(GB[id]&&GB[id].rows)?GB[id]:(window.KARTOPIA_CLOUD&&window.KARTOPIA_CLOUD.url&&cachedPseudo()&&gbc[id]?gbc[id]:GB[id]),me=pseudoNow();
   let rows,c=cap;
