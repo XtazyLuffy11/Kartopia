@@ -8405,9 +8405,10 @@ async function cloudSession(session){
   const u=session&&session.user||null;cloudReady=true;
   if(u&&cloudUser&&u.id===cloudUser.id){cloudUser=u;acctBtn();return}
   cloudUser=u;
-  if(!u){FR.rows=null;FR.code='';FR.restored=false;lsSet('kartopia.chat',null);frBadge();remoteRef=null;cloudProfile=undefined;lsSet('kartopia.pseudo',null);lsSet('kartopia.gb',null);lsSet('kartopia.rich',null);gbc={};RICH.rows=null;RICH.me=null;acctBtn();return}
+  if(!u){cloudAdmin=false;FR.rows=null;FR.code='';FR.restored=false;lsSet('kartopia.chat',null);frBadge();remoteRef=null;cloudProfile=undefined;lsSet('kartopia.pseudo',null);lsSet('kartopia.gb',null);lsSet('kartopia.rich',null);gbc={};RICH.rows=null;RICH.me=null;acctBtn();return}
   if(recovering){remoteRef=null;acctBtn();return}
   await loadProfile();
+  cloudAdmin=false;try{const a=await sb.rpc('is_admin');cloudAdmin=!a.error&&a.data===true}catch(e){}
   const r=await cloudPull();
   if(r==='choose'){remoteRef=null;choiceModal();acctBtn();return}
   remoteRef=cloudAdapter();
@@ -8427,7 +8428,7 @@ async function cloudSession(session){
 
 /* ---------- Classements mondiaux (pseudo, Top 5 par jeu, plus riches) ---------- */
 const PSEUDO_RE=/^[A-Za-z0-9À-ÿ _-]{3,16}$/,GB_TTL=20000;
-let cloudProfile,cloudChoice=null;
+let cloudProfile,cloudChoice=null,cloudAdmin=false;
 const GB={},RICH=Object.assign({rows:null,t:0,busy:false,err:false},(()=>{const c=lsGet('kartopia.rich');return c&&window.KARTOPIA_CLOUD&&window.KARTOPIA_CLOUD.url&&cachedPseudo()&&Array.isArray(c.rows)?{rows:c.rows,me:c.me||null}:{}})());
 const modalBusy=()=>!!cloudChoice||!!document.getElementById('acpseudo');
 async function loadProfile(){
@@ -9029,7 +9030,7 @@ function acctModal(msg,kind){
   const m=msg?`<p id="acmsg" style="margin:12px 0 0;font-weight:700;color:${kind==='ok'?'#4be07a':'#ff7a8a'}">${esc2(msg)}</p>`:'<p id="acmsg"></p>';
   if(cloudUser){
     setTimeout(()=>{if(myAv()!=null)pushAvatar()},60);
-    showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:440px" role="dialog" aria-modal="true" aria-label="Compte"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">Ton compte</h2>${avRow()}<p class="mut" style="margin-top:12px">Connecté : <b>${esc2(cloudUser.email||'')}</b></p>${cloudProfile?`<p class="mut" style="margin-top:4px">Pseudo : <b>${esc2(cloudProfile.pseudo)}</b></p>`:''}<p class="mut small" style="margin-top:8px">Tes pièces, ta collection et tes scores sont synchronisés automatiquement entre tous tes appareils.</p>${m}<div class="btns row" style="margin-top:16px">${cloudProfile!==undefined?`<button class="btn" data-act="acps">${cloudProfile?'Changer le pseudo':'Choisir un pseudo'}</button>`:''}<button class="btn" data-act="vers">Sauvegardes</button><button class="btn" data-act="acchg">Changer le mot de passe</button><button class="btn" data-act="acout">Se déconnecter</button></div><div class="btns row" style="margin-top:10px"><button class="btn" data-act="acreset" style="color:#ff8a8a;border-color:rgba(255,120,120,.45)">Réinitialiser le compte</button></div></div></div>`);
+    showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:440px" role="dialog" aria-modal="true" aria-label="Compte"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">Ton compte</h2>${avRow()}<p class="mut" style="margin-top:12px">Connecté : <b>${esc2(cloudUser.email||'')}</b></p>${cloudProfile?`<p class="mut" style="margin-top:4px">Pseudo : <b>${esc2(cloudProfile.pseudo)}</b></p>`:''}<p class="mut small" style="margin-top:8px">Tes pièces, ta collection et tes scores sont synchronisés automatiquement entre tous tes appareils.</p>${m}<div class="btns row" style="margin-top:16px">${cloudProfile!==undefined?`<button class="btn" data-act="acps">${cloudProfile?'Changer le pseudo':'Choisir un pseudo'}</button>`:''}<button class="btn" data-act="vers">Sauvegardes</button>${cloudAdmin?'<button class="btn" data-act="adm" style="color:var(--gold);border-color:rgba(255,200,80,.5)">Admin</button>':''}<button class="btn" data-act="acchg">Changer le mot de passe</button><button class="btn" data-act="acout">Se déconnecter</button></div><div class="btns row" style="margin-top:10px"><button class="btn" data-act="acreset" style="color:#ff8a8a;border-color:rgba(255,120,120,.45)">Réinitialiser le compte</button></div></div></div>`);
   }else{
     showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:440px" role="dialog" aria-modal="true" aria-label="Compte"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">Ton compte</h2><p class="mut small" style="margin-top:8px">Connecte-toi pour retrouver les mêmes pièces sur ton PC et ton téléphone. Si tu as déjà une partie sur cet appareil, la plus récente est gardée.</p><label style="display:block;margin-top:14px">E-mail<input id="acmail" type="email" autocomplete="email" value="${esc2(lastMail)}" style="${inp}"></label><label style="display:block;margin-top:12px">Mot de passe<input id="acpass" type="password" autocomplete="current-password" style="${inp}"></label>${m}<div class="btns row" style="margin-top:16px"><button class="btn pri" data-act="acin">Se connecter</button><button class="btn" data-act="acup">Créer le compte</button></div><p style="margin-top:14px;text-align:center"><button class="btn" data-act="acforgot" style="background:none;border:0;text-decoration:underline;font-weight:600;padding:4px 8px">Mot de passe oublié ?</button></p></div></div>`);
     const e=document.getElementById(lastMail?'acpass':'acmail');if(e)e.focus();
@@ -9047,6 +9048,14 @@ async function versModal(msg){
   else if(!rows.length)list='<p class="mut" style="margin-top:14px">Aucune ancienne version pour l’instant : elles apparaissent au fil de ta progression.</p>';
   else list=`<div style="margin-top:10px;max-height:50vh;overflow:auto;display:grid;gap:8px">`+rows.map(r=>`<div class="trh" style="align-items:center;gap:10px"><span><b>${esc2(new Date(r.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}))}</b><br><span class="mut small">${r.uniq} cartes différentes (${r.total} au total) · ${Math.round(+r.coins||0).toLocaleString('fr-FR')} pièces</span></span><button class="btn sm" data-act="verrest" data-id="${r.id}">Restaurer</button></div>`).join('')+'</div>';
   showModal(sh(cur+(msg?`<p style="margin-top:10px;font-weight:700;color:#4be07a">${esc2(msg)}</p>`:'')+list));
+}
+function admModal(msg){
+  if(!cloudAdmin)return;
+  const b=(a,t,x)=>`<button class="btn sm" data-act="${a}"${x||''}>${t}</button>`;
+  showModal(`<div class="sheet" style="grid-template-columns:1fr;max-width:520px" role="dialog" aria-modal="true" aria-label="Admin"><button class="mx" data-act="closemodal" aria-label="Fermer">✕</button><div><h2 style="font:800 24px var(--fd);padding-right:40px">Administration</h2><p class="mut small" style="margin:6px 0 0">Compte caché : absent des classements, introuvable par pseudo. Les changements s’appliquent à ce compte.</p>${msg?`<p style="margin:10px 0 0;font-weight:700;color:#4be07a">${esc2(msg)}</p>`:''}
+  <h3 style="margin:16px 0 6px">Pièces</h3><div class="btns row" style="flex-wrap:wrap;gap:8px">${[1000,10000,100000,1000000].map(n=>b('adadd',`+${n.toLocaleString('fr-FR')}`,` data-n="${n}"`)).join('')}</div><div class="btns row" style="margin-top:8px;gap:8px"><input id="adc" type="number" min="0" step="1" inputmode="numeric" value="${Math.floor(state.coins)}" style="flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--ink);color:inherit;font:500 15px var(--fm)" aria-label="Nombre de pièces">${b('adcoins','Définir')}</div>
+  <h3 style="margin:16px 0 6px">Cartes</h3><div class="btns row" style="flex-wrap:wrap;gap:8px">${b('adall','Toutes les cartes ×1',' data-n="1"')}${b('adall','Toutes ×3',' data-n="3"')}${b('adall','Toutes ×5',' data-n="5"')}</div><div style="margin-top:8px;max-height:140px;overflow:auto;display:flex;flex-wrap:wrap;gap:6px">${SETS.map(x=>`<button class="btn sm" data-act="adset" data-set="${x.key}">${esc2(x.name)}</button>`).join('')}</div>
+  <h3 style="margin:16px 0 6px">Divers</h3><div class="btns row" style="flex-wrap:wrap;gap:8px">${b('adfree','+10 boosters offerts')}${b('adreset','Renouveler demandes et offres')}</div></div></div>`);
 }
 function resetModal(msg,kind){
   const inp='width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--ink);color:inherit;font:500 15px var(--fm);margin-top:6px';
@@ -9074,6 +9083,13 @@ async function acCreds(){
 Object.assign(actions,{
   acct(){if(cloudOn()){if(recovering&&cloudUser)resetModal();else acctModal()}},
   acchg(){if(cloudUser)resetModal()},
+  adm(){admModal()},
+  adadd(d){if(!cloudAdmin)return;state.coins+=+d.n;save(true);updateHud();admModal('+'+(+d.n).toLocaleString('fr-FR')+' pièces')},
+  adcoins(){if(!cloudAdmin)return;const v=Math.max(0,Math.floor(+(document.getElementById('adc')||{}).value||0));state.coins=v;save(true);updateHud();admModal('Pièces : '+v.toLocaleString('fr-FR'))},
+  adall(d){if(!cloudAdmin)return;const n=+d.n||1;for(const id of ALLIDS){if(qty(id)<n){if(!have(id))state.isNew[id]=1;state.cards[id]=n}}checkSets();save(true);updateHud();admModal('Toutes les cartes ×'+n)},
+  adset(d){if(!cloudAdmin)return;const x=SET[d.set];if(!x)return;for(const c of x.list){if(qty(c.id)<1){state.isNew[c.id]=1;state.cards[c.id]=1}}checkSets();save(true);updateHud();admModal('Collection « '+x.name+' » complète')},
+  adfree(){if(!cloudAdmin)return;state.free.n=(state.free.n||0)+10;save(true);updateHud();admModal('+10 boosters offerts')},
+  adreset(){if(!cloudAdmin)return;state.orders=[];state.offers=[];save(true);admModal('Demandes et offres renouvelées')},
   vers(){if(cloudUser&&sb)versModal()},
   async verrest(d,el){
     if(!cloudUser||!sb)return;
