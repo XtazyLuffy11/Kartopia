@@ -8035,6 +8035,7 @@ const pBlack=m=>[1,3,6,8,10].includes(m%12),pName=m=>PFR[m%12]+(Math.floor(m/12)
 const PN_LO=21,PN_HI=108;
 const PN_ROW1='zsxdcvgbhnjm,l.;/',PN_ROW2='q2w3er5t6y7ui9o0p';
 const pnMap=()=>{const b=ui.pnBase==null?48:ui.pnBase,o={};[...PN_ROW1].forEach((k,i)=>o[k]=b+i);[...PN_ROW2].forEach((k,i)=>o[k]=b+12+i);return o};
+const PIANO_SAMPLES=false; /* true = utilise les fichiers de sons/piano/ */
 const PA={ctx:null,master:null,voices:new Map(),held:new Set(),sus:false,samples:[],ptr:new Map(),kd:new Map(),ready:false};
 function paCtx(){
   if(!PA.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
@@ -8043,6 +8044,7 @@ function paCtx(){
   if(PA.ctx.state==='suspended')PA.ctx.resume();return PA.ctx}
 function paLoad(){
   if(PA.ready)return;PA.ready=true;
+  if(!PIANO_SAMPLES)return;
   fetch('sons/piano/notes.json?v='+(window.KV||'')).then(r=>r.ok?r.json():[]).then(L=>{
     (Array.isArray(L)?L:[]).forEach(f=>{const mt=/^([A-G])(s|#)?(-?\d)\.(mp3|ogg|wav)$/i.exec(String(f).split('/').pop());if(!mt)return;
       const m=12*(+mt[3]+1)+({C:0,D:2,E:4,F:5,G:7,A:9,B:11})[mt[1].toUpperCase()]+(mt[2]?1:0);
