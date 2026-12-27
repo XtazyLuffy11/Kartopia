@@ -8047,7 +8047,7 @@ function paLoad(){
     (Array.isArray(L)?L:[]).forEach(f=>{const mt=/^([A-G])(s|#)?(-?\d)\.(mp3|ogg|wav)$/i.exec(String(f).split('/').pop());if(!mt)return;
       const m=12*(+mt[3]+1)+({C:0,D:2,E:4,F:5,G:7,A:9,B:11})[mt[1].toUpperCase()]+(mt[2]?1:0);
       fetch('sons/piano/'+f).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ko)=>PA.ctx.decodeAudioData(b,ok,ko))).then(buf=>{PA.samples.push({m,buf})}).catch(()=>{})})}).catch(()=>{})}
-function paSample(m){let best=null;for(const s of PA.samples)if(!best||Math.abs(s.m-m)<Math.abs(best.m-m))best=s;return best&&Math.abs(best.m-m)<=14?best:null}
+function paSample(m){let best=null;for(const s of PA.samples)if(!best||Math.abs(s.m-m)<Math.abs(best.m-m))best=s;return best&&Math.abs(best.m-m)<=36?best:null}
 function paOn(m){
   const c=paCtx();if(!c)return;
   if(PA.voices.has(m))paRel(m,true);
@@ -8096,6 +8096,7 @@ function pianoView(){
 function pianoInit(){
   const sc=document.getElementById('pnscroll');if(!sc)return;
   const wk=parseFloat(getComputedStyle(document.querySelector('.pno')).getPropertyValue('--wk'))||40;
+  paCtx();
   sc.scrollLeft=ui.pnx!=null?ui.pnx:Math.max(0,22*wk-20);
   pianoLabels()}
 (function(){
