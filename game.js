@@ -8468,7 +8468,7 @@ function viewRank(){
 /* ---------- Cartes : boutique, collection, marché entre joueurs, échanges ---------- */
 const MK={rows:null,busy:false,t:0,err:'',q:'',r:'all',miss:false,sort:'new',bz:false,lz:false};
 const TRD={rows:null,busy:false,t:0,err:'',draft:null,first:true,seenIn:[],bz:false};
-const TS=[['shop','Boutique'],['col','Collection'],['market','Marché'],['orders','Commandes']];
+const TS=[['shop','Boutique'],['col','Collection'],['market','Marché'],['orders','Demandes']];
 const setupErr=e=>/function|schema cache|find|relation|does not exist/i.test(String(e&&e.message||''))?'setup':'net';
 const mkReason=m=>{m=String(m||'');return /gone/.test(m)?'Cette carte vient d’être vendue ou retirée.':/own/.test(m)?'C’est ta propre annonce.':/too_many/.test(m)?'Trop d’annonces ou de propositions en cours.':/no_profile|not_auth/.test(m)?'Connecte-toi avec un pseudo.':/not_friends/.test(m)?'Vous n’êtes plus amis.':/function|schema cache|find/i.test(m)?'Le serveur n’est pas prêt (script cartes.sql à lancer dans Supabase).':'Une erreur est survenue, réessaie.'};
 function needLogin(what){return `<section class="panel"><h2>${what}</h2><p class="mut" style="margin:6px 0 12px">${!cloudUser?'Connecte-toi (☁ en haut à droite) pour utiliser '+what.toLowerCase()+'.':'Choisis d’abord un pseudo pour utiliser '+what.toLowerCase()+'.'}</p><div class="btns row"><button class="btn pri" data-act="${!cloudUser?'acct':'acps'}">${!cloudUser?'Se connecter':'Choisir un pseudo'}</button></div></section>`}
@@ -8740,7 +8740,7 @@ async function wishView(p){
 }
 Object.assign(actions,{wishtog(d){state.wish=state.wish||{};if(state.wish[d.id])delete state.wish[d.id];else state.wish[d.id]=1;wishD=true;save(true);openCard(d.id,false);wishPush()}});
 /* ---------- Commandes : des acheteurs fictifs cherchent des cartes ---------- */
-const ORD_MAX=6,ordPick=a=>a[Math.floor(Math.random()*a.length)];
+const ORD_MAX=14,ordPick=a=>a[Math.floor(Math.random()*a.length)];
 function ordersEnsure(){
   const now=Date.now();let ch=false;
   const before=(state.orders||[]).length;
@@ -8752,7 +8752,7 @@ function ordersEnsure(){
     let id,t=0;
     do{id=dup.length&&x<.45?ordPick(dup):own.length&&x<.75?ordPick(own):ordPick(ALLIDS);t++}while(used.includes(id)&&t<20);
     if(used.includes(id))break;
-    const at=init&&state.orders.length<4?now:now+(3+Math.random()*25)*60000;
+    const at=init&&state.orders.length<8?now:now+(1+Math.random()*12)*60000;
     state.orders.push({k:Math.random().toString(36).slice(2,9),buyer:ordPick(BUYERS),id,price:Math.max(1,Math.round(value(id)*(.95+Math.random()*.3))),at,exp:at+(2+Math.random()*10)*3600000});
     ch=true;
   }
@@ -8761,12 +8761,18 @@ function ordersEnsure(){
 function viewOrders(){
   ordersEnsure();
   const now=Date.now(),vis=state.orders.filter(o=>o.at<=now).sort((a,b)=>b.price-a.price),wait=state.orders.filter(o=>o.at>now).length;
-  let h=`<section class="panel"><div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between"><div><h2>Commandes</h2><div class="mut small">Des joueurs cherchent des cartes précises et te les achètent au-dessus de la cote, sans taxe. De nouvelles demandes arrivent régulièrement.</div></div><button class="btn sm" data-act="ordrefresh">Actualiser</button></div>`;
+  let h=`<section class="panel"><div style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between"><div><h2>Demandes</h2><div class="mut small">Des joueurs cherchent des cartes précises et te les achètent au-dessus de la cote, sans taxe. De nouvelles demandes arrivent régulièrement.</div></div><button class="btn sm" data-act="ordrefresh">Actualiser</button></div>`;
   h+=vis.length?`<div class="stall" style="margin-top:12px">${vis.map(o=>{const c=CARDS[o.id],q=qty(o.id),left=Math.max(1,Math.round((o.exp-now)/3600000));
-    return `<div class="lst"><div class="cw">${cardHTML(c,{})}</div><div class="lbody"><b>${esc(c.name)}</b><div class="mut small">${RAR[c.r].name} · ${esc(o.buyer)} la cherche</div><div class="prow"><span class="mono" style="font-size:18px">${fmt(o.price)}</span><i class="coin"></i></div><div class="mut small">Cote ${fmt(value(o.id))} · ${q?`Tu en as <b>${q}</b>${q===1?' (dernier exemplaire)':''}`:'Tu ne l’as pas'} · encore ≈ ${left} h</div><div><button class="btn sm pri" data-act="ordsell" data-k="${o.k}"${q?'':' disabled'}>Vendre</button></div></div></div>`}).join('')}</div>`:'<div class="mut small" style="margin-top:10px">Aucune commande pour le moment, reviens dans quelques minutes.</div>';
+    return `<div class="lst"><div class="cw">${cardHTML(c,{})}</div><div class="lbody"><b>${esc(c.name)}</b><div class="mut small">${RAR[c.r].name} · ${esc(o.buyer)} la cherche</div><div class="prow"><span class="mono" style="font-size:18px">${fmt(o.price)}</span><i class="coin"></i></div><div class="mut small">Cote ${fmt(value(o.id))} · ${q?`Tu en as <b>${q}</b>${q===1?' (dernier exemplaire)':''}`:'Tu ne l’as pas'} · encore ≈ ${left} h</div><div><button class="btn sm pri" data-act="ordsell" data-k="${o.k}"${q?'':' disabled'}>Vendre</button></div></div></div>`}).join('')}</div>`:'<div class="mut small" style="margin-top:10px">Aucune demande pour le moment, reviens dans quelques minutes.</div>';
   if(wait)h+=`<div class="mut small" style="margin-top:10px">${wait} nouvelle${wait>1?'s':''} demande${wait>1?'s':''} en route…</div>`;
   return h+'</section>';
 }
+setInterval(()=>{
+  if(document.visibilityState!=='visible'||ui.tab!=='tcg'||ui.ts!=='orders'||SG||!modal.hidden||editing())return;
+  if(document.querySelector('[data-act=ordsell][data-armed]'))return;
+  const now=Date.now(),os=state.orders||[];
+  if(os.some(o=>o.exp<=now)||os.some(o=>o.at>now-12000&&o.at<=now)||os.length<ORD_MAX)render();
+},8000);
 function viewTcg(){
   if(!ui.ts||ui.ts==='trade')ui.ts='shop';
   const nav=`<div class="chips tcgnav">${TS.map(([k,t])=>`<button class="chip" data-act="ts" data-k="${k}" aria-pressed="${ui.ts===k}">${t}</button>`).join('')}</div>`;
