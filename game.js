@@ -8243,7 +8243,7 @@ const actions={
       const row=$('#reveal');
       while(i<sg.pulls.length&&!row.children[i].querySelector('.card').classList.contains('down'))i++;
       if(i>=sg.pulls.length)return;
-      flipCard(i);i++;setTimeout(next,300);
+      flipCard(i);i++;setTimeout(next,sg.pulls.length>5?70:300);
     };
     next();
   },
