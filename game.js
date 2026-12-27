@@ -2104,6 +2104,12 @@ const SFX=(()=>{
     setLevel(v){level=Math.max(0,Math.min(1,v));if(muted&&level>0){muted=false;try{localStorage.setItem('kartopia.muted','0')}catch(e){}}try{localStorage.setItem('kartopia.vol',String(level))}catch(e){}if(master)setMaster();SFX.sync()},
     pause(p){try{if(ctx)p?ctx.suspend():ctx.resume()}catch(e){}},
     ensureFx(){try{if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();mode='fx';master=ctx.createGain();master.gain.value=vol();master.connect(ctx.destination)}catch(e){}},
+    gem(kind){try{if(!ctx||muted||level<=0)return;const t=ctx.currentTime+.02,T=(ty,f,d,dur,g,f2)=>tone(ty,f,t+d,dur,g,master,f2);
+      if(kind==='N'){T('sine',1318,0,.16,.22);T('sine',1760,.09,.28,.22);T('sine',2637,.09,.2,.07)}
+      else if(kind==='L'){[523,659,784,1047].forEach((f,i)=>{T('triangle',f,i*.08,.5,.2);T('sine',f*2,i*.08,.4,.07)});T('sine',2093,.34,.7,.1)}
+      else if(kind==='M'){T('sawtooth',98,0,.9,.12,196);[294,349,440,587,698,880].forEach((f,i)=>{T('triangle',f,.05+i*.07,.55,.17);T('sine',f*2,.05+i*.07,.5,.08)});T('sine',1760,.5,.9,.1);T('sine',2349,.58,.8,.07)}
+      else if(kind==='S'){T('sine',55,0,1.6,.3,82);T('sawtooth',110,0,1.3,.07,220);[392,415,523,554,698,740,988].forEach((f,i)=>{T('sine',f,.1+i*.09,1.1,.15);T('triangle',f*2,.1+i*.09,.8,.06)});[1568,2093,2637,3136].forEach((f,i)=>T('sine',f,.8+i*.11,.9,.09,f*1.5))}
+    }catch(e){}},
     start(kind){try{
       this.stop();
       const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
@@ -8151,6 +8157,7 @@ function flipCard(i){
   const card=slot.querySelector('.card');if(!card.classList.contains('down'))return;
   card.classList.remove('down');card.setAttribute('data-tilt','');SFX.flip();
   const p=sg.pulls[i];
+  {const k=p.c.r==='S'||p.c.r==='M'||p.c.r==='L'?p.c.r:p.isNew?'N':'';if(k)setTimeout(()=>SFX.gem(k),120)}
   slot.setAttribute('aria-label',p.c.name+', '+RAR[p.c.r].name);
   if(ORDER.indexOf(p.c.r)>=2){
     card.classList.add('hit');
